@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
+Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmMasteries 
    Appearance      =   0  'Flat
    BackColor       =   &H80000005&
@@ -206,7 +206,7 @@ Option Base 1
 Private SelectedMasteryGroup As Integer
 Private SelectedMasteryIndex As Integer
 
-Private MasterySlotsDevices() As Integer
+Private MasterySlotsDevices() As Long
 Private CurrentMasteriesFromGroups() As Integer
 
 Private Const SELECTOR_GRHINDEX As Integer = 8554
@@ -283,6 +283,9 @@ Public Sub DrawMasteriesForGroup(ByVal SelectedGroupIndex As Integer)
     End If
         
     For I = 1 To MAX_MASTERY_GROUPS
+    
+        Call UIBegin(MasterySlotsDevices(I), ScaleWidth, ScaleHeight, -1)
+
         If I <= PlayerData.MasteryGroupsQty Then
             If PlayerData.MasteryGroups(I).MasteriesQty > 0 Then
                 ClassMasteryId = PlayerData.MasteryGroups(I).Masteries(1)
@@ -291,14 +294,10 @@ Public Sub DrawMasteriesForGroup(ByVal SelectedGroupIndex As Integer)
                 Else
                     Call DrawMasteryImage(I, 4, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight, True, SelectedGroupIndex = I)
                 End If
-            Else
-                Call DrawEmptySlot(I)
             End If
-        Else
-            Call DrawEmptySlot(I)
         End If
         
-        Call wGL_Graphic_Renderer.Flush
+        Call UIEnd
         
     Next I
     
@@ -372,13 +371,6 @@ Private Sub picMastery_Click(ByRef Index As Integer)
 End Sub
 
 Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Integer, ByVal ScaleWidth As Integer, ByVal ScaleHeight As Integer, ByVal LastMastery As Boolean, ByVal DrawSelection As Boolean)
-
-    Call wGL_Graphic.Use_Device(MasterySlotsDevices(MasterySlot))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, ScaleWidth, ScaleHeight)
-    
-    Call SetEffect(False)
-    
     If LastMastery Then
         Call DrawGrhIndex(GrhIndex, 0, 0, -1#, 0, &HFF262626)
     Else
@@ -388,25 +380,14 @@ Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Inte
     If DrawSelection Then
         Call DrawGrhIndex(SELECTOR_GRHINDEX, 0, 0, -1#, 0, &HFFFFFFFF)
     End If
-    
-
 End Sub
-
-
-Public Sub DrawEmptySlot(ByVal MasterySlot As Integer)
-
-    Call wGL_Graphic.Use_Device(MasterySlotsDevices(MasterySlot))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-
-End Sub
-
 
 Public Sub InitializeDevices(ByVal DevicesQty As Integer)
     Dim I As Integer
     ReDim MasterySlotsDevices(1 To DevicesQty)
     
     For I = 1 To DevicesQty
-        MasterySlotsDevices(I) = wGL_Graphic.Create_Device_From_Display(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
+        MasterySlotsDevices(I) = Aurora_Graphics.CreatePassFromDisplay(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
     Next I
 
 End Sub
@@ -415,7 +396,7 @@ Public Sub DestroyDevices(ByVal DevicesQty As Integer)
     Dim I As Integer
     
     For I = 1 To DevicesQty
-        Call wGL_Graphic.Destroy_Device(MasterySlotsDevices(I))
+        Call Aurora_Graphics.DeletePass(MasterySlotsDevices(I))
     Next I
 
 End Sub

@@ -101,7 +101,7 @@ Public Sub Render(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX 
 
                 If X >= MinX And X <= MaxX And Y >= MinY And Y <= MaxY Then
                     Dim AlphaColor As Long
-                    AlphaColor = ARGB(255, 255, 255, CInt(.Alpha))
+                    AlphaColor = RGBA(255, 255, 255, CInt(.Alpha))
                     DrawableY = (Y - ScreenMinY) * Mod_TileEngine.TilePixelHeight + OffsetY
                     DrawableX = (X - ScreenMinX) * Mod_TileEngine.TilePixelWidth + OffsetX
 

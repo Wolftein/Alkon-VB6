@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
+Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.UserControl ucQuestObjectives 
    ClientHeight    =   4830
    ClientLeft      =   0
@@ -38,7 +38,7 @@ Public Enum eUserKillType
     Legion
     Army
     Citizen
-    Criminal
+    criminal
 End Enum
 
 Private Enum eQuestRequirementType
@@ -80,9 +80,7 @@ Private SwordMaterial As Integer
 Private TalkMaterial As Integer
 Private KillCircleMaterial As Integer
 
-Private SourceRect As wGL_Rectangle
-
-Private Device As Integer
+Private Device As Long
 
 Private MustInvalidate As Boolean
 
@@ -91,11 +89,11 @@ Private MiniaturesPath As String
 
 
 Public Sub Initialize()
-    Device = wGL_Graphic.Create_Device_From_Display(Pic.hwnd, Pic.Width, Pic.Height)
+    Device = Aurora_Graphics.CreatePassFromDisplay(Pic.hwnd, Pic.Width, Pic.Height)
     
     With ControlConfiguration
-        .ControlFont.color = FuentesJuego.Inventarios.color
-        .ControlFont.Id = FuentesJuego.Inventarios.Id
+        Set .ControlFont.Asset = FuentesJuego.Inventarios.Asset
+        .ControlFont.Color = FuentesJuego.Inventarios.Color
         .ControlFont.Tamanio = FuentesJuego.Inventarios.Tamanio
         .SpaceBetweenItemAndText = 40
         .SpaceBetweenItems = 40
@@ -116,12 +114,7 @@ Public Sub Initialize()
     TalkMaterial = CreateMaterialWithTextureFromFile(GrhPath & TALK_FILE_NAME)
     
     KillCircleMaterial = CreateMaterialWithTextureFromFile(MiniaturesPath & MINIATURE_SECOND_ICON_KILL_CIRCLE)
-    
-    SourceRect.X1 = 0
-    SourceRect.Y1 = 0
-    SourceRect.X2 = 1
-    SourceRect.Y2 = 1
-    
+
     Call EnsureInvalidate
 End Sub
 Public Sub Clear()
@@ -197,7 +190,7 @@ Public Sub SetNpcKill(ByVal NpcIndex As Long, ByVal Quantity As Long, ByVal Requ
     Dim Index As Long
     For Index = 0 To ItemListCount - 1
          With ItemList(Index)
-            If .ItemIndex = NpcIndex And .RequirementType = eQuestRequirementType.KillNpc Then
+            If .ItemIndex = NpcIndex And .RequirementType = eQuestRequirementType.KillNPC Then
                 .Quantity = Quantity
                 .RequiredQuantity = RequiredQuantity
                 
@@ -209,7 +202,7 @@ Public Sub SetNpcKill(ByVal NpcIndex As Long, ByVal Quantity As Long, ByVal Requ
     Next Index
     
     With ItemList(Index)
-        .RequirementType = eQuestRequirementType.KillNpc
+        .RequirementType = eQuestRequirementType.KillNPC
         .ItemIndex = NpcIndex
         .GrhIndex = 697
         .Quantity = Quantity
@@ -251,10 +244,10 @@ Public Sub SetItem(ByVal ObjectIndex As Long, ByVal Quantity As Long, ByVal Requ
     
 End Sub
 
-Private Function GetMiniFilePathOrNotFound(ByRef Folder As String, ByRef fileName As String) As String
+Private Function GetMiniFilePathOrNotFound(ByRef Folder As String, ByRef Filename As String) As String
     Dim PathToReturn  As String
     
-    GetMiniFilePathOrNotFound = Folder & fileName
+    GetMiniFilePathOrNotFound = Folder & Filename
     
     If FileExist(GetMiniFilePathOrNotFound, vbArchive) Then Exit Function
     
@@ -266,7 +259,11 @@ Public Sub DrawItems()
     Dim X As Integer
     Dim Y As Integer
     
-    Dim DestinationRect As wGL_Rectangle
+    Dim SourceRect As Math_Rectf
+    SourceRect.X1 = 0: SourceRect.X2 = 1
+    SourceRect.Y1 = 0: SourceRect.Y2 = 1
+    
+    Dim DestinationRect As Math_Rectf
     Dim FontColor As Long
     
     Dim ItemData As tItemData
@@ -278,12 +275,9 @@ Public Sub DrawItems()
     FontColor = &HFF00FF00
     X = 0
     Y = 0
-    Call wGL_Graphic.Use_Device(Device)
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, Pic.ScaleWidth, Pic.ScaleHeight)
-
-    Call SetEffect(False)
     
+    Call UIBegin(Device, Pic.ScaleWidth, Pic.ScaleHeight, &H0)
+
     With ControlConfiguration
         Dim Index As Long
         For Index = 0 To ItemListCount - 1
@@ -302,8 +296,8 @@ Public Sub DrawItems()
                 
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, HandMaterial)
                 Call DrawGrhIndex(ItemList(Index).GrhIndex, .MarginX + X, .MarginY + Y, GetDepth(1, X, Y, 1), 0, &HFFFFFFFF)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
             If ItemList(Index).RequirementType = eQuestRequirementType.KillNPC Then
@@ -313,8 +307,8 @@ Public Sub DrawItems()
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, CreateMaterialWithTextureFromFile(ItemList(Index).NpcMiniatureFilePath))
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, KillCircleMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
             If ItemList(Index).RequirementType = eQuestRequirementType.KillUser Then
@@ -323,8 +317,8 @@ Public Sub DrawItems()
                 DestinationRect.X2 = DestinationRect.X1 + 32
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, SwordMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
             If ItemList(Index).RequirementType = eQuestRequirementType.TalkNpc Then
@@ -333,14 +327,14 @@ Public Sub DrawItems()
                 DestinationRect.X2 = DestinationRect.X1 + 32
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, TalkMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), "Hablar con:", .ControlFont.color, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, FONT_ALIGNMENT_MIDDLE, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), "Hablar con:", .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
         Next Index
     End With
     
-    Call wGL_Graphic_Renderer.Flush
+    Call UIEnd
     
     MustInvalidate = False
 End Sub
@@ -363,13 +357,14 @@ Private Sub EnsureInvalidate()
 End Sub
 Private Sub UserControl_Terminate()
     If Device > 0 Then
-        Call wGL_Graphic_Renderer.Destroy_Material(HandMaterial)
-        Call wGL_Graphic_Renderer.Destroy_Material(SwordMaterial)
-        Call wGL_Graphic_Renderer.Destroy_Material(TalkMaterial)
-        Call wGL_Graphic_Renderer.Destroy_Material(KillCircleMaterial)
+        'TODO: Wolftein
+        'Call wGL_Graphic_Renderer.Destroy_Material(HandMaterial)
+        'Call wGL_Graphic_Renderer.Destroy_Material(SwordMaterial)
+        'Call wGL_Graphic_Renderer.Destroy_Material(TalkMaterial)
+        'Call wGL_Graphic_Renderer.Destroy_Material(KillCircleMaterial)
         
-        Call wGL_Graphic.Destroy_Device(Device)
-        Device = 0
+        Call Aurora_Graphics.DeletePass(Device)
+        
         HandMaterial = 0
         SwordMaterial = 0
         TalkMaterial = 0

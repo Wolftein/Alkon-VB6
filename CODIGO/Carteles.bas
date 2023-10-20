@@ -142,7 +142,7 @@ OffsetX = X + FuentesJuego.FuenteBase.Tamanio
 OffsetY = Y + FuentesJuego.FuenteBase.Tamanio
 
 For J = 0 To UBound(LeyendaFormateada)
-    DrawText OffsetX, OffsetY, 0#, LeyendaFormateada(J), &HFFFFFFFF, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_LEFT, FuentesJuego.FuenteBase
+    DrawText OffsetX, OffsetY, 0#, LeyendaFormateada(J), &HFFFFFFFF, eRendererAlignmentLeftTop, FuentesJuego.FuenteBase
     OffsetY = OffsetY + FuentesJuego.FuenteBase.Tamanio
 Next
   

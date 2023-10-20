@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
+Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmBancoAcc 
    BorderStyle     =   0  'None
    Caption         =   "Form1"
@@ -457,7 +457,7 @@ Private Sub imgFlecha_Click(Index As Integer)
     
 On Error GoTo ErrHandler
   
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
     
     If AccBank(Index).SelectedItem = 0 Then Exit Sub
     

@@ -109,7 +109,7 @@ On Error GoTo ErrHandler
     If Disabled Then Exit Sub
     If Not SoundClick Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   

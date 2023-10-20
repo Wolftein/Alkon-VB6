@@ -50,7 +50,7 @@ Public AccountConnecting     As tAccountConnectingMetadata
 
 Public EMPTY_CHAR_DATA As tAccChars
 
-Public mDevice(0 To 7)       As Integer ' WGL :(
+Public mDevice(0 To 7)       As Long
 
 Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 '******************************************

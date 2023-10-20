@@ -33,10 +33,16 @@ Attribute VB_Name = "Mod_Declaraciones"
 
 Option Explicit
 
+'Engine (Aurora)
+Public Aurora_Audio    As Aurora_Engine.Audio_Service
+Public Aurora_Content  As Aurora_Engine.Content_Service
+Public Aurora_Graphics As Aurora_Engine.Graphic_Service
+Public Aurora_Renderer As Aurora_Engine.Graphic_Renderer
+Public Aurora_Scene    As Aurora_Engine.Scene_Partitioner
+
 'Objetos públicos
 Public DialogosClanes As clsGuildDlg
 Public Dialogos As clsDialogs
-Public Audio As clsAudio
 Public Inventario As clsGraphicalInventory
 Public InvBanco(1) As clsGraphicalInventory
 Public AccBank(1) As clsGraphicalInventory
@@ -173,8 +179,6 @@ Public Const GNOMO_M_CUERPO_DESNUDO As Integer = 260
 'Musica
 Public Const MP3_Inicio As Byte = 101
 
-Public ConsoleIndex As Byte
-
 Public RawServersList As String
 
 Public Type tColor
@@ -226,7 +230,6 @@ Public UserCompletedQuests() As Integer
 Public NoRes As Boolean 'no cambiar la resolucion
 
 Public RainBufferIndex As Long
-Public FogataBufferIndex As Long
 
 Public Const bCabeza = 1
 Public Const bPiernaIzquierda = 2
@@ -256,9 +259,6 @@ Public Const MAX_QUESTINVENTORY_SLOTS As Byte = 20
 Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 
 Public TradingUserName As String
-
-Public LastNpcSummoned As Byte
-Public iLastBet As Integer
 
 'Direcciones
 Public Enum E_Heading
@@ -1198,14 +1198,6 @@ Public Type tGameMetadata
 End Type
 
 Public EstadoLogin As E_MODO
-   
-'GDI->WGL
-Public Declare Function PostMessage Lib "user32" Alias "PostMessageA" _
-    (ByVal hwnd As Long, _
-     ByVal wMsg As Long, _
-     ByVal wParam As Long, _
-     ByRef lParam As Any) _
-    As Long
 
 Public MD5 As clsMD5
 

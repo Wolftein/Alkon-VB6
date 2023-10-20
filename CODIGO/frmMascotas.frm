@@ -116,7 +116,7 @@ Private cBotonSeleccionar As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
-Private Devices(0 To 2) As Integer
+Private Devices(0 To 2) As Long
 
 Private Sub Form_KeyDown2(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
@@ -138,7 +138,7 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     For I = 0 To 2
-        Devices(I) = wGL_Graphic.Create_Device_From_Display(picMascota(I).hwnd, picMascota(I).ScaleWidth, picMascota(I).ScaleHeight)
+        Devices(I) = Aurora_Graphics.CreatePassFromDisplay(picMascota(I).hwnd, picMascota(I).ScaleWidth, picMascota(I).ScaleHeight)
         
         Call Invalidate(picMascota(I).hwnd)
     Next I
@@ -159,7 +159,7 @@ Private Sub Form_Unload(Cancel As Integer)
     
     Dim I As Long
     For I = 0 To 2
-       Call wGL_Graphic.Destroy_Device(Devices(I))
+        Call Aurora_Graphics.DeletePass(Devices(I))
     Next I
     
 End Sub
@@ -243,23 +243,20 @@ Private Sub picMascota_Paint(Index As Integer)
     Dim PetIndex As Long
     PetIndex = Index + 1
         
-    Call wGL_Graphic.Use_Device(Devices(Index))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picMascota(Index).ScaleWidth, picMascota(Index).ScaleHeight)
+    Call UIBegin(Devices(Index), picMascota(Index).ScaleWidth, picMascota(Index).ScaleHeight, 0)
     
-    Call SetEffect(False)
+    If PetIndex <= PetListQty Then
+        If PetList(PetIndex) <> 0 Then
+            Grh = GrhData(BodyData(PetList(PetIndex)).Walk(SOUTH).GrhIndex)
     
-    If PetIndex > PetListQty Then Exit Sub
-    If PetList(PetIndex) <> 0 Then
-        Grh = GrhData(BodyData(PetList(PetIndex)).Walk(SOUTH).GrhIndex)
-
-        X = (picMascota(Index).ScaleWidth / 2) - (Grh.pixelWidth / 2)
-        Y = (picMascota(Index).ScaleHeight / 2) - (Grh.pixelHeight / 2)
-
-        Call DrawGrhIndex(Grh.Frames(1), X, Y, 0#, False)
+            X = (picMascota(Index).ScaleWidth / 2) - (Grh.pixelWidth / 2)
+            Y = (picMascota(Index).ScaleHeight / 2) - (Grh.pixelHeight / 2)
+    
+            Call DrawGrhIndex(Grh.Frames(1), X, Y, 0#, False)
+        End If
     End If
     
-    Call wGL_Graphic_Renderer.Flush
+    Call UIEnd
 
 End Sub
 

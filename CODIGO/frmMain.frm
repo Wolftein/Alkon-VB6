@@ -1,6 +1,6 @@
 VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
+Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -183,7 +183,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -213,7 +212,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -243,7 +241,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -273,7 +270,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -1088,7 +1084,7 @@ Dim RealLabelX As Integer, RealLabelY As Integer
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Devices(0 To 4) As Integer ' WGL
+Private Devices(0 To 4) As Long
 Private Images(0 To 4) As Integer
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -1147,7 +1143,7 @@ On Error GoTo ErrHandler
     Me.ScaleHeight = 600
     
     For cs = 0 To 4
-        Devices(cs) = wGL_Graphic.Create_Device_From_Display(picSM(cs).hwnd, picSM(cs).ScaleWidth, picSM(cs).ScaleHeight)
+        Devices(cs) = Aurora_Graphics.CreatePassFromDisplay(picSM(cs).hwnd, picSM(cs).ScaleWidth, picSM(cs).ScaleHeight)
     Next cs
     
   Exit Sub
@@ -1542,11 +1538,11 @@ On Error GoTo ErrHandler
             Select Case KeyCode
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleMusic)
                     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
-                    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
+                    Engine_Audio.MusicEnabled = GameConfig.Sounds.bMusicEnabled
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleSound)
                     GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
-                    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
+                    Engine_Audio.EffectEnabled = GameConfig.Sounds.bSoundEffectsEnabled
                     IsPlaying = PlayLoop.plNone
 
                 Case CustomKeys.BindedKey(eKeyType.mKeyGetObject)
@@ -1943,7 +1939,7 @@ On Error GoTo ErrHandler
       
     Dim cs As Integer
     For cs = 0 To 4
-        Call wGL_Graphic.Destroy_Device(Devices(cs))
+       Call Aurora_Graphics.DeletePass(Devices(cs))
     Next cs
     
   Exit Sub
@@ -2184,17 +2180,11 @@ End Sub
 
 
 Private Sub picSM_Paint(Index As Integer)
-    
-    Call wGL_Graphic.Use_Device(Devices(Index))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(Index).ScaleWidth, picSM(Index).ScaleHeight)
+    Call UIBegin(Devices(Index), picSM(Index).ScaleWidth, picSM(Index).ScaleHeight, &H0)
 
-    Call SetEffect(False)
-    
     Call DrawGrhIndex(Images(Index), 0, 0, 0, 0)
                 
-    Call wGL_Graphic_Renderer.Flush
-    
+    Call UIEnd
 End Sub
 
 Private Sub picStoreButton_Click()
@@ -2752,7 +2742,7 @@ ErrHandler:
 End Sub
 
 Private Sub Label4_Click()
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
 
 On Error GoTo ErrHandler
   
@@ -2788,7 +2778,7 @@ On Error GoTo ErrHandler
   
     If PlayerData.Class = eClass.Warrior Or PlayerData.Class = eClass.Thief Or PlayerData.Class = eClass.Worker Or PlayerData.Class = eClass.Hunter Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
 
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Centrohechizos.jpg") 'LoadPicture(App.path & "\Graficos\Centrohechizos.jpg")
     
@@ -2830,7 +2820,7 @@ End Sub
   
 Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error GoTo ErrHandler
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   
@@ -2996,7 +2986,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then _
         eeCurrentRolloverTab = eConsoleType.Last
         
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   

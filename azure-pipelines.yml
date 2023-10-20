@@ -36,8 +36,8 @@ steps:
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 
-  - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Multimedia.dll"'
-    displayName: 'Register Aurora.Multimedia.dll'
+  - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Engine.dll"'
+    displayName: 'Register Aurora.Engine.dll'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 
@@ -53,7 +53,7 @@ steps:
 
   - task: CopyFiles@2
     displayName: 'Copying required files'
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
       SourceFolder: '$(Build.SourcesDirectory)'
       Contents: |
@@ -63,19 +63,28 @@ steps:
         $(Build.SourcesDirectory)\$(AOOutputExecutableFileName)
         $(Build.SourcesDirectory)\$(AOOutputExecutableFileName).manifest
       TargetFolder: '$(Build.SourcesDirectory)\build'
-      
+
   - task: CopyFiles@2
-    displayName: 'Copying shader files'
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    displayName: 'Copying Pipeline files'
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
-      SourceFolder: '$(Build.SourcesDirectory)\Shader'
+      SourceFolder: '$(Build.SourcesDirectory)\Resources\Pipeline'
       Contents: |
-        $(Build.SourcesDirectory)\Shader\*
-      TargetFolder: '$(Build.SourcesDirectory)\build\Shader'
+        $(Build.SourcesDirectory)\Resources\Pipeline\*
+      TargetFolder: '$(Build.SourcesDirectory)\build\Resources\Pipeline'
+
+  - task: CopyFiles@2
+    displayName: 'Copying Font files'
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)\Resources\Font'
+      Contents: |
+        $(Build.SourcesDirectory)\Resources\Font\*
+      TargetFolder: '$(Build.SourcesDirectory)\build\Resources\Font'
 
   - task: CopyFiles@2
     displayName: 'Copying EXTRA files (cursors and others)'
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
       SourceFolder: '$(Build.SourcesDirectory)\EXTRAS'
       Contents: |
@@ -84,7 +93,7 @@ steps:
 
   - task: ArchiveFiles@2
     displayName: 'Compressing artifacts'
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
       rootFolderOrFile: '$(Build.SourcesDirectory)\build\'
       includeRootFolder: true
@@ -93,7 +102,7 @@ steps:
       replaceExistingArchive: true
       
   - task: PublishBuildArtifacts@1
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
       PathtoPublish: '$(Build.ArtifactStagingDirectory)/output/'
       ArtifactName: '$(OutputArtifactName)'

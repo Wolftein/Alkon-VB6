@@ -37,10 +37,10 @@ Private MapHeight As Byte
 Private WithEvents MapWindow As PictureBox
 Attribute MapWindow.VB_VarHelpID = -1
 
-Private Device As Integer
+Private Device As Long
 
 Public Sub Class_Terminate()
-    Call wGL_Graphic.Destroy_Device(Device)
+    Call Aurora_Graphics.DeletePass(Device)
 End Sub
     
 Public Property Get GetSelectedMap() As Integer
@@ -162,7 +162,7 @@ On Error GoTo ErrHandler
     MapOffsetY = 0
 
     If (Device = 0) Then
-        Device = wGL_Graphic.Create_Device_From_Display(MapPic.hwnd, MapPic.ScaleWidth, MapPic.ScaleHeight)
+        Device = Aurora_Graphics.CreatePassFromDisplay(MapPic.hwnd, MapPic.ScaleWidth, MapPic.ScaleHeight)
     End If
     
     Call CenterMap
@@ -236,12 +236,8 @@ On Error GoTo ErrHandler
     Dim X As Long
     Dim Y As Long
     
-    Call wGL_Graphic.Use_Device(Device)
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, MapWindow.ScaleWidth, MapWindow.ScaleHeight)
-    
-    Call SetEffect(False)
-    
+    Call UIBegin(Device, MapWindow.ScaleWidth, MapWindow.ScaleHeight, &H0)
+
     For X = 1 To 9
         For Y = 1 To 9
             If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then
@@ -253,16 +249,16 @@ On Error GoTo ErrHandler
                 End If
                 If VerNumeros Then
                     If GraphicMap(X + MapOffsetX, Y + MapOffsetY) <> SelectedMap Then
-                        Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFF7D, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
+                        Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFF7D, eRendererAlignmentLeftTop, FuentesJuego.FuenteBase)
                     Else
-                     Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFFFF, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
+                     Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFFFF, eRendererAlignmentLeftTop, FuentesJuego.FuenteBase)
                     End If
                 End If
             End If
         Next Y
     Next X
     
-    Call wGL_Graphic_Renderer.Flush
+    Call UIEnd
     
   Exit Sub
   

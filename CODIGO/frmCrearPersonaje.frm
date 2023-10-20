@@ -930,7 +930,7 @@ Private Cargando As Boolean
 Private currentGrh As Long
 Private Dir As E_Heading
 
-Private mDevice(0 To 3) As Integer ' WGL
+Private mDevice(0 To 3) As Long
 
 
 Private Sub Form_Load()
@@ -960,9 +960,10 @@ On Error GoTo ErrHandler
     Dim I As Integer
         
     For I = LBound(mDevice) To UBound(mDevice) - 1
-        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
+        mDevice(I) = Aurora_Graphics.CreatePassFromDisplay(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
     Next I
-     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hwnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
+    
+     mDevice(UBound(mDevice)) = Aurora_Graphics.CreatePassFromDisplay(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
 
 #If EnableSecurity Then
     Call ProtectForm(Me)
@@ -1150,7 +1151,7 @@ Private Sub Form_Unload(Cancel As Integer)
     Dim I As Long
     
     For I = LBound(mDevice) To UBound(mDevice)
-        Call wGL_Graphic.Destroy_Device(mDevice(I))
+        Call Aurora_Graphics.DeletePass(mDevice(I))
     Next I
     
 End Sub
@@ -1302,7 +1303,7 @@ End Sub
 Private Sub CerrarVentana()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayMusic("2.mp3")
+    Call Engine_Audio.PlayMusic("2.mp3")
     bShowTutorial = False
 
     Unload Me
@@ -1406,14 +1407,12 @@ On Error GoTo ErrHandler
   
     Dim Grh As Integer
     Grh = HeadData(Head).Head(Dir).GrhIndex
+    
+    Call UIBegin(mDevice(PicIndex), frmCrearPersonaje.picHead(PicIndex).ScaleWidth, frmCrearPersonaje.picHead(PicIndex).ScaleHeight, &H0)
 
-    Call wGL_Graphic.Use_Device(mDevice(PicIndex))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmCrearPersonaje.picHead(PicIndex).ScaleWidth, frmCrearPersonaje.picHead(PicIndex).ScaleHeight)
-
-        Call Mod_TileEngine.DrawGrhIndex(Grh, picHead(PicIndex).ScaleWidth / 2 - GrhData(Grh).pixelWidth / 2, 1, 0, 0)
-        
-    Call wGL_Graphic_Renderer.Flush
+    Call Mod_TileEngine.DrawGrhIndex(Grh, picHead(PicIndex).ScaleWidth / 2 - GrhData(Grh).pixelWidth / 2, 1, 0, 0)
+      
+    Call UIEnd
     
   
   Exit Sub
@@ -1440,10 +1439,8 @@ Private Sub tAnimacion_Timer()
     Call DrawHead(CheckCabeza(UserHead + 1), 2)
     Call DrawHead(UserHead, 1)
     Call DrawHead(CheckCabeza(UserHead - 1), 0)
-        
-    Call wGL_Graphic.Use_Device(mDevice(3))
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPJ.ScaleWidth, picPJ.ScaleHeight)
+            
+    Call UIBegin(mDevice(3), picPJ.ScaleWidth, picPJ.ScaleHeight, &H0)
 
     Grh = GrhData(currentGrh).Frames(Frame)
                 
@@ -1459,7 +1456,7 @@ Private Sub tAnimacion_Timer()
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
         
-    Call wGL_Graphic_Renderer.Flush
+    Call UIEnd
 
 End Sub
 

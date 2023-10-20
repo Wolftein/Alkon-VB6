@@ -416,8 +416,7 @@ On Error GoTo ErrHandler
                 End If
                 If notNullArguments Then
                     If ValidNumber(ArgumentosRaw, eNumber_Types.ent_Integer) Then
-                        iLastBet = CInt(ArgumentosRaw)
-                        Call WriteGamble(iLastBet)
+                        Call WriteGamble(CInt(ArgumentosRaw))
                     Else
                         'No es numerico
                         Call ShowConsoleMsg("Cantidad incorrecta. Utilice /apostar CANTIDAD.")

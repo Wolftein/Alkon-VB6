@@ -571,7 +571,7 @@ End Sub
 
 Private Sub imgServArgentina_Click()
 On Error GoTo ErrHandler
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
     IPTxt.text = IPdelServidor
 
     PortTxt.text = PuertoDelServidor

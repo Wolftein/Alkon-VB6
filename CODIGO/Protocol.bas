@@ -642,7 +642,7 @@ Public Function HandleLogin() As Boolean
         Call WriteAccountChangePassword
     
     ElseIf EstadoLogin = E_MODO.Dados Then
-        Call Audio.PlayMusic("7.mp3")
+        Call Engine_Audio.PlayMusic("7.mp3")
             
         If frmAccount.Visible Then
             frmAccount.Visible = False
@@ -1583,7 +1583,7 @@ Private Sub HandleBankInit()
     Call InvBanco(0).Initialize(frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -2083,12 +2083,11 @@ Private Sub HandleChangeMap()
 '
 '***************************************************
 
-    Dim Reverb As wGL_Audio_Reverb
     Dim CanOpenCraftStore As Boolean
     
     PlayerData.CurrentMap.Number = Reader.ReadInt16()
     Call Reader.ReadInt16 'TODO: Once on-the-fly editor is implemented check for map version before loading....
-    Reverb = Reader.ReadInt8()
+    Reader.ReadInt8 ' TODO: Wolftein REMOVE
     PlayerData.CurrentMap.CraftingStoreAllowed = Reader.ReadBool
     
     UserMap = PlayerData.CurrentMap.Number
@@ -2098,7 +2097,7 @@ Private Sub HandleChangeMap()
     Call InitMI
 #End If
     
-    If Not FileExist(DirMapas & "Mapa" & PlayerData.CurrentMap.Number & ".map", vbNormal) Then
+    If (Not SwitchMap(PlayerData.CurrentMap.Number)) Then
         'no encontramos el mapa en el hd
         MsgBox "Error en los mapas, algún archivo ha sido modificado o esta dañado."
         
@@ -2106,21 +2105,16 @@ Private Sub HandleChangeMap()
         Exit Sub
     End If
     
-    
-    Call SwitchMap(PlayerData.CurrentMap.Number)
-    
     If UserCharIndex > 0 Then
         g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
         g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
     End If
-    
-    Call Audio.SetReverb(Reverb)
-    
+
     ' Is it raining?
     If bRain Then
         ' Is it an underground map? If yes, can't rain there!
         If bLluvia(PlayerData.CurrentMap.Number) = 0 Then
-            Call Audio.StopAmbient(RainBufferIndex)
+            Call Engine_Audio.DisableSound(RainBufferIndex)
 
             frmMain.IsPlaying = PlayLoop.plNone
             'Call Mod_Weather.ResetWeather
@@ -2146,8 +2140,6 @@ Private Sub HandlePosUpdate()
     'Remove char from old position
     If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
         MapData(UserPos.X, UserPos.Y).CharIndex = 0
-
-        Call g_Swarm.Remove(5, UserCharIndex, 0, 0, 0, 0)
     End If
     
     'Set new pos
@@ -2158,12 +2150,13 @@ Private Sub HandlePosUpdate()
     MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
 
-    Dim RangeX As Single, RangeY As Single
-    Call GetCharacterDimension(UserCharIndex, RangeX, RangeY)
-        
-    Call g_Swarm.Insert(5, UserCharIndex, UserPos.X, UserPos.Y, RangeX, RangeY)
-
-    Call Audio.UpdateSource(charlist(UserCharIndex).SoundSource, UserPos.X, UserPos.Y)
+    With charlist(UserCharIndex)
+        Call UpdateNodeSceneChar(UserCharIndex)
+    
+        Call Aurora_Scene.Update(.Node)
+    End With
+    
+    Call Engine_Audio.UpdateEmitter(charlist(UserCharIndex).SoundSource, UserPos.X, UserPos.Y)
     
     'Are we under a roof?
     bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
@@ -2198,7 +2191,7 @@ Private Sub HandleChatOverHead()
     g = Reader.ReadInt8()
     b = Reader.ReadInt8()
 
-    Call Dialogos.CreateDialog(chat, CharIndex, ARGB(r, g, b, 255))
+    Call Dialogos.CreateDialog(chat, CharIndex, RGBA(r, g, b, 255))
 
 End Sub
 
@@ -2221,7 +2214,7 @@ Private Sub HandleChatPersonalizado()
     
     TIPO = Reader.ReadInt8()
 
-    Call Dialogos.CreateDialog(chat, CharIndex, ARGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b, 255))
+    Call Dialogos.CreateDialog(chat, CharIndex, RGBA(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b, 255))
    
 End Sub
 Private Sub HandleConsoleMessage()
@@ -2289,7 +2282,7 @@ Private Sub HandleConsoleFormattedMessage()
     Dim ParametersCount As Integer
     Dim ParameterType As eMessageParameterType
     
-    Dim Result as FormattedMessage
+    Dim Result As FormattedMessage
     
     MessageId = Reader.ReadInt
     ParametersCount = Reader.ReadInt
@@ -2567,9 +2560,9 @@ Private Sub HandleCharacterCreate()
         NickColor = NickColor
         
         If (NickColor And eNickColor.ieCriminal) <> 0 Then
-            .Criminal = 1
+            .criminal = 1
         Else
-            .Criminal = 0
+            .criminal = 0
         End If
         
         .Atacable = (NickColor And eNickColor.ieAtacable) <> 0
@@ -2776,10 +2769,9 @@ Private Sub HandleCharacterChange()
         .IsSailing = IsSailing
         'Call SetCharacterFx(CharIndex, FxIndex, FxLoops)
 
-        Dim RangeX As Single, RangeY As Single
-        Call GetCharacterDimension(CharIndex, RangeX, RangeY)
-        
-        Call g_Swarm.Resize(CharIndex, RangeX, RangeY)
+        Call UpdateNodeSceneChar(CharIndex)
+        Call Aurora_Scene.Update(.Node)
+
     End With
 
 End Sub
@@ -2827,11 +2819,14 @@ Private Sub HandleObjectCreate()
         
         
         Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+        Call InitGrhDepth(.ObjGrh, 3, X, Y, 1)
         
         If (GrhIndex <> 0) Then
             With GrhData(GrhIndex)
-                Call g_Swarm.Insert(4, -1, X, Y, .TileWidth, .TileHeight)
+                Call UpdateNodeScene(MapData(X, Y).OBJInfo.ObjNode, -1, X, Y, 5, .TileWidth, .TileHeight)
             End With
+  
+            Call Aurora_Scene.Insert(.OBJInfo.ObjNode)
         End If
 
         Select Case OBJType
@@ -2840,11 +2835,11 @@ Private Sub HandleObjectCreate()
                 MapData(X, Y).Blocked = ObjMetadata
                 MapData(X - 1, Y).Blocked = ObjMetadata
             
-                .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+                Set .OBJInfo.SoundSource = Engine_Audio.CreateEmitter(X, Y)
             Case eObjType.otFogata
-                .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+                Set .OBJInfo.SoundSource = Engine_Audio.CreateEmitter(X, Y)
                    
-                Call Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
+                Call Engine_Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
         End Select
         
     End With
@@ -2867,13 +2862,14 @@ Private Sub HandleObjectDelete()
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
 
-    Call Audio.DeleteSource(MapData(X, Y).OBJInfo.SoundSource, True)
+    With MapData(X, Y)
+        Call Engine_Audio.DeleteEmitter(.OBJInfo.SoundSource, True)
     
-    With GrhData(MapData(X, Y).ObjGrh.GrhIndex)
-        Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
+        Call Aurora_Scene.Remove(.OBJInfo.ObjNode)
+        
+        .ObjGrh.GrhIndex = 0
     End With
 
-    MapData(X, Y).ObjGrh.GrhIndex = 0
 End Sub
 
 ''
@@ -2897,6 +2893,7 @@ Private Sub HandleObjectUpdate()
         .ObjGrh.GrhIndex = GrhIndex
 
         Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+        Call InitGrhDepth(.ObjGrh, 3, X, Y, 1)
 
         Select Case OBJType
             Case eObjType.otPuertas
@@ -2905,10 +2902,10 @@ Private Sub HandleObjectUpdate()
                 MapData(X - 1, Y).Blocked = ObjMetadata
                 
             Case eObjType.otFogata
-                If (.OBJInfo.SoundSource = 0) Then
-                    .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+                If (.OBJInfo.SoundSource Is Nothing) Then
+                    Set .OBJInfo.SoundSource = Engine_Audio.CreateEmitter(X, Y)
                 End If
-                Call Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
+                Call Engine_Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
         End Select
         
     End With
@@ -2950,11 +2947,10 @@ Private Sub HandlePlayMusic()
 '***************************************************
 
     Dim Playlist() As Long
-    Call Reader.ReadSafeArrayInt32(Playlist)
+    Call Reader.ReadSafeArrayInt32(Playlist)    ' TODO: Remove this
     
-    Call Audio.SetPlaylist(Playlist)
-    Call Audio.PlayMusicRandomly(True)
-
+    Call Engine_Audio.PlayMusic(Playlist(1) & ".mp3", True)
+    
 End Sub
 
 ''
@@ -2979,9 +2975,9 @@ Private Sub HandlePlayEffect()
     Entity = Reader.ReadInt
 
     If (Entity > 0) Then
-        Call Audio.PlayEffect(wave & ".wav", charlist(Entity).SoundSource)
+        Call Engine_Audio.PlayEffect(wave & ".wav", charlist(Entity).SoundSource)
     Else
-        Call Audio.PlayEffectAt(CStr(wave) & ".wav", srcX, srcY)
+        Call Engine_Audio.PlayEffect(CStr(wave) & ".wav", Engine_Audio.CreateEmitter(srcX, srcY))
     End If
 
 End Sub
@@ -3018,12 +3014,12 @@ Private Sub HandleRainToggle()
     If bRain Then
         If bLluvia(PlayerData.CurrentMap.Number) Then
             'Stop playing the rain sound
-            Call Audio.StopAmbient(RainBufferIndex)
+            Call Engine_Audio.DisableSound(RainBufferIndex)
 
             If bTecho Then
-                Call Audio.PlayAmbient("lluviainend.wav")
+                Call Engine_Audio.PlayEffect("lluviainend.wav")
             Else
-                Call Audio.PlayAmbient("lluviaoutend.wav")
+                Call Engine_Audio.PlayEffect("lluviaoutend.wav")
             End If
             
             frmMain.IsPlaying = PlayLoop.plNone
@@ -4364,7 +4360,7 @@ Private Sub HandleShowMOTDEditionForm()
 '
 '*************************************Su**************
 
-    frmCambiaMotd.txtMotd.text = Reader.ReadString8()
+    frmCambiaMotd.txtMotd.Text = Reader.ReadString8()
     frmCambiaMotd.Show , frmMain
 
 End Sub
@@ -4443,9 +4439,9 @@ Private Sub HandleUpdateTagAndStatus()
     'Update char status adn tag!
     With charlist(CharIndex)
         If (NickColor And eNickColor.ieCriminal) <> 0 Then
-            .Criminal = 1
+            .criminal = 1
         Else
-            .Criminal = 0
+            .criminal = 0
         End If
         
         .Atacable = (NickColor And eNickColor.ieAtacable) <> 0
@@ -4491,8 +4487,8 @@ Private Sub HandleRecordDetails()
     Dim tmpStr As String
 
     With frmPanelGm
-        .txtCreador.text = Reader.ReadString8
-        .txtDescrip.text = Reader.ReadString8
+        .txtCreador.Text = Reader.ReadString8
+        .txtDescrip.Text = Reader.ReadString8
         
         'Status del pj
         If Reader.ReadBool Then
@@ -4506,25 +4502,25 @@ Private Sub HandleRecordDetails()
         'IP del personaje
         tmpStr = Reader.ReadString8
         If LenB(tmpStr) Then
-            .txtIP.text = tmpStr
+            .txtIP.Text = tmpStr
         Else
-            .txtIP.text = "Usuario offline"
+            .txtIP.Text = "Usuario offline"
         End If
         
         'Tiempo online
         tmpStr = Reader.ReadString8
         If LenB(tmpStr) Then
-            .txtTimeOn.text = tmpStr
+            .txtTimeOn.Text = tmpStr
         Else
-            .txtTimeOn.text = "Usuario offline"
+            .txtTimeOn.Text = "Usuario offline"
         End If
         
         'Observaciones
         tmpStr = Reader.ReadString8
         If LenB(tmpStr) Then
-            .txtObs.text = tmpStr
+            .txtObs.Text = tmpStr
         Else
-            .txtObs.text = "Sin observaciones"
+            .txtObs.Text = "Sin observaciones"
         End If
     End With
 
@@ -5029,7 +5025,7 @@ Private Sub HandleAccBankInit()
     Call AccBank(0).Initialize(frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
 
-    Call AccBank(1).Initialize(frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -10166,7 +10162,7 @@ End Sub
 ' @param    objectIndex The index of the new object to be set as the imperial armour.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteImperialArmour(ByVal armourIndex As Byte, ByVal objectIndex As Integer)
+Public Sub WriteImperialArmour(ByVal armourIndex As Byte, ByVal ObjectIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10180,7 +10176,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(armourIndex)
         
-        Call Writer.WriteInt16(objectIndex)
+        Call Writer.WriteInt16(ObjectIndex)
         
     Call modNetwork.Send(False)
     
@@ -10197,7 +10193,7 @@ End Sub
 ' @param    objectIndex The index of the new object to be set as the chaos armour.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChaosArmour(ByVal armourIndex As Byte, ByVal objectIndex As Integer)
+Public Sub WriteChaosArmour(ByVal armourIndex As Byte, ByVal ObjectIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10211,7 +10207,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(armourIndex)
         
-        Call Writer.WriteInt16(objectIndex)
+        Call Writer.WriteInt16(ObjectIndex)
         
     Call modNetwork.Send(False)
     
@@ -12052,7 +12048,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_SaveConfig de Protocol.bas")
 End Sub
 
-Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
+Public Sub WriteTorunamentEdit_RequiredGold(ByVal gold As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -12063,7 +12059,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
         Call Writer.WriteInt8(eTournamentEdit.ieSaveConfig)
-        Call Writer.WriteInt32(Gold)
+        Call Writer.WriteInt32(gold)
     
     Call modNetwork.Send(False)
     
@@ -13444,7 +13440,7 @@ Private Sub HandleGuildCurrentQuestInfo()
             Dim ObjectIndex As Integer
             Dim Rest As Long
             
-            For i = 1 To ObjectsQuantity
+            For I = 1 To ObjectsQuantity
                 ObjectIndex = Reader.ReadInt
                 Quantity = Reader.ReadInt
                 Call modRequiredObjectList.RequiredObjectListTryAdd(.CurrentStageProgress.ObjsCollected, ObjectIndex, Quantity, Rest)

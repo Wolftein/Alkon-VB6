@@ -392,7 +392,7 @@ On Error GoTo ErrHandler
                 
                 'Render it
                 For J = 0 To UBound(.textLine())
-                    Call DrawText(.X, offset, GetDepth(CHAT_DEPTH, .X, offset), .textLine(J), .color, FONT_ALIGNMENT_BOTTOM Or FONT_ALIGNMENT_CENTER, FuentesJuego.FuenteBase, True)
+                    Call DrawText(.X, offset, GetDepth(CHAT_DEPTH, .X, offset), .textLine(J), .Color, eRendererAlignmentCenterTop, FuentesJuego.FuenteBase, True)
                     offset = offset + userFont.Tamanio
                 Next J
                 

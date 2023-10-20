@@ -153,7 +153,7 @@ Public punishmentType As Byte
 
 
 Private Sub btnAccept_Click()
-    Call Audio.PlayInterface("click.wav")
+    Call Engine_Audio.PlayInterface("click.wav")
 On Error GoTo ErrHandler
   
     
@@ -183,7 +183,7 @@ ErrHandler:
 End Sub
 
 Private Sub btnCancel_Click()
-    Call Audio.PlayInterface("click.wav")
+    Call Engine_Audio.PlayInterface("click.wav")
 On Error GoTo ErrHandler
   
     cboPunishmentList.Clear

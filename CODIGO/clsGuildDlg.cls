@@ -104,9 +104,9 @@ On Error GoTo ErrHandler
         If Trim$(p_Dialogos(I).Texto) <> vbNullString Then
             Y = (I * 10)
             If Left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
-                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), mid(p_Dialogos(I).Texto, 2), &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
+                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), mid(p_Dialogos(I).Texto, 2), RGBA(0, 255, 0, 255), eRendererAlignmentLeftTop, usedFont)
             Else
-                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), p_Dialogos(I).Texto, &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
+                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), p_Dialogos(I).Texto, RGBA(0, 255, 0, 255), eRendererAlignmentLeftTop, usedFont)
             End If
         End If
     Next I

@@ -96,6 +96,7 @@ Public Type Grh
     Started As Byte
     Loops As Integer
     Alpha As Single
+    Depth As Single
 End Type
 
 'Lista de cuerpos
@@ -176,11 +177,14 @@ Public Type Char
     IsSailing As Boolean
     
     ' Sound 3D (Cool)
-    SoundSource As Long
+    SoundSource As Audio_Emitter
+    
+    Node As Scene_Partitioner_Item
 End Type
 
 'Info de un objeto
 Public Type Obj
+    ObjNode As Scene_Partitioner_Item
     ObjIndex As Integer
     Amount As Integer
     Luminous As Boolean
@@ -188,12 +192,14 @@ Public Type Obj
     LightOffsetY As Integer
     LightSize As Integer
     CanBeTransparent As Boolean
-    SoundSource As Long ' Objects can make sounds too!
+    SoundSource As Audio_Emitter ' Objects can make sounds too!
 End Type
 
 'Tipo de las celdas del mapa
 Public Type MapBlock
     Graphic(1 To 4) As Grh
+    Nodes(1 To 4)   As Scene_Partitioner_Item
+    
     CharIndex As Integer
     ObjGrh As Grh
     
@@ -214,7 +220,7 @@ Public Type MapInfo
 End Type
 
 Public Type tFuente
-    Id As Integer
+    Asset As Graphic_Font
     Tamanio As Long
     color As Long
 End Type
@@ -340,7 +346,6 @@ Public MapInfo As MapInfo ' Info acerca del mapa en uso
 Public bRain        As Boolean 'está raineando?
 Public bTecho       As Boolean 'hay techo?
 
-
 Public charlist(1 To 10000) As Char
 
 '[CODE 001]:MatuX
@@ -363,24 +368,13 @@ Public MaxLimiteX As Integer
 Public MinLimiteY As Integer
 Public MaxLimiteY As Integer
 
-''''''''''''''''''''''''''''''''''''''''''''''''
-''' WGL (TEMPORALLY)
-'''''''''''''''''''''''''''''''''''''''''''''''
+Private g_Technique_1 As Graphic_Pipeline
+Private g_Technique_2 As Graphic_Pipeline
+Private g_Font_Pipeline As Graphic_Pipeline
 
-Private Type Uniform
-    Effect  As wGL_Uniform
-End Type
-
-Private g_Material(0 To 65535) As Integer
-Private g_Technique_1 As Integer
-Private g_Technique_2 As Integer
-Private g_Uniform     As Uniform
-
-Public g_Swarm As wGL_Temp_Swarm
-
-Private g_Rain_Material         As Integer
-Public g_Last_OffsetX           As Single
-Public g_Last_OffsetY           As Single
+Private g_Rain_Material  As Graphic_Material
+Public g_Last_OffsetX    As Single
+Public g_Last_OffsetY    As Single
 
 '''''''''''''''''''''''''''''''''''''''''''''''
 
@@ -400,6 +394,9 @@ Private RoofAlpha As Single
 Private Const OBJECT_ALPHA_SPEED = 0.25
 Private Const OBJECT_ALPHA_MAX As Byte = 255
 Private Const OBJECT_ALPHA_MIN = 127
+
+Private CurrentUIDevice As Long
+Private CurrentUIDeviceCamera As Graphic_Camera
 
 Sub CargarCabezas()
 On Error GoTo ErrHandler
@@ -657,17 +654,16 @@ On Error GoTo ErrHandler
         .Pos.Y = Y
         
         ' Create virtual sound source
-        .SoundSource = Audio.CreateSource(X, Y)
+        Set .SoundSource = Engine_Audio.CreateEmitter(X, Y)
         
         'Make active
         .active = 1
         .auraIndex = -1
         
         MapData(X, Y).CharIndex = CharIndex
-   
-        Dim RangeX As Single, RangeY As Single
-        Call GetCharacterDimension(CharIndex, RangeX, RangeY)
-        Call g_Swarm.Insert(5, CharIndex, X, Y, RangeX, RangeY)
+
+        Call UpdateNodeSceneChar(CharIndex)
+        Call Aurora_Scene.Insert(.Node)
 
       End With
       
@@ -728,8 +724,8 @@ On Error GoTo ErrHandler
         Loop
     End If
 
-   Call g_Swarm.Remove(5, CharIndex, 0, 0, 0, 0)
-
+    Call Aurora_Scene.Remove(charlist(CharIndex).Node)
+    
     MapData(charlist(CharIndex).Pos.X, charlist(CharIndex).Pos.Y).CharIndex = 0
     
     'Remove char's dialog
@@ -738,7 +734,7 @@ On Error GoTo ErrHandler
     Call ResetCharInfo(CharIndex)
             
     ' Destroy virtual sound source
-    Call Audio.DeleteSource(charlist(CharIndex).SoundSource, False)
+    Call Engine_Audio.DeleteEmitter(charlist(CharIndex).SoundSource, False)
         
     'Update NumChars
     NumChars = NumChars - 1
@@ -788,6 +784,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitGrh de TileEngine.bas")
 End Sub
 
+Public Sub InitGrhDepth(ByRef Grh As Grh, ByVal Layer As Long, ByVal X As Long, ByVal Y As Long, ByVal Z As Long)
+    Grh.Depth = GetDepth(Layer, X, Y, Z)
+End Sub
+
 Sub MoveCharbyHead(ByVal CharIndex As Integer, ByVal nHeading As E_Heading)
 '*****************************************************************
 'Starts the movement of a character in nHeading direction
@@ -831,12 +831,13 @@ On Error GoTo ErrHandler
             MapData(X, Y).CharIndex = 0
         End If
           
-        Call g_Swarm.Move(CharIndex, nX, nY)
+        Call UpdateNodeSceneChar(CharIndex)
+        Call Aurora_Scene.Update(.Node)
 
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
 
-        Call Audio.UpdateSource(.SoundSource, nX, nY)
+        Call Engine_Audio.UpdateEmitter(.SoundSource, nX, nY)
 
         .Moving = 1
         .Heading = nHeading
@@ -870,12 +871,12 @@ Sub DoPasosFx(ByVal CharIndex As Integer)
             If Not .muerto And (.priv = 0 Or .priv > 5) Then
                 .pie = Not .pie
                 
-                Call Audio.PlayEffect(IIf(.pie, SND_PASOS1, SND_PASOS2), .SoundSource)
+                Call Engine_Audio.PlayEffect(IIf(.pie, SND_PASOS1, SND_PASOS2), .SoundSource)
             End If
 
         Else
             ' TODO : Actually we would have to check if the CharIndex char is in the water or not....
-            Call Audio.PlayEffect(SND_NAVEGANDO, .SoundSource)
+            Call Engine_Audio.PlayEffect(SND_NAVEGANDO, .SoundSource)
         End If
 
     End With
@@ -896,11 +897,13 @@ Sub MoveCharByTelep(ByVal CharIndex As Integer, ByVal X As Integer, ByVal Y As I
         .Pos.X = X
         .Pos.Y = Y
 
-        Call Audio.UpdateSource(.SoundSource, X, Y)
+        Call Engine_Audio.UpdateEmitter(.SoundSource, X, Y)
             
         MapData(X, Y).CharIndex = CharIndex
 
-        Call g_Swarm.Move(CharIndex, X, Y)
+        Call UpdateNodeSceneChar(CharIndex)
+        Call Aurora_Scene.Update(.Node)
+        
     End With
 End Sub
 
@@ -939,12 +942,13 @@ On Error GoTo ErrHandler
         .Pos.X = nX
         .Pos.Y = nY
     
-        Call g_Swarm.Move(CharIndex, nX, nY)
+        Call UpdateNodeSceneChar(CharIndex)
+        Call Aurora_Scene.Update(.Node)
 
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
 
-        Call Audio.UpdateSource(.SoundSource, nX, nY)
+        Call Engine_Audio.UpdateEmitter(.SoundSource, nX, nY)
             
         .Moving = 1
         .Heading = nHeading
@@ -1052,7 +1056,7 @@ On Error GoTo ErrorHandler
     
     While Not EOF(handle)
         Get handle, , Grh
-        
+   
         If Grh <> 0 Then
             With GrhData(Grh)
                 'Get number of frames
@@ -1247,8 +1251,7 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
-    
+        Dim Source As Math_Rectf, destination As Math_Rectf
         source.X1 = .S0
         source.Y1 = .T0
         source.X2 = .S1
@@ -1259,13 +1262,13 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
         destination.Y2 = Y + .pixelHeight
         
         Call Draw(destination, source, Z, Angle, color, .fileNum, Alpha)
- 
     End With
 
 End Sub
 
 Sub DrawGrhIndex(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
-
+    If (GrhIndex = 0) Then Exit Sub
+    
     With GrhData(GrhIndex)
         'Center Grh over X,Y pos
         If Center Then
@@ -1278,8 +1281,7 @@ Sub DrawGrhIndex(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
-    
+        Dim Source As Math_Rectf, destination As Math_Rectf
         source.X1 = .S0
         source.Y1 = .T0
         source.X2 = .S1
@@ -1290,7 +1292,6 @@ Sub DrawGrhIndex(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
         destination.Y2 = Y + .pixelHeight
         
         Call Draw(destination, source, Z, Angle, color, .fileNum, False)
- 
     End With
   
 End Sub
@@ -1328,8 +1329,9 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     Dim Drawable        As Long
     Dim DrawableX       As Long
     Dim DrawableY       As Long
+    Dim DrawableType    As Long
     Dim IsAlphaActive   As Boolean
-    
+
     'Figure out Ends and Starts of screen
     ScreenMinY = TileY - HalfWindowTileHeight
     ScreenMaxY = TileY + HalfWindowTileHeight
@@ -1341,7 +1343,7 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     MaxY = ScreenMaxY
     MinX = ScreenMinX
     MaxX = ScreenMaxX
-    
+
     If OffsetY < 0 Then
         MaxY = MaxY + 1
     ElseIf OffsetY > 0 Then
@@ -1360,7 +1362,7 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
 
     For Y = MinY To MaxY
         DrawableY = (Y - ScreenMinY) * TilePixelHeight + OffsetY
-    
+        
         For X = MinX To MaxX
             DrawableX = (X - ScreenMinX) * TilePixelWidth + OffsetX
         
@@ -1372,42 +1374,44 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     UserX = charlist(UserCharIndex).Pos.X
     UserY = charlist(UserCharIndex).Pos.Y
     
-    Dim Results() As wGL_Swarm_Result
+    Dim Results() As Scene_Partitioner_Item
     
     ' Get the entities from the quadtree.
-    ' To account for entities moving out of the screen to the north, we need to give it a small ofset on some axis.
-    ' 2 tiles will be enough for a character,
-    Call g_Swarm.Query(MinX - 2, MinY - 2, MaxX + 2, MaxY, Results)
-    
+    Call Aurora_Scene.Query(MinX - 1, MinY - 1, MaxX + 1, MaxY + 1, Results)
+
     Call SetAlpha(RoofAlpha, bTecho, ROOF_ALPHA_MIN, ROOF_ALPHA_MAX, ROOF_ALPHA_SPEED)
     
     For Drawable = 0 To UBound(Results)
         With Results(Drawable)
-
+            
+            Y = .Y
             DrawableX = (.X - ScreenMinX) * TilePixelWidth + OffsetX
             DrawableY = (.Y - ScreenMinY) * TilePixelHeight + OffsetY
-
-            Select Case (.Layer)
-                Case 1
-                    Call DrawGrh(MapData(.X, .Y).Graphic(2), DrawableX, DrawableY, GetDepth(2, .X, .Y), 1, 1)
-                Case 2
-                    Call DrawGrh(MapData(.X, .Y).Graphic(3), DrawableX, DrawableY, GetDepth(3, .X, .Y, 2), 1, 1, , , , True)
-                Case 3
-                    Call DrawGrh(MapData(.X, .Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, .X, .Y), 1, 1, ARGB(255, 255, 255, RoofAlpha), , , True)
-                Case 4
-                    If MapData(.X, .Y).OBJInfo.CanBeTransparent Then
-                        IsAlphaActive = (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable)))
-                        Call SetAlpha(MapData(.X, .Y).ObjGrh.Alpha, IsAlphaActive, OBJECT_ALPHA_MIN, OBJECT_ALPHA_MAX, OBJECT_ALPHA_SPEED)
-                    End If
+            DrawableType = .Type
+            
+            With MapData(.X, .Y)
+                Select Case (DrawableType)
+                    Case 2
+                        Call DrawGrh(.Graphic(2), DrawableX, DrawableY, .Graphic(2).Depth, 1, 1)
+                    Case 3
+                        Call DrawGrh(.Graphic(3), DrawableX, DrawableY, .Graphic(3).Depth, 1, 1, , , , True)
+                    Case 4
+                        Call DrawGrh(.Graphic(4), DrawableX, DrawableY, .Graphic(4).Depth, 1, 1, RGBA(255, 255, 255, RoofAlpha), , , True)
+                    Case 5
+                        If .OBJInfo.CanBeTransparent Then
+                            IsAlphaActive = (Y > UserY And Aurora_Scene.Overlaps(UserX, UserY, 1, Results(Drawable)))
+                            Call SetAlpha(.ObjGrh.Alpha, IsAlphaActive, OBJECT_ALPHA_MIN, OBJECT_ALPHA_MAX, OBJECT_ALPHA_SPEED)
+                        End If
                     
-                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, MapData(.X, .Y).ObjGrh.Alpha), , , True)
-                Case 5
-                    Call CharRender(MapData(.X, .Y).CharIndex, DrawableX, DrawableY)
-            End Select
+                        Call DrawGrh(.ObjGrh, DrawableX, DrawableY, .ObjGrh.Depth, 1, 1, RGBA(255, 255, 255, .ObjGrh.Alpha), , , True)
+                    Case 6
+                        Call CharRender(.CharIndex, DrawableX, DrawableY)
+                End Select
+            End With
         End With
-    Next Drawable
-
-    Call ExtendRender.Render(TileX, TileY, OffsetX, OffsetY)
+   Next Drawable
+    
+   ' Call ExtendRender.Render(TileX, TileY, OffsetX, OffsetY)
 End Sub
 
 Public Function RenderSounds()
@@ -1417,23 +1421,21 @@ Public Function RenderSounds()
 'Actualiza todos los sonidos del mapa.
 '**************************************************************
 On Error GoTo ErrHandler
-  
-    If Not Audio.EffectActivated Then Exit Function
-    
+
     If bLluvia(PlayerData.CurrentMap.Number) = 1 Then
         If bRain Then
             If bTecho Then
                 If frmMain.IsPlaying <> PlayLoop.plLluviain Then
                     If RainBufferIndex Then _
-                        Call Audio.StopAmbient(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayAmbient("lluviain.wav", True)
+                        Call Engine_Audio.DisableSound(RainBufferIndex)
+                    RainBufferIndex = Engine_Audio.PlayEffect("lluviain.wav", Nothing, True)
                     frmMain.IsPlaying = PlayLoop.plLluviain
                 End If
             Else
                 If frmMain.IsPlaying <> PlayLoop.plLluviaout Then
                     If RainBufferIndex Then _
-                        Call Audio.StopAmbient(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayAmbient("lluviaout.wav", True)
+                        Call Engine_Audio.DisableSound(RainBufferIndex)
+                    RainBufferIndex = Engine_Audio.PlayEffect("lluviaout.wav", Nothing, True)
                     frmMain.IsPlaying = PlayLoop.plLluviaout
                 End If
             End If
@@ -1486,45 +1488,39 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
     ScrollPixelsPerFrameX = pixelsToScrollPerFrameX
     ScrollPixelsPerFrameY = pixelsToScrollPerFrameY
 
-    Dim Mode As Long
-    Mode = IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
-    
-    If (wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)) = False Then
-        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que alguna de las librerías no está correctamente instalada o actualizada. " _
-               & "Contacta a Soporte para más información."
-        End
-    End If
+    ' Initialize Aurora Engine
+    Dim Aurora_Configuration As Aurora_Engine.Kernel_Properties
+    Aurora_Configuration.WindowHandle = frmMain.picMain.hwnd
+    Aurora_Configuration.WindowWidth = frmMain.picMain.ScaleWidth
+    Aurora_Configuration.WindowHeight = frmMain.picMain.ScaleHeight
+    Aurora_Configuration.WindowTitle = "Argentum Online"
+    Aurora_Configuration.LogFilename = App.path & "/LOGS/Aurora.log"
+    Call Kernel.Initialize(Aurora_Configuration)
 
-    ' TEMPORALLY (New lib's version will remove all of this)
-    Set g_Swarm = New wGL_Temp_Swarm
+    Set CurrentUIDeviceCamera = New Graphic_Camera
     
-    g_Technique_1 = wGL_Graphic_Renderer.Create_Technique
-    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Technique_1, wGL_Graphic.Create_Program(LoadBytes("Shader\Basic.vs"), LoadBytes("Shader\Basic-1.fs")))
+    Set Aurora_Audio = Kernel.GetAudioService
+    Set Aurora_Content = Kernel.GetContentService
+    Set Aurora_Graphics = Kernel.GetGraphicService
 
-    Dim Descriptor As wGL_Graphic_Descriptor
-    Descriptor.Depth = COMPARISON_LESS_EQUAL
-    Descriptor.Depth_Mask = True
-    Descriptor.Mask_Red = True: Descriptor.Mask_Green = True: Descriptor.Mask_Blue = True: Descriptor.Mask_Alpha = True
-    Descriptor.Stencil_Mask = &HFF
-    Call wGL_Graphic_Renderer.Update_Technique_Descriptor(g_Technique_1, Descriptor)
+    ' Initialize Content Manager
+    Aurora_Content.AddLocator "Textures", New clsContentLocatorPacked
+    Aurora_Content.AddSystemLocator "Resources", App.path & "/" 'TODO: Nightw: Change "/" for "/Resources/" and move the resources inside this folder
+        
+    ' Initialize Renderer
+    Set Aurora_Renderer = Kernel.GetGraphicRenderer()
+    Set g_Font_Pipeline = Aurora_Content.Load("Resources://Resources/Pipeline/Font.effect", eResourceTypePipeline)
     
-    Dim Sampler As wGL_Graphic_Sampler
-    Sampler.Address_X = SAMPLER_ADDRESS_WRAP
-    Sampler.Address_Y = SAMPLER_ADDRESS_WRAP
-    Call wGL_Graphic_Renderer.Update_Technique_Sampler(g_Technique_1, 0, Sampler)
-    
-    g_Technique_2 = wGL_Graphic_Renderer.Create_Technique
-    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Technique_2, wGL_Graphic.Create_Program(LoadBytes("Shader\Basic.vs"), LoadBytes("Shader\Basic-2.fs")))
-        Call wGL_Graphic_Renderer.Update_Technique_Sampler(g_Technique_2, 0, Sampler)
-    
-    Descriptor.Blend_Color_Source = BLEND_FACTOR_SRC_ALPHA
-    Descriptor.Blend_Color_Destination = BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
-    Descriptor.Depth_Mask = False
-    Call wGL_Graphic_Renderer.Update_Technique_Descriptor(g_Technique_2, Descriptor)
+    ' Initialize Techniques
+    Set g_Technique_1 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite.effect", eResourceTypePipeline)
+    Set g_Technique_2 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite_Alpha.effect", eResourceTypePipeline)
 
-    g_Rain_Material = wGL_Graphic_Renderer.Create_Material
-    Call wGL_Graphic_Renderer.Update_Material_Texture(g_Rain_Material, 0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(15168)))
-    
+    ' Initialize Rain
+    Set g_Rain_Material = Aurora_Content.Retrieve("Memory://Material/Base/Rain", eResourceTypeMaterial, True)
+    Call g_Rain_Material.SetTexture(0, Aurora_Content.Load("Textures://15168.png", eResourceTypeTexture))
+    Call g_Rain_Material.SetSampler(0, eTextureEdgeRepeat, eTextureEdgeRepeat, eTextureFilterTrilinear)
+    Call Aurora_Content.Register(g_Rain_Material, False)
+
     RoofAlpha = ROOF_ALPHA_MAX
     
     Call LoadFontDescription
@@ -1607,11 +1603,17 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
             Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
     
             '****** Update screen ******
+            Dim Viewport As Math_Rectf
+            Viewport.X1 = 0: Viewport.X2 = frmMain.picMain.ScaleWidth
+            Viewport.Y1 = 0: Viewport.Y2 = frmMain.picMain.ScaleHeight
+            Call Aurora_Graphics.Prepare(&H0, Viewport, eClearAll, 0, 1#, 0)
+
+            Dim Camera As New Graphic_Camera
+            Call Camera.SetOrthographic(0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, 0, 1000, -1000)
+            Call Camera.Compute ' TODO: Camera movement
             
-            Call wGL_Graphic.Use_Device(&H0)
-            Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-            Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-            
+            Call Aurora_Renderer.Begin(Camera)
+
             Call SetEffect(UserEstado = 1)
 
             If (Not UserCiego) Then
@@ -1628,12 +1630,12 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                         
             If GameConfig.Extras.bShowFPS Then
                         
-                DrawText frmMain.picMain.ScaleWidth, 0, 0#, "FPS: " & FramesPerSecCounter, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT Or FONT_ALIGNMENT_TOP, _
+                DrawText frmMain.picMain.ScaleWidth - 4, 0, 0#, "FPS: " & FramesPerSecCounter, &HFF0000FF, eRendererAlignmentRightBaseline, _
                         FuentesJuego.Info
             End If
             
             If GameConfig.Extras.bShowLatency Then
-                DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
+                DrawText frmMain.picMain.ScaleWidth - 4, FuentesJuego.Info.Tamanio + 4, 0#, "PING: " & currentPingTime, &HFFFFFFFF, eRendererAlignmentRightBaseline, _
                             FuentesJuego.Info
             End If
                             
@@ -1642,8 +1644,9 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                 Call DrawQuestStageRequirements
             End If
 
-            Call wGL_Graphic_Renderer.Flush
-        
+            Call Aurora_Renderer.End
+            Call Aurora_Graphics.Commit(&H0, False)
+
             FrameNextTime = FrameTime + (1000 / 144) ' 144 = Target FPS
             
             ShowNextFrame = True
@@ -1669,22 +1672,15 @@ Public Sub DrawQuestStageRequirements()
     
     With PlayerData.Guild.Quest.CurrentStageProgress
         For I = 1 To .PreCalculatedScreenTextLineQty
-            DrawText 5, CurrentHeight + PositionStep, 0#, .PreCalculatedScreenText(I).Text, .PreCalculatedScreenText(I).Color, FONT_ALIGNMENT_LEFT, FuentesJuego.Info, True
+            DrawText 5, CurrentHeight + PositionStep, 0#, .PreCalculatedScreenText(I).Text, .PreCalculatedScreenText(I).Color, eRendererAlignmentLeftBaseline, FuentesJuego.Info, True
             CurrentHeight = CurrentHeight + PositionStep
         Next I
     End With
     
 End Sub
 
-Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
-    If (Outline) Then
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X - 1, Y, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X + 1, Y, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y - 1, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y + 1, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
-    End If
-    
-    Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y, Z, color, Alignment, Word)
+Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal Color As Long, ByVal Alignment As Renderer_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
+    Call Aurora_Renderer.DrawFont(Font.Asset, g_Font_Pipeline, Word, X, Y, Z, Font.Tamanio, Color, Alignment)
 End Sub
 
 Private Function GetFrameElapsedTime() As Single
@@ -1845,7 +1841,7 @@ On Error GoTo ErrHandler
                 End If
             End If
             
-            Call Audio.UpdateSource(.SoundSource, .Pos.X, .Pos.Y)
+            Call Engine_Audio.UpdateEmitter(.SoundSource, .Pos.X, .Pos.Y)
         End If
 
         If .UsandoArma And .Arma.WeaponWalk(.Heading).Started Then _
@@ -1937,11 +1933,11 @@ On Error GoTo ErrHandler
                         End If
                         
                         line = Left$(.Nombre, Pos - 2)
-                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 35, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.Color, eRendererAlignmentCenterTop, fuente, True)
     
                         'Clan
                         line = mid$(.Nombre, Pos)
-                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 50, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.Color, eRendererAlignmentCenterTop, fuente, True)
                     End If
                 End If
             End If
@@ -2000,11 +1996,11 @@ On Error GoTo ErrHandler
                                 End If
                         
                                 line = Left$(.Nombre, Pos - 2)
-                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 35, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.Color, eRendererAlignmentCenterTop, fuente, True)
     
                                 'Clan
                                 line = mid$(.Nombre, Pos)
-                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 50, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.Color, eRendererAlignmentCenterTop, fuente, True)
                             End If
                         End If
                     End If
@@ -2025,11 +2021,12 @@ On Error GoTo ErrHandler
        '     End If
        ' End If
         'Draw FX
+
         For I = 0 To .LastFx
             If .Fx(I).FxIndex <> 0 Then
                 LastIndex = I
                 Call DrawGrh(.Fx(I).FxGrh, PixelOffsetX + FxData(.Fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.Fx(I).FxIndex).OffsetY, GetDepth(3, .Pos.X, .Pos.Y, 7), 1, 1, , , , True)
-
+                
                 'Check if animation is over
                 If .Fx(I).FxGrh.Started = 0 Then _
                     .Fx(I).FxIndex = 0
@@ -2081,7 +2078,7 @@ Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal Pixe
 
         If (HeadGrhIndex > 0) Then
             ' Set the offset for the chat overhead
-            GetChatOverheadTextOffset = (PixelOffsetY + .Body.HeadOffset.Y) - Int(GrhData(HeadGrhIndex).TileHeight * TilePixelHeight) + TilePixelHeight
+            GetChatOverheadTextOffset = (PixelOffsetY + .Body.HeadOffset.Y) - GrhData(HeadGrhIndex).pixelHeight + (TilePixelHeight \ 2)
         Else
             BodyGrhIndex = .Body.Walk(.Heading).GrhIndex
             
@@ -2191,27 +2188,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterGlowFx de TileEngine.bas")
 End Sub
 
-Public Function GetImageFromNum(ByVal fileNum As Long) As Byte()
-On Error GoTo ErrHandler
-  
-    Dim InfoHead As INFOHEADER
-    
-    If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
-        Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
-    Else
-        If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
-            Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
-        Else
-            GoTo ErrHandler
-        End If
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetImageFromNum de ModDDEX.bas")
-End Function
-
 
 Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
 On Error GoTo ErrHandler
@@ -2235,9 +2211,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
 End Function
 
-Public Function CreateFont(ByVal Id As Integer, ByVal Tamanio As Long, ByVal color As Long) As tFuente
+Public Function CreateFont(ByRef Asset As Graphic_Font, ByVal Tamanio As Long, ByVal Color As Long) As tFuente
     
-    CreateFont.Id = Id
+    Set CreateFont.Asset = Asset
     CreateFont.Tamanio = Tamanio
     CreateFont.color = color
     
@@ -2246,44 +2222,43 @@ End Function
 Public Sub LoadFontDescription()
 On Error GoTo ErrHandler
     
-    Dim Font As Integer
-    Font = wGL_Graphic_Renderer.Create_Font(LoadBytes("FONT/Primary.ttf"))
+    Dim Font As Graphic_Font
+    Set Font = Aurora_Content.Load("Resources/Font/Primary.arfont", eResourceTypeFont)
 
+    ' RGBA TODO: NIGHTW -> RGBA(R, G, B, A)
+    FuentesJuego.FuenteBase = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.NickCriminal = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
+    FuentesJuego.NickCiudadano = CreateFont(Font, 14, RGBA(0, 128, 255, 255))
+    FuentesJuego.NickAtacable = CreateFont(Font, 14, RGBA(179, 50, 255, 255))
+    FuentesJuego.NickAdmins = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.NickDios = CreateFont(Font, 14, RGBA(250, 250, 150, 255))
+    FuentesJuego.NickSemidios = CreateFont(Font, 14, RGBA(30, 255, 48, 255))
+    FuentesJuego.NickConsejero = CreateFont(Font, 14, RGBA(30, 150, 48, 255))
+    FuentesJuego.NickAdmins = CreateFont(Font, 14, RGBA(180, 180, 180, 255))
+    FuentesJuego.NickConcilio = CreateFont(Font, 14, RGBA(255, 50, 0, 255))
+    FuentesJuego.NickConsejo = CreateFont(Font, 14, RGBA(240, 195, 255, 255))
+    FuentesJuego.NickNpcs = CreateFont(Font, 14, RGBA(182, 169, 81, 255))
+    
+    FuentesJuego.Talk = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.Fight = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
+    FuentesJuego.Warning = CreateFont(Font, 14, RGBA(32, 51, 233, 255))
+    FuentesJuego.Info = CreateFont(Font, 14, RGBA(65, 190, 156, 255))
+    FuentesJuego.InfoBold = CreateFont(Font, 14, RGBA(49, 190, 156, 255))
+    FuentesJuego.Execution = CreateFont(Font, 14, RGBA(130, 130, 130, 255))
+    FuentesJuego.Party = CreateFont(Font, 14, RGBA(255, 180, 255, 255))
+    FuentesJuego.Poison = CreateFont(Font, 14, RGBA(0, 255, 0, 255))
+    
+    FuentesJuego.Guild = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.Server = CreateFont(Font, 14, RGBA(0, 185, 0, 255))
+    FuentesJuego.GuildMsg = CreateFont(Font, 14, RGBA(255, 199, 27, 255))
+    
+    FuentesJuego.ConsejoVesA = CreateFont(Font, 14, RGBA(0, 200, 255, 255))
+    FuentesJuego.ConcilioVesA = CreateFont(Font, 14, RGBA(255, 50, 0, 255))
+    
+    FuentesJuego.Centinela = CreateFont(Font, 14, RGBA(0, 255, 0, 255))
+    FuentesJuego.GMSG = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
 
-    ' RGBA
-    FuentesJuego.FuenteBase = CreateFont(Font, 14, &HFFFFFFFF)
-    FuentesJuego.NickCriminal = CreateFont(Font, 14, &HFFFF0000)
-    FuentesJuego.NickCiudadano = CreateFont(Font, 14, &HFF0080FF)
-    FuentesJuego.NickAtacable = CreateFont(Font, 14, &HFFB332FF)
-    FuentesJuego.NickAdmins = CreateFont(Font, 14, &HFFFFFFFF)
-    FuentesJuego.NickDios = CreateFont(Font, 14, &HFFFAFA96)
-    FuentesJuego.NickSemidios = CreateFont(Font, 14, &HFF1EFF30)
-    FuentesJuego.NickConsejero = CreateFont(Font, 14, &HFF1E9630)
-    FuentesJuego.NickAdmins = CreateFont(Font, 14, &HFFB4B4B4)
-    FuentesJuego.NickConcilio = CreateFont(Font, 14, &HFFFF3200)
-    FuentesJuego.NickConsejo = CreateFont(Font, 14, &HFF0C3FF)
-    FuentesJuego.NickNpcs = CreateFont(Font, 14, &HFFB6A951)
-    
-    FuentesJuego.Talk = CreateFont(Font, 14, &HFFFFFFFF)
-    FuentesJuego.Fight = CreateFont(Font, 14, &HFFFF0000)
-    FuentesJuego.Warning = CreateFont(Font, 14, &HFF2033E9)
-    FuentesJuego.Info = CreateFont(Font, 14, &HFF41BE9C)
-    FuentesJuego.InfoBold = CreateFont(Font, 14, &HFF31BE9C)
-    FuentesJuego.Execution = CreateFont(Font, 14, &HFF828282)
-    FuentesJuego.Party = CreateFont(Font, 14, &HFFFFB4FF)
-    FuentesJuego.Poison = CreateFont(Font, 14, &HFF00FF00)
-    
-    FuentesJuego.Guild = CreateFont(Font, 14, &HFFFFFFFF)
-    FuentesJuego.Server = CreateFont(Font, 14, &HFF00B900)
-    FuentesJuego.GuildMsg = CreateFont(Font, 14, &HFFFFC71B)
-    
-    FuentesJuego.ConsejoVesA = CreateFont(Font, 14, &HFF00C8FF)
-    FuentesJuego.ConcilioVesA = CreateFont(Font, 14, &HFFFF3200)
-    
-    FuentesJuego.Centinela = CreateFont(Font, 14, &HFF00FF00)
-    FuentesJuego.GMSG = CreateFont(Font, 14, &HFFFFFFFF)
-
-    FuentesJuego.Inventarios = CreateFont(Font, 12, &HFFFFFFFF)
+    FuentesJuego.Inventarios = CreateFont(Font, 10, RGBA(255, 255, 255, 255))
     
   Exit Sub
   
@@ -2295,27 +2270,40 @@ Public Sub DrawRain()
     Dim Animation As Single
     Animation = timerEngine / 1000#
     
-    ' Temporally like everything else :P
-    Dim destination As wGL_Rectangle, source As wGL_Rectangle
-    destination.X1 = 0: destination.Y1 = 0: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y2 = frmMain.picMain.ScaleHeight
-    source.X1 = 0#: source.Y1 = 1 + Animation: source.X2 = 1#: source.Y2 = Animation
-
-    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
+    Dim Source As Math_Rectf
+    Source.X1 = 0: Source.X2 = 1#
+    Source.Y1 = 1 + Animation: Source.Y2 = Animation
     
+    Dim destination As Math_Rectf
+    destination.X1 = 0: destination.X2 = frmMain.picMain.ScaleWidth
+    destination.Y1 = 0: destination.Y2 = frmMain.picMain.ScaleHeight
+    
+    Call Aurora_Renderer.Draw(destination, Source, 0#, 0#, -1, eRendererOrderOpaque, g_Technique_1, g_Rain_Material)
 End Sub
 
-Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
- 
-    If (g_Material(Graphic) = 0) Then
-        g_Material(Graphic) = wGL_Graphic_Renderer.Create_Material
-        
-        Call wGL_Graphic_Renderer.Update_Material_Texture(g_Material(Graphic), &H0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(Graphic)))
-    End If
+Public Sub Draw(ByRef destination As Math_Rectf, ByRef Source As Math_Rectf, ByVal Depth As Single, ByVal Angle As Single, ByVal Color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
+    Dim Material As Graphic_Material
+    Set Material = Aurora_Content.Retrieve("Memory://Material://Base/" + CStr(Graphic), eResourceTypeMaterial, True)
     
+    ' Create the Material on Demand
+    If (Material.GetStatus = eResourceStatusNone) Then
+        Dim Texture As Graphic_Texture
+        Set Texture = Aurora_Content.Load("Textures://" + CStr(Graphic) + ".png", eResourceTypeTexture)
+        
+        If (Texture.GetStatus <> eResourceStatusLoaded) Then
+            Debug.Print "Tile_Engine::Draw", "Failed to acquire texture"
+            Exit Sub
+        End If
+
+        Call Material.SetTexture(0, Texture)
+        
+        Call Aurora_Content.Register(Material, False)
+    End If
+
     If (Alpha) Then
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
+        Call Aurora_Renderer.Draw(destination, Source, Depth, Angle, Color, eRendererOrderTransparent, g_Technique_2, Material)
     Else
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
+        Call Aurora_Renderer.Draw(destination, Source, Depth, Angle, Color, eRendererOrderOpaque, g_Technique_1, Material)
     End If
     
 End Sub
@@ -2356,7 +2344,7 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         End If
             
         If (.Nombre <> vbNullString) Then
-            RangeY = RangeY + 1
+            RangeY = RangeY + 2
             
             BestX = Len(GetRawName(.Nombre)) * FuentesJuego.NickNpcs.Tamanio / 32
             If (BestX > RangeX) Then RangeX = BestX
@@ -2385,72 +2373,67 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
 
 End Function
 
+Public Sub UIBegin(ByVal Device As Long, ByVal Width As Long, ByVal Height As Long, ByVal Tint As Long)
+    CurrentUIDevice = Device
+    
+    Dim Viewport As Math_Rectf
+    Viewport.X1 = 0: Viewport.X2 = Width
+    Viewport.Y1 = 0: Viewport.Y2 = Height
+    
+    Call Aurora_Graphics.Prepare(Device, Viewport, eClearAll, Tint, 1#, 0)
+    
+    Call CurrentUIDeviceCamera.SetOrthographic(0, Width, Height, 0, 1, -1)
+    Call CurrentUIDeviceCamera.Compute
+    
+    Call Aurora_Renderer.Begin(CurrentUIDeviceCamera)
+End Sub
+
+Public Sub UIEnd()
+    Call Aurora_Renderer.End
+    
+    Call Aurora_Graphics.Commit(CurrentUIDevice, False)
+End Sub
+
 Public Function GetDepth(ByVal Layer As Single, Optional ByVal X As Single = 1, Optional ByVal Y As Single = 1, Optional ByVal Z As Single = 1) As Single
 
     GetDepth = -1# + (Layer * 0.1) + ((Y - 1) * 0.001) + ((X - 1) * 0.00001) + ((Z - 1) * 0.000001)
     
 End Function
 
-Public Function LoadBytes(ByVal fileName As String) As Byte()
-    Open App.path + "\" + fileName For Binary Access Read Lock Read As #1
-
-        ReDim LoadBytes(LOF(1) - 1)
-    
-        Get #1, , LoadBytes
-
-    Close #1
-    
-End Function
-Public Function LoadBytesAbsolutePath(ByVal FilePath As String) As Byte()
-    Open FilePath For Binary Access Read Lock Read As #1
-
-        ReDim LoadBytesAbsolutePath(LOF(1) - 1)
-    
-        Get #1, , LoadBytesAbsolutePath
-
-    Close #1
-    
-End Function
-Public Function ARGB(ByVal red As Long, ByVal green As Long, ByVal blue As Long, ByVal Alpha As Long) As Long
+Public Function RGBA(ByVal red As Long, ByVal green As Long, ByVal blue As Long, ByVal Alpha As Long) As Long
     If Alpha > 127 Then
-       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or blue Or (green * &H100&) Or (red * &H10000)
+        RGBA = RGB(red, green, blue) Or (Alpha - 128) * &H1000000 Or &H80000000
     Else
-       ARGB = (Alpha * &H1000000) Or blue Or (green * &H100&) Or (red * &H10000)
+        RGBA = RGB(red, green, blue) Or Alpha * &H1000000
     End If
 End Function
-
-Public Sub TempClearForm()
-           
-    Call wGL_Graphic.Use_Device(&H0)
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic.Commit
-    
-End Sub
-' [/WGL]
 
 Public Sub SetEffect(ByVal Grayscale As Boolean)
+    Dim Effect As Long
+    
     If (Grayscale) Then
-        g_Uniform.Effect.X = 1
+        Effect = 1
     Else
-        g_Uniform.Effect.X = 0
+        Effect = 0
     End If
     
-    Call wGL_Graphic.Use_Uniform(&H4, False, g_Uniform, 1)
+    Call Aurora_Renderer.SetParameter(0, Effect, 0, 0, 0)
 End Sub
 
 Public Function CreateMaterialWithTextureFromFile(ByRef FilePath As String) As Integer
-
-    CreateMaterialWithTextureFromFile = wGL_Graphic_Renderer.Create_Material
+    ' TODO: Wolfteni
+    'CreateMaterialWithTextureFromFile = wGL_Graphic_Renderer.Create_Material
     
-    Call wGL_Graphic_Renderer.Update_Material_Texture(CreateMaterialWithTextureFromFile, &H0, wGL_Graphic.Create_Texture_From_Image(LoadBytesAbsolutePath(FilePath)))
+    'Call wGL_Graphic_Renderer.Update_Material_Texture(CreateMaterialWithTextureFromFile, &H0, wGL_Graphic.Create_Texture_From_Image(LoadBytesAbsolutePath(filePath)))
 
 End Function
 
-Public Sub DrawMaterial(ByRef destination As wGL_Rectangle, ByRef Source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal Color As Long, ByVal Material As Integer, Optional ByVal Alpha As Boolean = False)
-    If (Alpha) Then
-        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, Color, Material, g_Technique_2)
-    Else
-        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, Color, Material, g_Technique_1)
-    End If
+Public Sub DrawMaterial(ByRef destination As Math_Rectf, ByRef Source As Math_Rectf, ByVal Depth As Single, ByVal Angle As Single, ByVal Color As Long, ByVal Material As Integer, Optional ByVal Alpha As Boolean = False)
+    ' TODO: Wolftein
+    'If (Alpha) Then
+    '    Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, Color, Material, g_Technique_2)
+    'Else
+    '    Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, Color, Material, g_Technique_1)
+    'End If
     
 End Sub

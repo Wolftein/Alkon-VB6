@@ -24,6 +24,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   7
       Left            =   8175
@@ -39,6 +40,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   6
       Left            =   6300
@@ -54,6 +56,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   5
       Left            =   4425
@@ -69,6 +72,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   4
       Left            =   2550
@@ -84,6 +88,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   3
       Left            =   8175
@@ -99,6 +104,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   2
       Left            =   6300
@@ -114,6 +120,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   1
       Left            =   4425
@@ -129,6 +136,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      HasDC           =   0   'False
       Height          =   1260
       Index           =   0
       Left            =   2550
@@ -320,7 +328,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
 
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
-        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
+        modAccount.mDevice(I) = Aurora_Graphics.CreatePassFromDisplay(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
     Next I
     
     Call ResetAllInfo(False)
@@ -335,7 +343,7 @@ Private Sub Form_Unload(Cancel As Integer)
     Dim I As Integer
 
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
-        Call wGL_Graphic.Destroy_Device(modAccount.mDevice(I))
+        Call Aurora_Graphics.DeletePass(modAccount.mDevice(I))
     Next I
 
 End Sub
@@ -466,12 +474,8 @@ Private Sub picPj_Paint(Index As Integer)
     
     With Acc_Data.Acc_Char(Index + 1)
             
-        Call wGL_Graphic.Use_Device(mDevice(Index))
-        Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmAccount.picPj(Index).ScaleWidth, frmAccount.picPj(Index).ScaleHeight)
-        
-        Call SetEffect(False)
-    
+        Call UIBegin(mDevice(Index), frmAccount.picPJ(Index).ScaleWidth, frmAccount.picPJ(Index).ScaleHeight, &H0)
+
         If .Char_Name <> vbNullString Then
                           
             If (Acc_Data.Acc_Char_Selected = Index + 1) Then
@@ -483,6 +487,6 @@ Private Sub picPj_Paint(Index As Integer)
             Call Draw_Char_Slot(Index + 1, color)
         End If
                        
-       Call wGL_Graphic_Renderer.Flush
+       Call UIEnd
     End With
 End Sub

@@ -98,6 +98,7 @@ ErrHandler:
     Private Sub LoadSoundsConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
 
+        GameConfig.Sounds.bMasterSoundEnabled = iniMan.GetValueBoolean("Sound", "MasterEnabled", True)
         GameConfig.Sounds.bMusicEnabled = iniMan.GetValueBoolean("Sound", "MusicEnabled", True)
         GameConfig.Sounds.bSoundEffectsEnabled = iniMan.GetValueBoolean("Sound", "SoundEffectsEnabled", True)
         GameConfig.Sounds.bInterfaceEnabled = iniMan.GetValueByte("Sound", "InterfaceEnabled", True)
@@ -189,6 +190,7 @@ ErrHandler:
     Private Sub SaveSoundsConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
 
+        Call iniMan.ChangeValue("Sound", "MasterEnabled", BooleanToNumber(GameConfig.Sounds.bMasterSoundEnabled))
         Call iniMan.ChangeValue("Sound", "MusicEnabled", BooleanToNumber(GameConfig.Sounds.bMusicEnabled))
         Call iniMan.ChangeValue("Sound", "SoundEffectsEnabled", BooleanToNumber(GameConfig.Sounds.bSoundEffectsEnabled))
         Call iniMan.ChangeValue("Sound", "InterfaceEnabled", BooleanToNumber(GameConfig.Sounds.bInterfaceEnabled))

@@ -170,8 +170,7 @@ End Sub
 Private Sub imgLuchar_Click()
 On Error GoTo ErrHandler
   
-    LastNpcSummoned = lstCriaturas.ListIndex + 1
-    Call WriteTrain(LastNpcSummoned)
+    Call WriteTrain(lstCriaturas.ListIndex + 1)
     CerrarVentana
   
   Exit Sub

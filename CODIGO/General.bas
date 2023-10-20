@@ -33,6 +33,16 @@ Attribute VB_Name = "Mod_General"
 
 Option Explicit
 
+Private Type RECT
+    Left As Long
+    Top As Long
+    Right As Long
+    Bottom As Long
+End Type
+
+Private Declare Function InvalidateRect Lib "user32" (ByVal hwnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
+Private Declare Function GetClientRect Lib "user32" (ByVal hwnd As Long, lpRect As RECT) As Long
+
 Public bFogata As Boolean
 
 Public bLluvia() As Byte ' Array para determinar si
@@ -306,7 +316,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarAnimEscudos de General.bas")
 End Sub
 
-Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
+Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
     Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
     Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
     Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
@@ -325,27 +335,27 @@ On Error GoTo ErrHandler
     With RichTextBox
     
         If .Name <> frmMain.RecTxt(0).Name Then
-            If Len(.text) > 1000 Then
+            If Len(.Text) > 1000 Then
                 'Get rid of first line
-                .SelStart = InStr(1, .text, vbCrLf) + 1
-                .SelLength = Len(.text) - .SelStart + 2
+                .SelStart = InStr(1, .Text, vbCrLf) + 1
+                .SelLength = Len(.Text) - .SelStart + 2
                 .TextRTF = .SelRTF
             End If
                     
-            .SelStart = Len(.text)
+            .SelStart = Len(.Text)
             .SelLength = 0
             .SelBold = bold
             .SelItalic = italic
                     
             If Not red = -1 Then .SelColor = RGB(red, green, blue)
                     
-            If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
-            .SelText = text
+            If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
+            .SelText = Text
             .Refresh
         Else
             
             ' Always to General
-            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), text, red, green, blue, bold, italic, bCrLf)
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
@@ -382,7 +392,7 @@ On Error GoTo ErrHandler
             Dim Index As Long
             For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
-                    Call AddtoConsole(frmMain.RecTxt(Index), text, red, green, blue, bold, italic, bCrLf)
+                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
              '       frmMain.RecTxt(Index).Refresh
                 End If
@@ -396,7 +406,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddtoRichTextBox de General.bas")
 End Sub
 
-Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
 '******************************************
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
@@ -404,22 +414,22 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optiona
 On Error GoTo ErrHandler
   
     With RichTextBox
-        If Len(.text) > 1000 Then
+        If Len(.Text) > 1000 Then
             'Get rid of first line
-            .SelStart = InStr(1, .text, vbCrLf) + 1
-            .SelLength = Len(.text) - .SelStart + 2
+            .SelStart = InStr(1, .Text, vbCrLf) + 1
+            .SelLength = Len(.Text) - .SelStart + 2
             .TextRTF = .SelRTF
         End If
         
-        .SelStart = Len(.text)
+        .SelStart = Len(.Text)
         .SelLength = 0
         .SelBold = bold
         .SelItalic = italic
         
         If Not red = -1 Then .SelColor = RGB(red, green, blue)
         
-        If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
-        .SelText = text
+        If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
+        .SelText = Text
         
         RichTextBox.Refresh
     End With
@@ -597,9 +607,9 @@ On Error GoTo ErrHandler
     Unload frmConnect
     
     frmMain.Second.Enabled = True
-    frmMain.lblName.Caption = UserName
+    frmMain.LblName.Caption = UserName
     'Load main form
-    Call TempClearForm
+
     frmMain.Visible = True
     
     Call frmMain.ControlSM(eSMType.mSpells, False)
@@ -649,7 +659,7 @@ On Error GoTo ErrHandler
             Call RequestMeditate
         Else
             Call WriteWalk(Direccion)
-
+            
             MoveCharbyHead UserCharIndex, Direccion
             MoveScreen Direccion
         End If
@@ -691,7 +701,7 @@ Private Sub CheckKeys()
 'Checks keys and respond
 '*****************************************************************
 On Error GoTo ErrHandler
-  
+
     Static LastTick As Single
     
     'No input allowed while Argentum is not the active window
@@ -735,7 +745,6 @@ On Error GoTo ErrHandler
                        
             If Not UserMoving And Not WaitInput Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                    
                     If Not UserEstupido Then
                         ' Move to last pressed key
                         Call MoveTo(Movement.GetDirection())
@@ -757,8 +766,38 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckKeys de General.bas")
 End Sub
 
+Public Sub UpdateNodeScene(ByRef Node As Scene_Partitioner_Item, ByVal Id As Long, ByVal X As Long, ByVal Y As Long, ByVal Subtype As Long, ByVal Width As Long, ByVal Height As Long)
+    
+    Node.Id = Id
+    Node.Type = Subtype
+    Node.X = X
+    Node.Y = Y
+    Node.RectX1 = (X - Width / 2#)
+    Node.RectY1 = (Y - Height)
+    Node.RectX2 = Node.RectX1 + Width
+    Node.RectY2 = Node.RectY1 + Height
+
+End Sub
+
+Public Sub UpdateNodeSceneChar(ByVal CharIndex As Long)
+    Dim Width As Single, Height As Single
+    Call GetCharacterDimension(CharIndex, Width, Height)
+
+    With charlist(CharIndex)
+        .Node.Id = UserCharIndex
+        .Node.Type = 6
+        .Node.X = .Pos.X
+        .Node.Y = .Pos.Y
+        .Node.RectX1 = (.Pos.X - Width / 2#)
+        .Node.RectY1 = (.Pos.Y + IIf(.Nombre <> vbNullString, 1, 0) - Height)
+        .Node.RectX2 = .Node.RectX1 + Width
+        .Node.RectY2 = .Node.RectY1 + Height
+    End With
+End Sub
+
+
 'TODO : Si bien nunca estuvo allí, el mapa es algo independiente o a lo sumo dependiente del engine, no va acá!!!
-Sub SwitchMap(ByVal Map As Integer)
+Public Function SwitchMap(ByVal Map As Integer) As Boolean
 '**************************************************************
 'Formato de mapas optimizado para reducir el espacio que ocupan.
 'Diseñado y creado por Juan Martín Sotuyo Dodero (Maraxus) (juansotuyo@hotmail.com)
@@ -767,34 +806,28 @@ On Error GoTo ErrHandler
   
     Dim Y As Long
     Dim X As Long
-    Dim tempint As Integer
     Dim ByFlags As Byte
-    Dim hFile As Integer
+        
+    Dim Chunk As Memory_Chunk
+    Set Chunk = Aurora_Content.Find("Resources://Mapas/Mapa" & Map & ".map")
+    
+    If (Chunk.GetSize() = 0) Then
+        Exit Function
+    End If
+ 
+    Dim Buffer() As Byte
+    Call Chunk.GetData(Buffer)
     
     Dim Reader As Network.Reader
-    
-
-    Dim buffer() As Byte
-    
-    hFile = FreeFile()
-    
-    Open DirMapas & "Mapa" & Map & ".map" For Binary As #hFile
-        Seek #hFile, 1
-    
-        ReDim buffer(LOF(hFile) - 1) As Byte
-    
-        Get #hFile, , buffer
-    Close #hFile
-    
     Set Reader = New Network.Reader
-    Call Reader.SetData(buffer)
-    
+    Call Reader.SetData(Buffer)
+
     'map Header
     MapInfo.MapVersion = Reader.ReadInt16
 
     Call Reader.Skip(255 + 8 + 8) ' MiCabecera + Double
     
-    g_Swarm.Clear
+    Set Aurora_Scene = New Scene_Partitioner
     
     'Load arrays
     For Y = YMinMapSize To YMaxMapSize
@@ -813,9 +846,15 @@ On Error GoTo ErrHandler
                     .Graphic(2).GrhIndex = Reader.ReadInt16
                     InitGrh .Graphic(2), .Graphic(2).GrhIndex
                   
+                    Call InitGrhDepth(.Graphic(2), 2, X, Y, 0)
+                    
                     With GrhData(.Graphic(2).GrhIndex)
-                        Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
+                        Call UpdateNodeScene(MapData(X, Y).Nodes(2), -1, X, Y, 2, .TileWidth, .TileHeight)
                     End With
+                    
+                    
+                    Call Aurora_Scene.Insert(.Nodes(2))
+                    
                 Else
                     .Graphic(2).GrhIndex = 0
                 End If
@@ -825,9 +864,14 @@ On Error GoTo ErrHandler
                     .Graphic(3).GrhIndex = Reader.ReadInt16
                     InitGrh .Graphic(3), .Graphic(3).GrhIndex
                   
+                    Call InitGrhDepth(.Graphic(3), 3, X, Y, 2)
+                    
                     With GrhData(.Graphic(3).GrhIndex)
-                        Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
+                        Call UpdateNodeScene(MapData(X, Y).Nodes(3), -1, X, Y, 3, .TileWidth, .TileHeight)
                     End With
+                                      
+                    Call Aurora_Scene.Insert(.Nodes(3))
+                    
                 Else
                     .Graphic(3).GrhIndex = 0
                 End If
@@ -837,9 +881,14 @@ On Error GoTo ErrHandler
                     .Graphic(4).GrhIndex = Reader.ReadInt16
                     InitGrh .Graphic(4), .Graphic(4).GrhIndex
                   
+                    Call InitGrhDepth(.Graphic(4), 4, X, Y, 0)
+                    
                     With GrhData(.Graphic(4).GrhIndex)
-                        Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
+                        Call UpdateNodeScene(MapData(X, Y).Nodes(4), -1, X, Y, 4, .TileWidth, .TileHeight)
                     End With
+                                                          
+                    Call Aurora_Scene.Insert(.Nodes(4))
+                    
                 Else
                     .Graphic(4).GrhIndex = 0
                 End If
@@ -858,7 +907,7 @@ On Error GoTo ErrHandler
                 
                 'Erase OBJs
                 If (.ObjGrh.GrhIndex > 0) Then
-                    Call Audio.DeleteSource(.OBJInfo.SoundSource, True)
+                    Call Engine_Audio.DeleteEmitter(.OBJInfo.SoundSource, True)
                     
                     .ObjGrh.GrhIndex = 0
                 End If
@@ -871,14 +920,18 @@ On Error GoTo ErrHandler
     MapInfo.Music = ""
     
     CurMap = Map
-  
-  Exit Sub
+    SwitchMap = True
+    
+    Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SwitchMap de General.bas")
-End Sub
+    
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SwitchMap de General.bas")
+    SwitchMap = False
+  
+End Function
 
-Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As Byte) As String
+Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
 '*****************************************************************
 'Gets a field from a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -895,13 +948,13 @@ On Error GoTo ErrHandler
     
     For I = 1 To Pos
         lastPos = CurrentPos
-        CurrentPos = InStr(lastPos + 1, text, delimiter, vbBinaryCompare)
+        CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
     Next I
     
     If CurrentPos = 0 Then
-        ReadField = mid$(text, lastPos + 1, Len(text) - lastPos)
+        ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
     Else
-        ReadField = mid$(text, lastPos + 1, CurrentPos - lastPos - 1)
+        ReadField = mid$(Text, lastPos + 1, CurrentPos - lastPos - 1)
     End If
   
   Exit Function
@@ -910,7 +963,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadField de General.bas")
 End Function
 
-Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
+Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
 '*****************************************************************
 'Gets the number of fields in a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -922,14 +975,14 @@ On Error GoTo ErrHandler
     Dim curPos As Long
     Dim delimiter As String * 1
     
-    If LenB(text) = 0 Then Exit Function
+    If LenB(Text) = 0 Then Exit Function
     
     delimiter = Chr$(SepASCII)
     
     curPos = 0
     
     Do
-        curPos = InStr(curPos + 1, text, delimiter)
+        curPos = InStr(curPos + 1, Text, delimiter)
         Count = Count + 1
     Loop While curPos <> 0
     
@@ -1059,7 +1112,7 @@ On Error GoTo ErrHandler
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
-        CurServerIp = frmConnect.IPTxt.text
+        CurServerIp = frmConnect.IPTxt.Text
     End If
   
   Exit Function
@@ -1074,7 +1127,7 @@ On Error GoTo ErrHandler
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
-        CurServerPort = CInt(frmConnect.PortTxt.text)
+        CurServerPort = CInt(frmConnect.PortTxt.Text)
     End If
   
   Exit Function
@@ -1179,23 +1232,23 @@ Public Sub StartGame()
     lFrameTimer = GetTickCount
 
     Do While prgRun
+        Call Aurora_Engine.Tick
 
+        ' Update UI
+        DoEvents
+        
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
             If (ShowNextFrame(frmMain.MouseX, frmMain.MouseY)) Then
                 Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
             End If
-        
+
             'Play ambient sounds
             Call RenderSounds
         Else
             Sleep 1
         End If
-        
-        DoEvents
 
-        wGL_Graphic.Commit
-        
         Call CheckKeys
 
         'FPS Counter - mostramos las FPS
@@ -1214,8 +1267,7 @@ Public Sub StartGame()
         Call modNetwork.Poll
 
         ' Update audio thread
-        Call Audio.SetListener(UserPos.X, UserPos.Y)
-        Call Audio.Update(GetTickCount())
+        Call Engine_Audio.Update(GetTickCount(), UserPos.X, UserPos.Y)
     Loop
     
     Call CloseClient
@@ -1271,8 +1323,6 @@ On Error GoTo ErrHandler
     
     Set Dialogos = New clsDialogs
 
-    Set Audio = New clsAudio
-
     Set Inventario = New clsGraphicalInventory
 
     Set CustomKeys = New clsCustomKeys
@@ -1323,21 +1373,20 @@ On Error GoTo ErrHandler
     '#############
     ' DIRECT SOUND
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, False, "Sonido")
-
-    'Inicializamos el sonido
-    Call Audio.Initialize(App.path & "\" & MSC_PATH & "\", App.path & "\" & SND_PATH & "\")
+    Call Engine_Audio.Initialize
     
     'Enable / Disable audio
-    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
-    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
-    Audio.InterfaceActivated = GameConfig.Sounds.bInterfaceEnabled
-    Audio.MasterVolume = GameConfig.Sounds.MasterVolume
-    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
-    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
-    Audio.MuteOnBackground = True ' TODO: Configuracion + Opciones
+    Engine_Audio.MasterVolume = GameConfig.Sounds.MasterVolume
+    Engine_Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    Engine_Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    Engine_Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    Engine_Audio.MasterEnabled = GameConfig.Sounds.bMasterSoundEnabled
+    Engine_Audio.MusicEnabled = GameConfig.Sounds.bMusicEnabled
+    Engine_Audio.EffectEnabled = GameConfig.Sounds.bSoundEffectsEnabled
+    Engine_Audio.InterfaceEnabled = GameConfig.Sounds.bInterfaceEnabled
+    Engine_Audio.MasterMuteOnFocusLost = True ' TODO: Configuracion + Opciones
     
-    Call Audio.PlayMusic(MP3_Inicio & ".mp3")
+    Call Engine_Audio.PlayMusic(MP3_Inicio & ".mp3")
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
 
@@ -1550,7 +1599,7 @@ On Error GoTo ErrHandler
                 TestEnvironment = True
         End Select
     Next I
-    
+
 #If Testeo = 0 Then
     Call AoUpdate(UpToDate, NoRes, TestEnvironment)
 #Else
@@ -1714,7 +1763,7 @@ On Error GoTo ErrHandler
   
     Dim Index As Long
     For Index = 0 To eConsoleType.Last - 1
-        frmMain.RecTxt(Index).text = vbNullString
+        frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
     Call DialogosClanes.RemoveDialogs
@@ -1755,7 +1804,6 @@ On Error GoTo ErrHandler
 
     Set Dialogos = Nothing
     Set DialogosClanes = Nothing
-    Set Audio = Nothing
     Set Inventario = Nothing
     Set MainTimer = Nothing
 
@@ -1949,7 +1997,7 @@ On Error GoTo ErrHandler
     
     'Stop audio
     If (CloseAll) Then
-        Call Audio.Halt
+        Call Engine_Audio.Halt
     End If
     
     frmMain.IsPlaying = PlayLoop.plNone
@@ -1970,9 +2018,6 @@ On Error GoTo ErrHandler
     bFogata = False
     Comerciando = False
     bShowTutorial = False
-    LastNpcSummoned = 0
-    iLastBet = 0
-    FogataBufferIndex = 0
     RainBufferIndex = 0 '
 
     MirandoAsignarSkills = False
@@ -2047,7 +2092,7 @@ On Error GoTo ErrHandler
     Call frmMain.hlst.Clean
     
     ' Connection screen midi
-    Call Audio.PlayMusic("2.mp3")
+    Call Engine_Audio.PlayMusic("2.mp3")
 
   Exit Sub
   
@@ -2260,7 +2305,8 @@ On Error GoTo Err:
     dirFile = App.path & "\Screenshots"
     If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
 
-    Call wGL_Graphic.Capture(frmMain.hwnd, dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png")
+    ' TODO: Wolftein
+    'Call wGL_Graphic.Capture(frmMain.hwnd, dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png")
 
     AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.Info
 Exit Sub
@@ -2270,8 +2316,12 @@ Err:
 
 End Sub
 
+
 Public Sub Invalidate(ByVal hwnd As Long)
-    Call PostMessage(hwnd, &HF, ByVal 0, ByVal 0) ' Hack: Call OnPaint() by sending WM_PAINT
+    Dim udtRect As RECT
+
+    Call GetClientRect(hwnd, udtRect)
+    Call InvalidateRect(hwnd, udtRect, 1)
 End Sub
 
 Public Sub RequestMeditate()

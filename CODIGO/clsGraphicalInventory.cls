@@ -64,13 +64,17 @@ Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, B
 Public dropInventory As clsGraphicalInventory
 Private inventoryMoveType As eMoveType
 
-Private Device As Integer
+Private Device As Long
 
 Private Const INV_SELECTOR_RED_GRH As Integer = 8553
 Private Const INV_SELECTOR_GREEN_GRH As Integer = 8554
 Private Const INV_SELECTOR_BLUE_GRH As Integer = 8555
 
 Private Invalidated As Boolean
+
+Private Sub Class_Initialize()
+    Invalidated = False
+End Sub
 
 Private Sub Class_Terminate()
 '***************************************************
@@ -80,9 +84,9 @@ Private Sub Class_Terminate()
 '***************************************************
 On Error GoTo ErrHandler
     
-    Call wGL_Graphic.Destroy_Device(Device)
+    Call Aurora_Graphics.DeletePass(Device)
     
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsGrapchicalInventory.cls")
@@ -104,10 +108,7 @@ On Error GoTo ErrHandler
         InventoryOffset = InventoryOffset + IIf(Up, 1, -1)
         
         'Redraw the inventory if needed
-        If Not Invalidated Then
-            Call Invalidate(InventoryWindow.hwnd)
-            Invalidated = True
-        End If
+        Call Invalidate
     End If
 
   
@@ -157,10 +158,7 @@ On Error GoTo ErrHandler
     
     'Redraw old item to deselect it
     If prevSelectedItem <> FLAGORO Then
-        If Not Invalidated Then
-            Call Invalidate(InventoryWindow.hwnd)
-            Invalidated = True
-        End If
+        Call Invalidate
     End If
   
   Exit Sub
@@ -180,10 +178,7 @@ Public Sub SelectItem(ByVal Slot As Integer)
     InvSelectedItem = Slot
     
     'Invalidate
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
 
 End Sub
 
@@ -205,10 +200,7 @@ On Error GoTo ErrHandler
     InvSelectedItem = 0
     
     'Redraw old item to deselect it
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
 
   
   Exit Sub
@@ -223,10 +215,7 @@ On Error GoTo ErrHandler
     Inventory(Slot).Valor = Price
     
     'Update Price
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
   
   Exit Sub
   
@@ -247,12 +236,8 @@ On Error GoTo ErrHandler
     Inventory(Slot).Amount = Amount
     
     'Update Amount
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
-
-  
+    Call Invalidate
+    
   Exit Sub
   
 ErrHandler:
@@ -475,10 +460,7 @@ On Error GoTo ErrHandler
   
     ShowValue = bShow
     
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
   Exit Sub
   
 ErrHandler:
@@ -537,10 +519,7 @@ On Error GoTo ErrHandler
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
     
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
         
   Exit Sub
   
@@ -598,16 +577,10 @@ On Error GoTo ErrHandler
     If InventoryWindow Is Nothing Then
         Exit Sub
     End If
-    
-    Invalidated = False
-    
+
     'Clear the inventory window
-    Call wGL_Graphic.Use_Device(Device)
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, InventoryWindow.ScaleWidth, InventoryWindow.ScaleHeight)
-    
-    Call SetEffect(False)
-               
+    Call UIBegin(Device, InventoryWindow.ScaleWidth, InventoryWindow.ScaleHeight, &H0)
+              
     For I = 0 To UBound(Inventory) - 1
         With Inventory(I + 1)
             If .GrhIndex Then
@@ -626,16 +599,16 @@ On Error GoTo ErrHandler
                                 
                 'Render the item grh and the amount
                 If Not .CanUse Then
-                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFF0000)
+                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFF0000FF)
                 Else
                     Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFFFFFF)
                 End If
                
-                If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.color, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
+                If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.Color, eRendererAlignmentLeftTop, FuentesJuego.Inventarios, True)
                
                 ' If equipped we render "E"
                 If .Equipped Then
-                    Call DrawText(DestX + ownTilePixelWidth - 10, DestY + ownTilePixelHeight - 12, GetDepth(1, DestX, DestY, 3), "E", &HFFFFFF00, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
+                    Call DrawText(DestX + ownTilePixelWidth - 10, DestY + ownTilePixelHeight - 12, GetDepth(1, DestX, DestY, 3), "E", RGBA(255, 255, 0, 255), eRendererAlignmentLeftTop, FuentesJuego.Inventarios, True)
                 End If
                 
                 ' Render a box around the selected item
@@ -646,7 +619,9 @@ On Error GoTo ErrHandler
         End With
     Next I
 
-    Call wGL_Graphic_Renderer.Flush
+    Call UIEnd
+        
+    Invalidated = False
     
     Exit Sub
   
@@ -798,15 +773,12 @@ On Error GoTo ErrHandler
         Set dropInventory = dropInventoryL
     End If
 
-    Device = wGL_Graphic.Create_Device_From_Display(InvPic.hwnd, InvPic.ScaleWidth, InvPic.ScaleHeight)
+    Device = Aurora_Graphics.CreatePassFromDisplay(InvPic.hwnd, InvPic.ScaleWidth, InvPic.ScaleHeight)
     
     If ImgContainer Then _
         InvSelectedItem = ClickItem(1, 1)   'If there is anything there we select the top left item
 
-    If Not Invalidated Then
-        Call Invalidate(InventoryWindow.hwnd)
-        Invalidated = True
-    End If
+    Call Invalidate
     
   Exit Sub
   
@@ -825,10 +797,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     'Update needed inventory slots
     If prevSelItem <> InvSelectedItem Then
         If prevSelItem <> 0 And prevSelItem <> FLAGORO Or InvSelectedItem Then
-            If Not Invalidated Then
-                Call Invalidate(InventoryWindow.hwnd)
-                Invalidated = True
-            End If
+            Call Invalidate
         End If
     End If
 
@@ -869,3 +838,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Release de clsGrapchicalInventory.cls")
 End Sub
 
+Private Sub Invalidate()
+    If Not Invalidated Then
+        Call Mod_General.Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
+End Sub

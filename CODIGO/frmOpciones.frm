@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -217,7 +217,7 @@ Begin VB.Form frmOpciones
       TabIndex        =   10
       Top             =   120
       Width           =   6495
-      Begin VB.Image imgUseCompatibilityMode 
+      Begin VB.Image imgVerticalSync 
          Height          =   225
          Left            =   5640
          Top             =   1080
@@ -257,7 +257,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label lblCompatibilityMode 
          BackStyle       =   0  'Transparent
-         Caption         =   "Modo compatibilidad"
+         Caption         =   "Vertical Sync"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -666,7 +666,7 @@ End Sub
 
 Private Sub ImgAcceptButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
 
     Set CurrentFrame = Nothing
     
@@ -682,7 +682,6 @@ Private Sub imgAudioButton_Click()
     Call DrawSlider(sldEffectSound, GameConfig.Sounds.SoundsVolume)
     Call DrawSlider(sldInterfaceSound, GameConfig.Sounds.InterfaceVolume)
     
-    GameConfig.Sounds.bMasterSoundEnabled = True
     Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
     Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
     Call DrawCheck(imgCheckEnableEffectSound, GameConfig.Sounds.bSoundEffectsEnabled)
@@ -718,7 +717,7 @@ Private Sub imgCheckAskForResolutionChange_Click()
 On Error GoTo ErrHandler
 
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bAskForResolutionChange = Not GameConfig.Extras.bAskForResolutionChange
        
@@ -732,13 +731,13 @@ End Sub
 
 Private Sub imgCheckEnableInterfaceSound_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bInterfaceEnabled = Not GameConfig.Sounds.bInterfaceEnabled
     
     Call DrawCheck(imgCheckEnableInterfaceSound, GameConfig.Sounds.bInterfaceEnabled)
         
-    Audio.InterfaceActivated = GameConfig.Sounds.bInterfaceEnabled
+    Engine_Audio.InterfaceEnabled = GameConfig.Sounds.bInterfaceEnabled
     
     sldInterfaceSound.Enabled = GameConfig.Sounds.bInterfaceEnabled
     txtInterfaceSoundValue.Enabled = GameConfig.Sounds.bInterfaceEnabled
@@ -746,13 +745,13 @@ End Sub
 
 Private Sub imgCheckEnableEffectSound_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
     
     Call DrawCheck(imgCheckEnableEffectSound, GameConfig.Sounds.bSoundEffectsEnabled)
         
-    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
+    Engine_Audio.EffectEnabled = GameConfig.Sounds.bSoundEffectsEnabled
     
     sldEffectSound.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
     txtEffectSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
@@ -760,13 +759,13 @@ End Sub
 
 Private Sub imgCheckEnableMasterSound_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
-        
-    Exit Sub ' Master sound enable/disable is not yet supported
-    
+        Call Engine_Audio.PlayInterface(SND_CLICK)
+
     GameConfig.Sounds.bMasterSoundEnabled = Not GameConfig.Sounds.bMasterSoundEnabled
     
     Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
+            
+    Engine_Audio.MasterEnabled = GameConfig.Sounds.bMasterSoundEnabled
     
     sldMasterSound.Enabled = GameConfig.Sounds.bMasterSoundEnabled
     txtMasterSoundValue.Enabled = GameConfig.Sounds.bMasterSoundEnabled
@@ -774,13 +773,13 @@ End Sub
 
 Private Sub imgCheckEnableMusic_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
     
     Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
     
-    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
+    Engine_Audio.MusicEnabled = GameConfig.Sounds.bMusicEnabled
     
     sldMusic.Enabled = GameConfig.Sounds.bMusicEnabled
     txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
@@ -788,7 +787,7 @@ End Sub
 
 Private Sub imgCheckShowFPS_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bShowFPS = Not GameConfig.Extras.bShowFPS
     
@@ -797,7 +796,7 @@ End Sub
 
 Private Sub imgCheckShowGuildNews_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
     GameConfig.Guilds.bShowGuildNews = Not GameConfig.Guilds.bShowGuildNews
     
     Call DrawCheck(imgCheckShowGuildNews, GameConfig.Guilds.bShowGuildNews)
@@ -805,7 +804,7 @@ End Sub
 
 Private Sub imgCheckShowLatency_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bShowLatency = Not GameConfig.Extras.bShowLatency
     
@@ -814,14 +813,14 @@ End Sub
 
 Private Sub imgConsoleButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmConfigMsg.Show(vbModeless, Me)
 End Sub
 
 Private Sub imgDialogsButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmDialogos.Show(vbModeless, Me)
 End Sub
@@ -842,7 +841,7 @@ End Sub
 
 Private Sub imgKeysButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmCustomKeys.Show(vbModeless, Me)
 End Sub
@@ -855,7 +854,7 @@ Private Sub imgManualLinkButton_Click()
 On Error GoTo ErrHandler
   
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
@@ -867,14 +866,14 @@ End Sub
 
 Private Sub imgMapButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmMapa.Show
 End Sub
 
 Private Sub imgMessagesButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmMessageTxt.Show(vbModeless, Me)
 End Sub
@@ -883,7 +882,7 @@ Private Sub imgSupportLinkButton_Click()
 On Error GoTo ErrHandler
   
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
     
     Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
@@ -895,20 +894,20 @@ End Sub
 
 Private Sub imgTutorialButton_Click()
     If Not Loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
+        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmTutorial.Show(vbModeless, Me)
 End Sub
 
-Private Sub imgUseCompatibilityMode_Click()
+Private Sub imgVerticalSync_Click()
 On Error GoTo ErrHandler
 
     If Loading Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
-    GameConfig.Graphics.bUseCompatibleMode = Not GameConfig.Graphics.bUseCompatibleMode
+    Call Engine_Audio.PlayInterface(SND_CLICK)
+    GameConfig.Graphics.bUseVerticalSync = Not GameConfig.Graphics.bUseVerticalSync
        
-    Call DrawCheck(imgUseCompatibilityMode, GameConfig.Graphics.bUseCompatibleMode)
+    Call DrawCheck(imgVerticalSync, GameConfig.Graphics.bUseVerticalSync)
 
   Exit Sub
 
@@ -921,7 +920,7 @@ On Error GoTo ErrHandler
 
     If Loading Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
     GameConfig.Graphics.bUseFullScreen = Not GameConfig.Graphics.bUseFullScreen
        
     Call DrawCheck(imgCheckFullScreen, GameConfig.Graphics.bUseFullScreen)
@@ -936,7 +935,7 @@ Private Sub imgGraphicsButton_Click()
     Call ShowFrame(framGraphics)
     
     Call DrawCheck(imgCheckAskForResolutionChange, GameConfig.Extras.bAskForResolutionChange)
-    Call DrawCheck(imgUseCompatibilityMode, GameConfig.Graphics.bUseCompatibleMode)
+    Call DrawCheck(imgVerticalSync, GameConfig.Graphics.bUseVerticalSync)
     Call DrawCheck(imgCheckFullScreen, GameConfig.Graphics.bUseFullScreen)
     
 End Sub
@@ -1057,7 +1056,7 @@ Private Sub sldMasterSound_Scroll()
 On Error GoTo ErrHandler
 
     GameConfig.Sounds.MasterVolume = sldMasterSound.value
-    Audio.MasterVolume = GameConfig.Sounds.MasterVolume
+    Engine_Audio.MasterVolume = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = CStr(GameConfig.Sounds.MasterVolume)
     
     Exit Sub
@@ -1069,7 +1068,7 @@ Private Sub sldInterfaceSound_Scroll()
 On Error GoTo ErrHandler
 
     GameConfig.Sounds.InterfaceVolume = sldInterfaceSound.value
-    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    Engine_Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
     txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
     Exit Sub
@@ -1081,7 +1080,7 @@ Private Sub sldEffectSound_Scroll()
 On Error GoTo ErrHandler
 
     GameConfig.Sounds.SoundsVolume = sldEffectSound.value
-    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    Engine_Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
     
     Exit Sub
@@ -1093,7 +1092,7 @@ Private Sub sldMusic_Scroll()
 On Error GoTo ErrHandler
 
     GameConfig.Sounds.MusicVolume = sldMusic.value
-    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    Engine_Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
     Exit Sub
@@ -1130,7 +1129,7 @@ On Error GoTo ErrHandler
     End If
     
     GameConfig.Sounds.InterfaceVolume = Val(txtInterfaceSoundValue.text)
-    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    Engine_Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
     sldInterfaceSound.value = GameConfig.Sounds.InterfaceVolume
     txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
@@ -1148,7 +1147,7 @@ On Error GoTo ErrHandler
     End If
     
     GameConfig.Sounds.SoundsVolume = Val(txtEffectSoundValue.text)
-    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    Engine_Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     sldEffectSound.value = GameConfig.Sounds.SoundsVolume
     txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
     
@@ -1166,7 +1165,7 @@ On Error GoTo ErrHandler
     End If
 
     GameConfig.Sounds.MusicVolume = Val(txtMusicValue.text)
-    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    Engine_Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     sldMusic.value = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
@@ -1184,6 +1183,7 @@ On Error GoTo ErrHandler
     End If
    
     GameConfig.Sounds.MasterVolume = Val(txtMasterSoundValue.text)
+    Engine_Audio.MasterVolume = GameConfig.Sounds.MasterVolume
     sldMasterSound.value = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = GameConfig.Sounds.MasterVolume
 

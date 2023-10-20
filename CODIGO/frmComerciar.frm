@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
+Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmComerciar 
    BackColor       =   &H80000013&
    BorderStyle     =   0  'None
@@ -448,7 +448,7 @@ On Error GoTo ErrHandler
     
     If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
     
     LasActionBuy = True
     If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text)) Then
@@ -494,7 +494,7 @@ On Error GoTo ErrHandler
     
     If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
-    Call Audio.PlayInterface(SND_CLICK)
+    Call Engine_Audio.PlayInterface(SND_CLICK)
     
     LasActionBuy = False
 

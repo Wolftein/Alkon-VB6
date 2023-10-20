@@ -2,11 +2,7 @@ DAT/
 EXTRAS/
 Graficos/
 INIT/
-Mapas/
-MIDI/
-MP3/
 TEMP/
-WAV/
 Screenshots/
 *.exe
 *.dll
@@ -17,3 +13,8 @@ Screenshots/
 *.log
 [dD]odigo/*.log
 *.oca
+*.wav
+*.mp3
+*.mid
+*.map
+*.ao
