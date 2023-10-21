@@ -118,9 +118,9 @@ Public Const REFUSED As Long = 24061
 Public Const TIME_OUT As Long = 24060
 
 'Sonidos
-Public Const SND_CLICK As String = "click.Wav"
-Public Const SND_PASOS1 As String = "23.Wav"
-Public Const SND_PASOS2 As String = "24.Wav"
+Public Const SND_CLICK As String = "click.wav"
+Public Const SND_PASOS1 As String = "23.wav"
+Public Const SND_PASOS2 As String = "24.wav"
 Public Const SND_NAVEGANDO As String = "50.wav"
 
 ' Head index of the casper. Used to know if a char is killed
