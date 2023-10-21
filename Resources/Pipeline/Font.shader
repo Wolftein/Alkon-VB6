@@ -10,6 +10,7 @@ cbuffer cbScene    : register(b0)
 cbuffer cbMaterial : register(b2)
 {
 	float2   u_Dimension;
+	float    u_Distance;
 }
 
 struct VsParameters
@@ -72,9 +73,7 @@ float2 SafeNormalize(float2 Vector)
 
 float GetOpacityFromDistance(float signedDistance, float2 Jdx, float2 Jdy)
 {   
-	const float fDistanceRange = 6.0f;
-	
-	// A signed distance field is a texture that stores distance values rather than colors. A negative distance means we're inside the shape, zero
+    // A signed distance field is a texture that stores distance values rather than colors. A negative distance means we're inside the shape, zero
     // means we're on the border, and positive values indicate that we're outside the shape. The main job of this shader is to approximate pixel coverage based
     // on our distance from the edge. If a shape's edge hits a pixel's center exactly, then we would have a distance of 0, with 50% coverage.
     // The inverse of the pixel coverage can be used as an opacity value that can be multiplied against our color.
@@ -82,7 +81,7 @@ float GetOpacityFromDistance(float signedDistance, float2 Jdx, float2 Jdy)
     // The distance from the center of a pixel to one of its corners is the square root of 2 divided by 2 (the length of a diagonal is the length of a
     // side (which is 1) multiplied by the square root of 2, dividing by 2 gives us the length from the center), or 0.7071. This is our maximum distance from pixel center.
     const float distanceLimit = sqrt(2.0f) / 2.0f;  // If we use this value to define the min and max range in a smoothstep function, along with the signed distance value as
-    const float thickness = 1.0f / fDistanceRange;   // the value to be interpolated, this will return the appropriate amount of pixel coverage.
+    const float thickness = 1.0f / u_Distance;   // the value to be interpolated, this will return the appropriate amount of pixel coverage.
     // This only works, however, if the size of the geometry we're rendering is the same size as the distance field's
     // rectangle in the source texture. This is not the case with our signed distance fonts.
 
