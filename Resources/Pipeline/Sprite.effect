@@ -1,39 +1,15 @@
-[Properties.Blend]
-
-    Mask            = "RGBA"
-    ColorSrcFactor  = "One"
-    ColorDstFactor  = "Zero"
-    ColorEquation   = "Add"
-    AlphaSrcFactor  = "One"
-    AlphaDstFactor  = "Zero"
-    AlphaEquation   = "Add"
-
 [Properties.Depth]
 
-    Mask            = 1
-    Condition       = "LessEqual"
-
-[Properties.Stencil]
-
-    Mask            = 0
-    Condition       = "LessEqual"
-    OnFail          = "Always"
-    OnZFail         = "Always"
-    OnZPass         = "Always"
-
-[Properties.Rasterizer]
-
-    Cull            = "Back"
-    Fill            = 1
+	Mask            = 1
+	Condition       = "LessEqual"
 
 [Properties.Layout]
 
-    Attributes      = [
-        [0, 0,  "Float32x3"  ],
-        [1, 12, "UIntNorm8x4"],
-        [2, 16, "Float32x2"  ]
-    ]
-    Topology        = "Triangle"
+	Attributes      = [
+		[0, 0,  "Float32x3"  ],
+		[1, 12, "UIntNorm8x4"],
+		[2, 16, "Float32x2"  ]
+	]
 
 [Program.Vertex]
 
