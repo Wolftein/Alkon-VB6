@@ -1223,22 +1223,22 @@ On Error GoTo ErrHandler
                 
                 'Look for user
                 If TargetIndex > 0 Then
-                    Call UsuarioAtacaUsuario(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
+                    AttackSucceeded = UsuarioAtacaUsuario(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
                     Call WriteUpdateUserStats(TargetIndex)
                     
-                    AttackSucceeded = True
                     'Exit Sub
-                End If
+                Else
                 
-                TargetIndex = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).NpcIndex
-                
-                 'Look for NPC
-                If TargetIndex > 0 Then
-                    If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser = 0 Or (Npclist(TargetIndex).MaestroUser > 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True)) Then
-                        AttackSucceeded = True
-                        Call UsuarioAtacaNpc(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
+                    TargetIndex = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).NpcIndex
+                    
+                     'Look for NPC
+                    If TargetIndex > 0 Then
+                        If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser = 0 Or (Npclist(TargetIndex).MaestroUser > 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True)) Then
+                            AttackSucceeded = UsuarioAtacaNpc(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
+                        End If
                     End If
                 End If
+
             End If
         Next I
         
