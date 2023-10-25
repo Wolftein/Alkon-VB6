@@ -1140,10 +1140,6 @@ Sub Main()
 ' Compila sin ejecutar nada..
 'On Error GoTo ErrHandler
 
-    ' Load the game configuration from the UserConfig.ini file
-    Call LoadGameConfig
-    Call LoadClientSetup
-
 #If Testeo = 0 Then
     If FindPreviousInstance Then
         Call MsgBox("Argentum Online ya está corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
@@ -1294,6 +1290,19 @@ On Error GoTo ErrHandler
    
     frmConnect.version = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     
+    '##############
+    ' Aurora
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Aurora")
+    
+    If Not InitTileEngine(frmMain.hwnd, 32, 32, 13, 17, 8, 8) Then
+        Call CloseClient
+    End If
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Aurora")
+
+    ' Load the game configuration from the UserConfig.ini file
+    Call LoadGameConfig
+    Call LoadClientSetup
+
     '###########
     ' SERVIDORES
     'TODO : esto de ServerRecibidos no se podría sacar???
@@ -1351,15 +1360,6 @@ On Error GoTo ErrHandler
 
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
-    '##############
-    ' MOTOR GRÁFICO
-    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gráfico")
-    
-    If Not InitTileEngine(frmMain.hwnd, 32, 32, 13, 17, 8, 8) Then
-        Call CloseClient
-    End If
-    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico")
-
     '###################
     ' ANIMACIONES EXTRAS
     Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, False, "Animaciones")

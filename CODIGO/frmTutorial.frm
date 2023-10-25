@@ -353,7 +353,7 @@ On Error GoTo ErrHandler
     Dim lLine As Long
     Dim sLine As String
     
-    TutorialPath = DAT_PATH & "Tutorial.dat"
+    TutorialPath = App.path & DAT_PATH & "Tutorial.dat"
     NumPages = Val(GetVar(TutorialPath, "INIT", "NumPags"))
     
     If NumPages > 0 Then

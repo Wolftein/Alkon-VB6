@@ -8,237 +8,168 @@ Public Const MAP_PATH As String = "\Mapas\"
 
 Private Const INIT_PATH As String = "\INIT\"
 
-''' NEW CONFIG
+Public Type tGraphicsAmbienceConfig
+    bLightsEnabled As Boolean
+    bAmbientLightsEnabled As Boolean
+    bUseRainWithParticles As Boolean
+End Type
     
-    Public Type tGraphicsAmbienceConfig
-        bLightsEnabled As Boolean
-        bAmbientLightsEnabled As Boolean
-        bUseRainWithParticles As Boolean
-    End Type
+Public Type tGraphicsConfig
+    Ambience As tGraphicsAmbienceConfig
+    bUseFullScreen As Boolean '!bNoRes
+    bUseVerticalSync As Boolean
+End Type
     
-    Public Type tGraphicsConfig
-        Ambience As tGraphicsAmbienceConfig
-        
-        bUseFullScreen As Boolean '!bNoRes
-        bUseVerticalSync As Boolean
-        bUseCompatibleMode As Boolean
-    End Type
+Public Type tGuildsConfig
+    bShowGuildNews As Boolean       'bGuildNews
+    bShowDialogsInConsole As Boolean 'bGldMsgConsole
+    MaxMessageQuantity As Byte      'bCantMsgs
+End Type
     
-    Public Type tGuildsConfig
-        bShowGuildNews As Boolean       'bGuildNews
-        bShowDialogsInConsole As Boolean 'bGldMsgConsole
-        MaxMessageQuantity As Byte      'bCantMsgs
-    End Type
+Public Type tSoundsConfig
+    bMasterSoundEnabled As Boolean
+    MasterVolume As Byte
+    bMusicEnabled As Boolean        '!bNoMusic
+    MusicVolume As Byte
+    bSoundEffectsEnabled As Boolean '!bNoSoundEffects
+    SoundsVolume As Byte
+    bInterfaceEnabled As Boolean    '!bNoSoundEffects
+    InterfaceVolume As Byte
+End Type
     
-    Public Type tSoundsConfig
-        bMasterSoundEnabled As Boolean
-        MasterVolume As Byte
-        bMusicEnabled As Boolean        '!bNoMusic
-        MusicVolume As Byte
-        bSoundEffectsEnabled As Boolean '!bNoSoundEffects
-        SoundsVolume As Byte
-        bInterfaceEnabled As Boolean    '!bNoSoundEffects
-        InterfaceVolume As Byte
-    End Type
+Public Type tExtraConfig
+    Name As String
+    NameStyle As Byte               ' Nombres
+    bRightClickEnabled As Boolean   'rightClickActivated
+    bAskForResolutionChange As Boolean
+    bShowLatency As Boolean
+    bShowFPS As Boolean
+End Type
     
-    Public Type tExtraConfig
-        Name As String
-        NameStyle As Byte               ' Nombres
-        bRightClickEnabled As Boolean   'rightClickActivated
-        bAskForResolutionChange As Boolean
-        bShowLatency As Boolean
-        bShowFPS As Boolean
-    End Type
+Public Type tGameConfig
+    Graphics    As tGraphicsConfig
+    Sounds      As tSoundsConfig
+    Guilds      As tGuildsConfig
+    Extras      As tExtraConfig
+End Type
     
-    Public Type tGameConfig
-        Graphics    As tGraphicsConfig
-        Sounds      As tSoundsConfig
-        Guilds      As tGuildsConfig
-        Extras      As tExtraConfig
-    End Type
-    
-    Public GameConfig As tGameConfig
-    
-''' END NEW CONFIG
+Public GameConfig As tGameConfig
 
-    Public Sub LoadGameConfig()
-        On Error GoTo ErrHandler
-        
-        Dim iniMan As clsIniManager
-        Set iniMan = New clsIniManager
-        Dim sPath As String
-        Dim bFileExists As Boolean
-        
-        sPath = App.path & INIT_PATH & "UserConfig.ini"
-        
-        bFileExists = FileExist(sPath, vbArchive)
-        
-        ' If the file exists, then initialize the iniMan. If it doesnt exists then
-        ' We will still be using the iniMan variable so we can get the default values.
-        If bFileExists Then
-            ' Initialize the INI manager.
-            Call iniMan.Initialize(sPath)
-        End If
-        
-        Call LoadExtrasConfig(iniMan)
-        Call LoadGraphicsConfig(iniMan)
-        Call LoadSoundsConfig(iniMan)
-        Call LoadGuildConfig(iniMan)
+Public Sub LoadGameConfig()
+    On Error GoTo ErrHandler
+    
+    Dim Parser As TOMLParser
+    Set Parser = New TOMLParser
+    
+    Dim vbData As String
+    Dim vbFile As Long
+    vbFile = FreeFile
+    
+    Open App.path + "/INIT/UserConfig.ini" For Input Access Read As vbFile
+        vbData = Input$(LOF(vbFile), vbFile)
+    Close vbFile
 
-        If Not bFileExists Then
-            ' Save the file, because we need it.
-            Call SaveGameConfig
-        End If
-           
-        Exit Sub
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de mod_GameIni.bas")
-    End Sub
+    Call Parser.Load(vbData)
     
-    Private Sub LoadSoundsConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
+    Call LoadExtrasConfig(Parser.GetSection("EXTRAS"))
+    Call LoadGraphicsConfig(Parser.GetSection("GRAPHICSENGINE"))
+    Call LoadSoundsConfig(Parser.GetSection("SOUND"))
+    Call LoadGuildConfig(Parser.GetSection("GUILD"))
 
-        GameConfig.Sounds.bMasterSoundEnabled = iniMan.GetValueBoolean("Sound", "MasterEnabled", True)
-        GameConfig.Sounds.bMusicEnabled = iniMan.GetValueBoolean("Sound", "MusicEnabled", True)
-        GameConfig.Sounds.bSoundEffectsEnabled = iniMan.GetValueBoolean("Sound", "SoundEffectsEnabled", True)
-        GameConfig.Sounds.bInterfaceEnabled = iniMan.GetValueByte("Sound", "InterfaceEnabled", True)
-        GameConfig.Sounds.MasterVolume = iniMan.GetValueByte("Sound", "MasterVolume", 100)
-        GameConfig.Sounds.MusicVolume = iniMan.GetValueByte("Sound", "MusicVolume", 100)
-        GameConfig.Sounds.SoundsVolume = iniMan.GetValueByte("Sound", "SoundsVolume", 100)
-        GameConfig.Sounds.InterfaceVolume = iniMan.GetValueByte("Sound", "InterfaceVolume", 100)
-        
-        
-        Exit Sub
-        
+    Call SaveGameConfig
+    Exit Sub
+    
 ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSoundsConfig de mod_Configuration.bas")
-    End Sub
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGameConfig de mod_Configuration.bas")
+End Sub
     
-    
-    Private Sub LoadExtrasConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-        
-        GameConfig.Extras.Name = iniMan.GetValueString("Extras", "Name", vbNullString)
-        GameConfig.Extras.NameStyle = iniMan.GetValueByte("Extras", "NameStyle", 2)
-        GameConfig.Extras.bRightClickEnabled = iniMan.GetValueBoolean("Extras", "RightClickEnabled", True)
-        GameConfig.Extras.bAskForResolutionChange = iniMan.GetValueBoolean("Extras", "AskForResolutionChange", True)
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadExtrasConfig de mod_Configuration.bas")
-    End Sub
-    
-    Private Sub LoadGuildConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-    
-        GameConfig.Guilds.bShowDialogsInConsole = iniMan.GetValueBoolean("Guild", "ShowDialogsInConsole", True)
-        GameConfig.Guilds.bShowGuildNews = iniMan.GetValueBoolean("Guild", "ShowGuildNews", True)
-        GameConfig.Guilds.MaxMessageQuantity = iniMan.GetValueByte("Guild", "MaxMessageQuantity", 5)
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildConfig de mod_Configuration.bas")
-    End Sub
-        
-    Private Sub LoadGraphicsConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-            
-        GameConfig.Graphics.bUseFullScreen = iniMan.GetValueBoolean("GraphicsEngine", "UseFullScreen", False)
-        GameConfig.Graphics.bUseVerticalSync = iniMan.GetValueBoolean("GraphicsEngine", "UseVerticalSync", False)
-        GameConfig.Graphics.bUseCompatibleMode = iniMan.GetValueBoolean("GraphicsEngine", "UseCompatibleMode", False)
+Public Sub SaveGameConfig()
+    On Error GoTo ErrHandler
 
-        GameConfig.Graphics.Ambience.bAmbientLightsEnabled = iniMan.GetValueBoolean("GraphicsEngine", "EnableAmbientLights", True)
-        GameConfig.Graphics.Ambience.bLightsEnabled = iniMan.GetValueBoolean("GraphicsEngine", "EnableLights", True)
-        GameConfig.Graphics.Ambience.bUseRainWithParticles = iniMan.GetValueBoolean("GraphicsEngine", "UseRainWithParticles", False)
-        
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGraphicsConfig de mod_Configuration.bas")
-    End Sub
-    
-    Private Sub SaveGraphicsConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-        
-        Call iniMan.ChangeValue("GraphicsEngine", "UseFullScreen", BooleanToNumber(GameConfig.Graphics.bUseFullScreen))
-        Call iniMan.ChangeValue("GraphicsEngine", "UseVerticalSync", BooleanToNumber(GameConfig.Graphics.bUseVerticalSync))
-        Call iniMan.ChangeValue("GraphicsEngine", "UseCompatibleMode", BooleanToNumber(GameConfig.Graphics.bUseCompatibleMode))
+    Dim Parser As TOMLParser
+    Set Parser = New TOMLParser
 
-        Call iniMan.ChangeValue("GraphicsEngine", "EnableAmbientLights", BooleanToNumber(GameConfig.Graphics.Ambience.bAmbientLightsEnabled))
-        Call iniMan.ChangeValue("GraphicsEngine", "EnableLights", BooleanToNumber(GameConfig.Graphics.Ambience.bLightsEnabled))
-        Call iniMan.ChangeValue("GraphicsEngine", "UseRainWithParticles", BooleanToNumber(GameConfig.Graphics.Ambience.bUseRainWithParticles))
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGraphicsConfig de mod_Configuration.bas")
-    End Sub
+    Call SaveExtrasConfig(Parser.GetSection("EXTRAS"))
+    Call SaveGraphicsConfig(Parser.GetSection("GRAPHICSENGINE"))
+    Call SaveSoundsConfig(Parser.GetSection("SOUND"))
+    Call SaveGuildConfig(Parser.GetSection("GUILD"))
     
-    Private Sub SaveExtrasConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-        
-        
-        Call iniMan.ChangeValue("Extras", "Name", GameConfig.Extras.Name)
-        Call iniMan.ChangeValue("Extras", "NameStyle", GameConfig.Extras.NameStyle)
-        Call iniMan.ChangeValue("Extras", "RightClickEnabled", BooleanToNumber(GameConfig.Extras.bRightClickEnabled))
-        Call iniMan.ChangeValue("Extras", "AskForResolutionChange", BooleanToNumber(GameConfig.Extras.bAskForResolutionChange))
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveExtrasConfig de mod_Configuration.bas")
-    End Sub
+    Dim vbFile As Long
+    vbFile = FreeFile
     
-    Private Sub SaveSoundsConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
+    Kill App.path + "/INIT/UserConfig.ini"
+    Open App.path + "/INIT/UserConfig.ini" For Binary Access Write As vbFile
+        Put vbFile, , Parser.Dump()
+    Close vbFile
 
-        Call iniMan.ChangeValue("Sound", "MasterEnabled", BooleanToNumber(GameConfig.Sounds.bMasterSoundEnabled))
-        Call iniMan.ChangeValue("Sound", "MusicEnabled", BooleanToNumber(GameConfig.Sounds.bMusicEnabled))
-        Call iniMan.ChangeValue("Sound", "SoundEffectsEnabled", BooleanToNumber(GameConfig.Sounds.bSoundEffectsEnabled))
-        Call iniMan.ChangeValue("Sound", "InterfaceEnabled", BooleanToNumber(GameConfig.Sounds.bInterfaceEnabled))
-        
-        Call iniMan.ChangeValue("Sound", "MasterVolume", GameConfig.Sounds.MasterVolume)
-        Call iniMan.ChangeValue("Sound", "MusicVolume", GameConfig.Sounds.MusicVolume)
-        Call iniMan.ChangeValue("Sound", "SoundsVolume", GameConfig.Sounds.SoundsVolume)
-        Call iniMan.ChangeValue("Sound", "InterfaceVolume", GameConfig.Sounds.InterfaceVolume)
-        
-        Exit Sub
+    Exit Sub
+    
 ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveSoundsConfig de mod_Configuration.bas")
-    End Sub
-   
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGameConfig de mod_Configuration.bas")
+End Sub
+
+Private Sub LoadSoundsConfig(ByVal Section As TOMLSection)
+    GameConfig.Sounds.bMasterSoundEnabled = Section.GetBool("MasterEnabled", True)
+    GameConfig.Sounds.bMusicEnabled = Section.GetBool("MusicEnabled", True)
+    GameConfig.Sounds.bSoundEffectsEnabled = Section.GetBool("SoundEffectsEnabled", True)
+    GameConfig.Sounds.bInterfaceEnabled = Section.GetInt8("InterfaceEnabled", True)
+    GameConfig.Sounds.MasterVolume = Section.GetInt8("MasterVolume", 100)
+    GameConfig.Sounds.MusicVolume = Section.GetInt8("MusicVolume", 100)
+    GameConfig.Sounds.SoundsVolume = Section.GetInt8("SoundsVolume", 100)
+    GameConfig.Sounds.InterfaceVolume = Section.GetInt8("InterfaceVolume", 100)
+End Sub
     
-    Private Function BooleanToNumber(ByVal boolValue As Boolean) As Byte
-        BooleanToNumber = IIf(boolValue = True, 1, 0)
-    End Function
+Private Sub LoadExtrasConfig(ByVal Section As TOMLSection)
+    GameConfig.Extras.Name = Section.GetString("Name", vbNullString)
+    GameConfig.Extras.NameStyle = Section.GetInt8("NameStyle", 2)
+    GameConfig.Extras.bRightClickEnabled = Section.GetBool("RightClickEnabled", True)
+    GameConfig.Extras.bAskForResolutionChange = Section.GetBool("AskForResolutionChange", True)
+End Sub
     
+Private Sub LoadGuildConfig(ByVal Section As TOMLSection)
+    GameConfig.Guilds.bShowDialogsInConsole = Section.GetBool("ShowDialogsInConsole", True)
+    GameConfig.Guilds.bShowGuildNews = Section.GetBool("ShowGuildNews", True)
+    GameConfig.Guilds.MaxMessageQuantity = Section.GetInt8("MaxMessageQuantity", 5)
+End Sub
+        
+Private Sub LoadGraphicsConfig(ByVal Section As TOMLSection)
+    GameConfig.Graphics.bUseFullScreen = Section.GetBool("UseFullScreen", False)
+    GameConfig.Graphics.bUseVerticalSync = Section.GetBool("UseVerticalSync", False)
+    GameConfig.Graphics.Ambience.bAmbientLightsEnabled = Section.GetBool("EnableAmbientLights", True)
+    GameConfig.Graphics.Ambience.bLightsEnabled = Section.GetBool("EnableLights", True)
+    GameConfig.Graphics.Ambience.bUseRainWithParticles = Section.GetBool("UseRainWithParticles", False)
+End Sub
     
-    Public Sub SaveGameConfig()
-        On Error GoTo ErrHandler
-        Dim sPath As String
-        Dim oFile As Integer
-        Dim iniMan As clsIniManager
-        Set iniMan = New clsIniManager
-        
-        sPath = App.path & INIT_PATH & "UserConfig.ini"
+Private Sub SaveGraphicsConfig(ByVal Section As TOMLSection)
+    Call Section.SetBool("UseFullScreen", GameConfig.Graphics.bUseFullScreen)
+    Call Section.SetBool("UseVerticalSync", GameConfig.Graphics.bUseVerticalSync)
+    Call Section.SetBool("EnableAmbientLights", GameConfig.Graphics.Ambience.bAmbientLightsEnabled)
+    Call Section.SetBool("EnableLights", GameConfig.Graphics.Ambience.bLightsEnabled)
+    Call Section.SetBool("UseRainWithParticles", GameConfig.Graphics.Ambience.bUseRainWithParticles)
+End Sub
     
-        If Not FileExist(sPath, vbArchive) Then
-            ' Create an empty file if don't exists.
-            oFile = FreeFile
-            Open sPath For Append As #oFile
-                
-            Close #oFile
-        End If
-        
-        ' Initialize the INI manager.
-        Call iniMan.Initialize(sPath)
-        
-        Call SaveExtrasConfig(iniMan)
-        Call SaveGraphicsConfig(iniMan)
-        Call SaveSoundsConfig(iniMan)
-        
-        Call iniMan.SaveOpenFile
-                
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGameConfig de mod_Configuration.bas")
-        
-    End Sub
+Private Sub SaveExtrasConfig(ByVal Section As TOMLSection)
+    Call Section.SetString("Name", GameConfig.Extras.Name)
+    Call Section.SetInt8("NameStyle", GameConfig.Extras.NameStyle)
+    Call Section.SetBool("RightClickEnabled", GameConfig.Extras.bRightClickEnabled)
+    Call Section.SetBool("AskForResolutionChange", GameConfig.Extras.bAskForResolutionChange)
+End Sub
+    
+Private Sub SaveSoundsConfig(ByVal Section As TOMLSection)
+    Call Section.SetBool("MasterEnabled", GameConfig.Sounds.bMasterSoundEnabled)
+    Call Section.SetBool("MusicEnabled", GameConfig.Sounds.bMusicEnabled)
+    Call Section.SetBool("SoundEffectsEnabled", GameConfig.Sounds.bSoundEffectsEnabled)
+    Call Section.SetBool("InterfaceEnabled", GameConfig.Sounds.bInterfaceEnabled)
+    Call Section.SetInt8("MasterVolume", GameConfig.Sounds.MasterVolume)
+    Call Section.SetInt8("MusicVolume", GameConfig.Sounds.MusicVolume)
+    Call Section.SetInt8("SoundsVolume", GameConfig.Sounds.SoundsVolume)
+    Call Section.SetInt8("InterfaceVolume", GameConfig.Sounds.InterfaceVolume)
+End Sub
+    
+Private Sub SaveGuildConfig(ByVal Section As TOMLSection)
+    Call Section.SetBool("ShowDialogsInConsole", GameConfig.Guilds.bShowDialogsInConsole)
+    Call Section.SetBool("ShowGuildNews", GameConfig.Guilds.bShowGuildNews)
+    Call Section.SetInt8("MaxMessageQuantity", GameConfig.Guilds.MaxMessageQuantity)
+End Sub
+      
+    
