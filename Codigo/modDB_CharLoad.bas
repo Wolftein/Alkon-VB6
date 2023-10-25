@@ -404,18 +404,6 @@ On Error GoTo ErrHandler
         Wend
     End With
     
-    
-    Set Rs = Rs.NextRecordset()
-    With UserList(UserIndex).Stats
-        While Not Rs.EOF
-            
-            Slot = CByte(Rs.Fields("SLOT"))
-            .UserPassives(Slot).ID = CInt(Rs.Fields("ID_PASSIVE"))
-            
-            Rs.MoveNext
-        Wend
-    End With
-    
     Set Rs = Rs.NextRecordset()
     Call LoadUserMasteriesDB(UserIndex, Rs)
     

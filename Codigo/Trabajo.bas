@@ -43,7 +43,7 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         
-        If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then Exit Sub
+        If .clase = eClass.Hunter Then Exit Sub
         If Not IsIntervalReached(.Counters.TiempoOculto) Then Exit Sub
     
         .flags.Oculto = 0
@@ -58,8 +58,8 @@ On Error GoTo ErrHandler
         End If
         
         If BerzerkConditionMet(UserIndex) Then
-            Call EnablePassive(UserIndex, Berserk, True)
-            Call SendBerserkEffect(UserIndex, Berserk, True)
+            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
         End If
     End With
     
@@ -84,32 +84,17 @@ On Error GoTo ErrHandler
     Dim skill As Integer
     
     With UserList(UserIndex)
-        skill = GetSkills(UserIndex, eSkill.Ocultarse)
-        
-        Suerte = (((0.000002 * skill - 0.0002) * skill + 0.0064) * skill + 0.1124) * 100
-        
-        res = RandomNumber(1, 100)
-        
-        If res <= Suerte Then
-        
+        Suerte = 10 + GetSkills(UserIndex, eSkill.Ocultarse) * Classes(.clase).ClassMods.HidingChance
+
+        If Suerte > RandomNumber(1, 100) Then
             .flags.Oculto = 1
-            Suerte = (-0.000001 * (100 - skill) ^ 3)
-            Suerte = Suerte + (0.00009229 * (100 - skill) ^ 2)
-            Suerte = Suerte + (-0.0088 * (100 - skill))
-            Suerte = Suerte + (0.9571)
-            Suerte = Suerte * ServerConfiguration.Intervals.IntervaloOculto
-            
-            If .clase = eClass.Bandit Then
-                .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte / 2))
-            Else
-                .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte))
-            End If
-            
+            Suerte = (GetSkills(UserIndex, eSkill.Ocultarse) * ServerConfiguration.Intervals.IntervaloOculto / 200 + ServerConfiguration.Intervals.IntervaloOculto / 2) * Classes(.clase).ClassMods.HidingDuration
+            .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte))
             
             ' Disable berserk
-            If HasPassiveEnabled(UserIndex, Berserk) Then
-                Call EnablePassive(UserIndex, Berserk, False)
-                Call SendBerserkEffect(UserIndex, Berserk, False)
+            If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
             End If
             
             
@@ -204,16 +189,16 @@ On Error GoTo ErrHandler
                     
                     ' If the users was hidden and we made it visible again, let's check the berserk passive
                     'If BerzerkConditionMet(UserIndex) Then
-                    '    Call EnablePassive(UserIndex, Berserk, True)
-                    '    Call SendBerserkEffect(UserIndex, Berserk, True)
+                    '    Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                    '    Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                     'End If
                 End If
                 
                 ' Disable the Berzerk
-                If HasPassiveAssigned(UserIndex, Berserk) Then
-                    If HasPassiveEnabled(UserIndex, Berserk) And Not .Masteries.Boosts.EnableBerserkWhileSailing Then
-                        Call EnablePassive(UserIndex, Berserk, False)
-                        Call SendBerserkEffect(UserIndex, Berserk, False)
+                If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                    If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) And Not .Masteries.Boosts.EnableBerserkWhileSailing Then
+                        Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                        Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
                     End If
                 End If
                
@@ -302,10 +287,10 @@ On Error GoTo ErrHandler
             .flags.Navegando = 0
             
             ' Enable Berserk
-            If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+            If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
                 If BerzerkConditionMet(UserIndex) Then
-                    Call EnablePassive(UserIndex, Berserk)
-                    Call SendBerserkEffect(UserIndex, Berserk, True)
+                    Call ActivatePassive(UserIndex, ePassiveSpells.Berserk)
+                    Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                 End If
             End If
         End If
@@ -1409,38 +1394,10 @@ On Error GoTo ErrHandler
         If UserList(VictimaIndex).flags.Privilegios And PlayerType.User Then
             
             Dim Suerte As Integer
-            Dim res As Integer
-            Dim RobarSkill As Byte
             
-            RobarSkill = GetSkills(LadrOnIndex, eSkill.Robar)
+            Suerte = 10 + GetSkills(LadrOnIndex, eSkill.Robar) / 2 * Classes(.clase).ClassMods.StealingChance
                 
-            If RobarSkill <= 10 Then
-                Suerte = 35
-            ElseIf RobarSkill <= 20 Then
-                Suerte = 30
-            ElseIf RobarSkill <= 30 Then
-                Suerte = 28
-            ElseIf RobarSkill <= 40 Then
-                Suerte = 24
-            ElseIf RobarSkill <= 50 Then
-                Suerte = 22
-            ElseIf RobarSkill <= 60 Then
-                Suerte = 20
-            ElseIf RobarSkill <= 70 Then
-                Suerte = 18
-            ElseIf RobarSkill <= 80 Then
-                Suerte = 15
-            ElseIf RobarSkill <= 90 Then
-                Suerte = 10
-            ElseIf RobarSkill < 100 Then
-                Suerte = 7
-            Else
-                Suerte = 5
-            End If
-            
-            res = RandomNumber(1, Suerte)
-                
-            If res < 3 Then 'Exito robo
+            If Suerte > RandomNumber(1, 100) Then 'Exito robo
                 If isTradingWithUser(VictimaIndex) Then
                     OtroUserIndex = getTradingUser(VictimaIndex)
                     
@@ -1452,7 +1409,7 @@ On Error GoTo ErrHandler
                     End If
                 End If
                
-                If (RandomNumber(1, 50) < 25) And (.clase = eClass.Thief) Then
+                If (RandomNumber(1, 50) < 0) And (.clase = eClass.Thief) Then
                     If TieneObjetosRobables(VictimaIndex) Then
                         Call RobarObjeto(LadrOnIndex, VictimaIndex)
                     Else
@@ -1461,17 +1418,13 @@ On Error GoTo ErrHandler
                 Else 'Roba oro
                     If UserList(VictimaIndex).Stats.GLD > 0 Then
                         Dim N As Long
-                        
-                        If .clase = eClass.Thief Then
-                        ' Si no tine puestos los guantes de hurto roba un 50% menos. Pablo (ToxicWaste)
-                            If GuantesHurto Then
-                                N = RandomNumber(.Stats.ELV * 50, .Stats.ELV * 100)
-                            Else
-                                N = RandomNumber(.Stats.ELV * 25, .Stats.ELV * 50)
-                            End If
+
+                        If GuantesHurto Then
+                            N = RandomNumber(.Stats.ELV * 50, .Stats.ELV * 100) * Classes(.clase).ClassMods.StealingAmount
                         Else
-                            N = RandomNumber(1, 100)
+                            N = RandomNumber(.Stats.ELV * 25, .Stats.ELV * 50) * Classes(.clase).ClassMods.StealingAmount
                         End If
+
                         If N > UserList(VictimaIndex).Stats.GLD Then N = UserList(VictimaIndex).Stats.GLD
                         UserList(VictimaIndex).Stats.GLD = UserList(VictimaIndex).Stats.GLD - N
                         
@@ -1976,10 +1929,7 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         Dim Suerte As Integer
-        Dim res As Integer
         Dim cant As Integer
-        Dim MeditarSkill As Byte
-    
     
         'Barrin 3/10/03
         'Esperamos a que se termine de concentrar
@@ -1988,14 +1938,8 @@ On Error GoTo ErrHandler
         
         Dim iInterval As Integer
         
-        If .Stats.ELV <= 18 Then
-            iInterval = 0
-        ElseIf .Stats.ELV <= 27 Then
-            iInterval = 500
-        Else
-            iInterval = 1000
-        End If
-        
+        iInterval = 3500 - .Stats.ELV * 40
+               
         If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
             Exit Sub
         End If
@@ -2013,52 +1957,29 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
             Exit Sub
         End If
+         
+        Suerte = 7.5 + GetSkills(UserIndex, eSkill.Meditar) * 0.25
         
-        MeditarSkill = GetSkills(UserIndex, eSkill.Meditar)
-        
-        If MeditarSkill <= 10 Then
-            Suerte = 35
-        ElseIf MeditarSkill <= 20 Then
-            Suerte = 30
-        ElseIf MeditarSkill <= 30 Then
-            Suerte = 28
-        ElseIf MeditarSkill <= 40 Then
-            Suerte = 24
-        ElseIf MeditarSkill <= 50 Then
-            Suerte = 22
-        ElseIf MeditarSkill <= 60 Then
-            Suerte = 20
-        ElseIf MeditarSkill <= 70 Then
-            Suerte = 18
-        ElseIf MeditarSkill <= 80 Then
-            Suerte = 15
-        ElseIf MeditarSkill <= 90 Then
-            Suerte = 10
-        ElseIf MeditarSkill < 100 Then
-            Suerte = 7
-        Else
-            Suerte = 5
-        End If
-        res = RandomNumber(1, Suerte)
-        
-        If res = 1 Then
-            
-            cant = Porcentaje(.Stats.MaxMan, PorcentajeRecuperoMana)
-            If cant <= 0 Then cant = 1
-            .Stats.MinMAN = .Stats.MinMAN + cant
-            If .Stats.MinMAN > .Stats.MaxMan Then _
-                .Stats.MinMAN = .Stats.MaxMan
-            
-            If Not .flags.UltimoMensaje = 22 Then
-                Call WriteConsoleMsg(UserIndex, "¡Has recuperado " & cant & " puntos de maná!", FontTypeNames.FONTTYPE_INFO)
-                .flags.UltimoMensaje = 22
-            End If
-            
-            Call WriteUpdateMana(UserIndex)
-            Call SubirSkill(UserIndex, eSkill.Meditar, True)
+        If Suerte > RandomNumber(1, 100) Then
+           ' Succeeded
+           Cant = Porcentaje(.Stats.MaxMan, PorcentajeRecuperoMana)
+           If Cant <= 0 Then Cant = 1
+           .Stats.MinMAN = .Stats.MinMAN + Cant
+           If .Stats.MinMAN > .Stats.MaxMan Then _
+               .Stats.MinMAN = .Stats.MaxMan
+           
+           If Not .flags.UltimoMensaje = 22 Then
+               Call WriteConsoleMsg(UserIndex, "¡Has recuperado " & Cant & " puntos de maná!", FontTypeNames.FONTTYPE_INFO)
+               .flags.UltimoMensaje = 22
+           End If
+           
+           Call WriteUpdateMana(UserIndex)
+           Call SubirSkill(UserIndex, eSkill.Meditar, True)
         Else
             Call SubirSkill(UserIndex, eSkill.Meditar, False)
+            Exit Sub
         End If
+
     End With
   
   Exit Sub
@@ -2239,7 +2160,7 @@ On Error GoTo ErrHandler
         
     If res < (GetSkills(UserIndex, eSkill.Wrestling) * 0.25 + UserList(UserIndex).Stats.ELV * 0) Then
     
-        If HasPassiveAssigned(VictimaIndex, Berserk) And HasPassiveEnabled(VictimaIndex, Berserk) Then
+        If HasPassiveAssigned(VictimaIndex, ePassiveSpells.Berserk) And HasPassiveActivated(VictimaIndex, ePassiveSpells.Berserk) Then
             Call WriteConsoleMsg(UserIndex, "Las habilidades de " & UserList(VictimaIndex).Name & " lo protegen de tu habilidad inmovilizante.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(VictimaIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Sub

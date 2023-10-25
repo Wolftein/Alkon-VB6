@@ -703,23 +703,6 @@ On Error GoTo ErrHandler
     
                 'If user is in a party, we modify the variable p_sumaniveleselevados
                 Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
-                
-                'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
-                'If .Stats.ELV = 25 Then
-                '    GI = .IdGuild
-                '    If GI > 0 Then
-                '
-                '        Dim Alignment As String
-                '        Alignment = GuildAlignmentString(GI)
-                '
-                '        If Alignment = "Del Mal" Or Alignment = "Real" Then
-                '            'We get here, so guild has factionary Alignment, we have to expulse the user
-                '            Call modGuilds.ExpellGuildMember(-1, .Name)
-                '            Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-                '            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                '        End If
-                '    End If
-                'End If
             End If
         Loop
         
@@ -740,7 +723,11 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Has ganado un total de " & Pts & " skillpoints.", FontTypeNames.FONTTYPE_INFO)
             End If
             
+            ' Recalculate the passive habilities to see if there's a new passive that should be enabled
+            Call RecalculateUserPassives(UserIndex, True)
+            
             Call WriteUpdateUserStats(UserIndex)
+            
         Else
             Call WriteUpdateExp(UserIndex)
         End If
@@ -1442,11 +1429,6 @@ On Error GoTo ErrHandler
             With .Stats
                 If GetSkills(UserIndex, skill) >= MAX_SKILL_POINTS Then Exit Sub
                 
-                Dim Lvl As Integer
-                Lvl = .ELV
-                
-                If Lvl > UBound(LevelSkill) Then Lvl = UBound(LevelSkill)
-                
                 If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
                 ' Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
@@ -1466,12 +1448,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
                                        " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
                                        FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-                    
-                    ' If we raised the skill level, then check for the Passive skills
-                    If skill = eSkill.Supervivencia Then
-                        Call CheckPassivesEligibility(UserIndex, skill)
-                    End If
-                    
+                                        
                     Call CheckEluSkill(UserIndex, skill, False)
                 Wend
             End With
@@ -1606,10 +1583,10 @@ On Error GoTo ErrorHandler
         End If
         
         ' Disable the Berzerk
-        If HasPassiveAssigned(UserIndex, Berserk) Then
-            If HasPassiveEnabled(UserIndex, Berserk) Then
-                Call EnablePassive(UserIndex, Berserk, False)
-                Call SendBerserkEffect(UserIndex, Berserk, False)
+        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+            If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
             End If
         End If
         

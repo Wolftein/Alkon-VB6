@@ -1460,17 +1460,17 @@ With UserList(UserIndex)
                 Else
                     If .Muerto = 0 Then
                     
-                        If SupervivenciaSkill <= 10 Then
+                        If SupervivenciaSkill <= 20 Then
                             estatus = "(Dudoso) "
                             
-                        ElseIf SupervivenciaSkill <= 20 Then
+                        ElseIf SupervivenciaSkill <= 40 Then
                             If MinHp < (MaxHp / 2) Then
                                 estatus = "(Herido) "
                             Else
                                 estatus = "(Sano) "
                             End If
                             
-                        ElseIf SupervivenciaSkill <= 30 Then
+                        ElseIf SupervivenciaSkill <= 60 Then
                             If MinHp < (MaxHp * 0.5) Then
                                 estatus = "(Malherido) "
                             ElseIf MinHp < (MaxHp * 0.75) Then
@@ -1479,7 +1479,7 @@ With UserList(UserIndex)
                                 estatus = "(Sano) "
                             End If
                             
-                        ElseIf SupervivenciaSkill <= 40 Then
+                        ElseIf SupervivenciaSkill <= 80 Then
                             If MinHp < (MaxHp * 0.25) Then
                                 estatus = "(Muy malherido) "
                             ElseIf MinHp < (MaxHp * 0.5) Then
@@ -1490,7 +1490,7 @@ With UserList(UserIndex)
                                 estatus = "(Sano) "
                             End If
                             
-                        ElseIf SupervivenciaSkill < 60 Then
+                        ElseIf SupervivenciaSkill < 100 Then
                             If MinHp < (MaxHp * 0.05) Then
                                 estatus = "(Agonizando) "
                             ElseIf MinHp < (MaxHp * 0.1) Then

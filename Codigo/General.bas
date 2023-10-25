@@ -333,6 +333,9 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
     Call LoadOBJData
     
+    frmCargando.Label1(2).Caption = "Cargando Passive Skills.Dat"
+    Call LoadPassiveSkillsConfig
+    
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
@@ -1662,8 +1665,8 @@ On Error GoTo ErrHandler
             End If
                     
             If BerzerkConditionMet(UserIndex) Then
-                Call EnablePassive(UserIndex, Berserk, True)
-                Call SendBerserkEffect(UserIndex, Berserk, True)
+                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
             End If
         End If
         
@@ -1939,10 +1942,10 @@ Const SEGUNDOS_AVISO As Byte = 5
                 .flags.bStrDextRunningOutNotified = False
                 
                 ' Disable the Berzerk
-                If HasPassiveAssigned(UserIndex, Berserk) Then
-                    If HasPassiveEnabled(UserIndex, Berserk) Then
-                        Call EnablePassive(UserIndex, Berserk, False)
-                        Call SendBerserkEffect(UserIndex, Berserk, False)
+                If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                    If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                        Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                        Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
                     End If
                 End If
                 
@@ -2196,8 +2199,8 @@ On Error GoTo ErrHandler
         
         ' Enable the Berzerk if needed
         If BerzerkConditionMet(UserIndex) Then
-            Call EnablePassive(UserIndex, Berserk, True)
-            Call SendBerserkEffect(UserIndex, Berserk, True)
+            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
         End If
         
         EnviarStats = True
@@ -2888,3 +2891,18 @@ End Sub
 Public Sub LogMain(Message As String)
     Call OutputToLog("Main.log", Message)
 End Sub
+
+Public Function GetClassTypeFromName(ByRef ClassName As String) As Byte
+    Dim I As Byte
+    
+    For I = 1 To NUMCLASES
+        If UCase$(ListaClases(I)) = UCase$(ClassName) Then
+            GetClassTypeFromName = I
+            Exit Function
+        End If
+    Next I
+    
+    GetClassTypeFromName = 0
+    
+End Function
+

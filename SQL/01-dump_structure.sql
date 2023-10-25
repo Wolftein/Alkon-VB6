@@ -114,20 +114,6 @@ CREATE TABLE `NICKNAMES_BLACKLIST` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `passive_spells`
---
-
-DROP TABLE IF EXISTS `PASSIVE_SPELLS`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `PASSIVE_SPELLS` (
-  `ID_PASSIVE` int(11) NOT NULL,
-  `DESC` varchar(45) DEFAULT NULL,
-  PRIMARY KEY (`ID_PASSIVE`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `premium_emails`
 --
 
@@ -454,21 +440,6 @@ CREATE TABLE `USER_MESSAGES` (
   `MSG_INDEX` smallint(6) DEFAULT NULL,
   `MESSAGE` varchar(100) DEFAULT NULL,
   `UNREAD` smallint(6) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `user_passive_spells`
---
-
-DROP TABLE IF EXISTS `USER_PASSIVE_SPELLS`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `USER_PASSIVE_SPELLS` (
-  `ID_USER` int(11) NOT NULL DEFAULT 0,
-  `ID_PASSIVE` int(11) NOT NULL DEFAULT 0,
-  `SLOT` int(11) DEFAULT NULL,
-  PRIMARY KEY (`ID_USER`,`ID_PASSIVE`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

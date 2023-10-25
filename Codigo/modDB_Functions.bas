@@ -2934,22 +2934,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FormatDateDB de modDB_Functions.bas")
 End Function
 
-Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
-On Error GoTo ErrHandler
-  
-    Dim strQuery As String
-    Dim rsQuery As Recordset
-    strQuery = "INSERT INTO USER_PASSIVE_SPELLS (ID_USER, ID_PASSIVE, SLOT) VALUES (" & UserList(UserIndex).ID & _
-                "," & Passive & "," & Passive & ")"
-    
-    Set rsQuery = ExecuteSql(strQuery)
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
-End Sub
 
 Public Sub AddMasteryDB(ByVal UserId As Long, ByVal MasteryGroup As Integer, ByVal MasteryID As Integer, ByVal PointsSpent As Integer)
 On Error GoTo ErrHandler

@@ -201,7 +201,7 @@ On Error Resume Next
                         Call AccionParaForo(Map, X, Y, UserIndex)
                     Case eOBJType.otLeña    'Leña
                         If (tempIndex = ConstantesItems.FogataApagada Or tempIndex = ConstantesItems.RamitaElfica) And .flags.Muerto = 0 Then
-                            If tempIndex = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                            If tempIndex = ConstantesItems.RamitaElfica And Not HasPassiveActivated(UserIndex, VitalRestoration) Then
                                 If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior Or .clase = Hunter) Then
                                     Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
                                 Else

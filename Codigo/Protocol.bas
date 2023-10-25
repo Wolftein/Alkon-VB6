@@ -1831,8 +1831,8 @@ On Error GoTo ErrHandler
                 
                 ' Enable the Berzerk if needed
                 If BerzerkConditionMet(UserIndex) Then
-                    Call EnablePassive(UserIndex, Berserk, True)
-                    Call SendBerserkEffect(UserIndex, Berserk, True)
+                    Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                    Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                 End If
                 
             End If
@@ -2172,8 +2172,8 @@ On Error GoTo ErrHandler
                         
                         ' Enable the Berzerk if needed
                         If BerzerkConditionMet(UserIndex) Then
-                            Call EnablePassive(UserIndex, Berserk, True)
-                            Call SendBerserkEffect(UserIndex, Berserk, True)
+                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                         End If
                     End If
 
@@ -3590,11 +3590,6 @@ On Error GoTo ErrHandler
                 If Points(I) > 0 Then
                     .SkillPts = .SkillPts - Points(I)
                     Call AddAssignedSkills(UserIndex, I, Points(I))
-                    
-                    ' If we raised the survival skill level, then check for the Passive skills
-                    If I = eSkill.Supervivencia Then
-                        Call CheckPassivesEligibility(UserIndex, I)
-                    End If
                     
                     'Client should prevent this, but just in case...
                     If GetSkills(UserIndex, I) > 100 Then
@@ -7531,6 +7526,9 @@ On Error GoTo ErrHandler
                         Else ' Online
                             UserList(tUser).clase = LoopC
                         End If
+                        
+                        ' Recalculate the user passives
+                        Call RecalculateUserPassives(UserIndex, True)
                     
                         ' Log it
                         CommandString = CommandString & "CLASE "
@@ -7575,10 +7573,7 @@ On Error GoTo ErrHandler
                                 Call CheckEluSkill(tUser, LoopC, True)
                                 
                                 Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & CStr(GetSkills(tUser, LoopC)) & "!", FontTypeNames.FONTTYPE_INFO)
-                                
-                                If LoopC = eSkill.Supervivencia Then
-                                    Call CheckPassivesEligibility(UserIndex, eSkill.Supervivencia)
-                                End If
+
                             End If
                         End If
                         

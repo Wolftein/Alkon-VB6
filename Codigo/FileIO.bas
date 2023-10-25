@@ -3107,6 +3107,11 @@ On Error GoTo ErrHandler
             .ClassMods.MaxTammedPets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxTammedPets")))
             .ClassMods.MaxActivePets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxActivePets")))
 
+            .ClassMods.HidingChance = CInt(Val(Leer.GetValue("CLASS" & Index, "HidingChance")))
+            .ClassMods.HidingDuration = CDbl(Val(Leer.GetValue("CLASS" & Index, "HidingDuration")))
+
+            .ClassMods.StealingChance = CInt(Val(Leer.GetValue("CLASS" & Index, "StealingChance")))
+            .ClassMods.StealingAmount = CDbl(Val(Leer.GetValue("CLASS" & Index, "StealingAmount")))
             
             ' This are the same mods that were previously stored in Balance.dat
             .ClassMods.Evasion = CDbl(Val(Leer.GetValue("CLASS" & Index, "Evasion")))
@@ -3344,5 +3349,61 @@ Public Sub LoadMasteries()
 
 ErrHandler:
     MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
+End Sub
+
+
+Sub LoadPassiveSkillsConfig()
+'***************************************************
+'Author: Unknown
+'Last Modification: -
+'
+'***************************************************
+On Error GoTo ErrHandler
+  
+
+    Dim I As Integer
+    Dim J As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Call Leer.Initialize(ServerConfiguration.ResourcesPaths.Dats & "PassiveSkills.dat")
+    
+    ServerConfiguration.PassiveSkillsQty = Val(Leer.GetValue("INIT", "PassiveQty"))
+    
+    If ServerConfiguration.PassiveSkillsQty <= 0 Then
+        Exit Sub
+    End If
+    
+    ReDim ServerConfiguration.PassiveSkills(1 To ServerConfiguration.PassiveSkillsQty)
+    
+    For I = 1 To ServerConfiguration.PassiveSkillsQty
+    
+        With ServerConfiguration.PassiveSkills(I)
+            .Name = Leer.GetValue("PASSIVE" & I, "Name")
+            .Enabled = Val(Leer.GetValue("PASSIVE" & I, "Enabled"))
+            .UnlockLevel = Val(Leer.GetValue("PASSIVE" & I, "UnlockLevel"))
+            
+            .AllowedClassesQty = CInt(Val(Leer.GetValue("PASSIVE" & I, "AllowedClassesQty")))
+            If .AllowedClassesQty > 0 Then
+                ReDim .AllowedClasses(1 To .AllowedClassesQty)
+                
+                For J = 1 To .AllowedClassesQty
+                    .AllowedClasses(J) = GetClassTypeFromName(Leer.GetValue("PASSIVE" & I, "AllowedClasses" & J))
+                Next J
+                
+            Else
+                Erase .AllowedClasses
+            End If
+            
+        End With
+        
+    Next I
+    
+    
+    Set Leer = Nothing
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPassiveSkillsConfig de FileIO.bas")
 End Sub
 

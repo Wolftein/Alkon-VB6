@@ -1104,10 +1104,10 @@ On Error GoTo ErrHandler
                         Call Desequipar(UserIndex, Slot, False)
                         
                         ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
                             If BerzerkConditionMet(UserIndex) Then
-                                Call EnablePassive(UserIndex, Berserk, True)
-                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                             End If
                         End If
                         
@@ -1137,12 +1137,12 @@ On Error GoTo ErrHandler
                     .Invent.WeaponEqpSlot = Slot
                     
                     ' Berserk
-                    If HasPassiveAssigned(UserIndex, Berserk) Then
+                    If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
                         Dim berserkEnabled As Boolean
                         berserkEnabled = BerzerkConditionMet(UserIndex)
-                        If HasPassiveEnabled(UserIndex, Berserk) <> berserkEnabled Then
-                            Call EnablePassive(UserIndex, Berserk, berserkEnabled)
-                            Call SendBerserkEffect(UserIndex, Berserk, berserkEnabled)
+                        If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) <> berserkEnabled Then
+                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
+                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
                         End If
                     End If
                     
@@ -1344,10 +1344,10 @@ On Error GoTo ErrHandler
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                          ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
                             If BerzerkConditionMet(UserIndex) Then
-                                Call EnablePassive(UserIndex, Berserk, True)
-                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                             End If
                         End If
                         Exit Sub
@@ -1369,10 +1369,10 @@ On Error GoTo ErrHandler
                     .Invent.EscudoEqpObjIndex = ObjIndex
                     .Invent.EscudoEqpSlot = Slot
                      
-                     If HasPassiveAssigned(UserIndex, Berserk) Then
-                        If HasPassiveEnabled(UserIndex, Berserk) Then
-                            Call EnablePassive(UserIndex, Berserk, False)
-                            Call SendBerserkEffect(UserIndex, Berserk, False)
+                     If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                        If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
                         End If
                      End If
                      
@@ -1704,17 +1704,17 @@ On Error GoTo ErrHandler
                         Call WriteUpdateDexterity(UserIndex)
                         
                         ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
                             If BerzerkConditionMet(UserIndex) Then
-                                Call EnablePassive(UserIndex, Berserk, True)
-                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                             End If
                         End If
                         
                         ' Enable the Indomitable Will if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveEnabled(UserIndex, IndomitableWill) Then
+                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveActivated(UserIndex, IndomitableWill) Then
                             If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                                Call EnablePassive(UserIndex, IndomitableWill, True)
+                                Call ActivatePassive(UserIndex, IndomitableWill, True)
                             End If
                         End If
                         
@@ -1741,17 +1741,17 @@ On Error GoTo ErrHandler
                         Call WriteUpdateStrenght(UserIndex)
                         
                         ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
                             If BerzerkConditionMet(UserIndex) Then
-                                Call EnablePassive(UserIndex, Berserk, True)
-                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                             End If
                         End If
                         
                         ' Enable the Indomitable Will if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveEnabled(UserIndex, IndomitableWill) Then
+                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveActivated(UserIndex, IndomitableWill) Then
                             If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                                Call EnablePassive(UserIndex, IndomitableWill, True)
+                                Call ActivatePassive(UserIndex, IndomitableWill, True)
                             End If
                         End If
                         

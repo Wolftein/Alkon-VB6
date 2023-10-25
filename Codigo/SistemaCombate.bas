@@ -78,8 +78,7 @@ Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
-        PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) + _
-            GetSkills(UserIndex, eSkill.Defensa) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.Escudo
+        PoderEvasionEscudo = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.Escudo + GetSkills(UserIndex, eSkill.Defensa) / 2
     End With
   
   Exit Function
@@ -98,10 +97,7 @@ On Error GoTo ErrHandler
   
     Dim lTemp As Long
     With UserList(UserIndex)
-        lTemp = (GetSkills(UserIndex, eSkill.Tacticas) + _
-          GetSkills(UserIndex, eSkill.Tacticas) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.Evasion
-       
-        PoderEvasion = (lTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
+        PoderEvasion = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.Evasion + GetSkills(UserIndex, eSkill.Tacticas) / 2
     End With
   
   Exit Function
@@ -121,18 +117,8 @@ On Error GoTo ErrHandler
 
     Dim PoderAtaqueTemp As Long
     
-    With UserList(UserIndex)
-        If GetSkills(UserIndex, eSkill.Armas) < 31 Then
-            PoderAtaqueTemp = GetSkills(UserIndex, eSkill.Armas) * Classes(.clase).ClassMods.AtaqueArmas
-        ElseIf GetSkills(UserIndex, eSkill.Armas) < 61 Then
-            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
-        ElseIf GetSkills(UserIndex, eSkill.Armas) < 91 Then
-            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
-        Else
-           PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
-        End If
-        
-        PoderAtaqueArma = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
+    With UserList(UserIndex) 
+        PoderAtaqueArma = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueArmas + GetSkills(UserIndex, eSkill.Armas)
     End With
   
   Exit Function
@@ -153,20 +139,8 @@ On Error GoTo ErrHandler
     Dim PoderAtaqueTemp As Long
     Dim SkillProyectiles As Integer
     
-    With UserList(UserIndex)
-        SkillProyectiles = GetSkills(UserIndex, eSkill.Proyectiles)
-    
-        If SkillProyectiles < 31 Then
-            PoderAtaqueTemp = SkillProyectiles * Classes(.clase).ClassMods.AtaqueProyectiles
-        ElseIf SkillProyectiles < 61 Then
-            PoderAtaqueTemp = (SkillProyectiles + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
-        ElseIf SkillProyectiles < 91 Then
-            PoderAtaqueTemp = (SkillProyectiles + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
-        Else
-            PoderAtaqueTemp = (SkillProyectiles + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
-        End If
-        
-        PoderAtaqueProyectil = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
+    With UserList(UserIndex)       
+        PoderAtaqueProyectil = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueProyectiles + GetSkills(UserIndex, eSkill.Proyectiles)
     End With
   
   Exit Function
@@ -188,19 +162,7 @@ On Error GoTo ErrHandler
     Dim WrestlingSkill As Integer
     
     With UserList(UserIndex)
-        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
-    
-        If WrestlingSkill < 31 Then
-            PoderAtaqueTemp = WrestlingSkill * Classes(.clase).ClassMods.AtaqueWrestling
-        ElseIf WrestlingSkill < 61 Then
-            PoderAtaqueTemp = (WrestlingSkill + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
-        ElseIf WrestlingSkill < 91 Then
-            PoderAtaqueTemp = (WrestlingSkill + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
-        Else
-            PoderAtaqueTemp = (WrestlingSkill + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
-        End If
-        
-        PoderAtaqueWrestling = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
+        PoderAtaqueWrestling = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueWrestling + GetSkills(UserIndex, eSkill.Wrestling)
     End With
   
   Exit Function

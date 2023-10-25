@@ -1202,6 +1202,12 @@ Public Type ModClase
     DamageWrestlingMin As Integer
     DamageWrestlingMax As Integer
     
+    HidingChance As Integer
+    HidingDuration As Double
+    
+    StealingChance As Integer
+    StealingAmount As Double
+    
     StartingHealth As Integer
     
 End Type
@@ -1364,10 +1370,11 @@ Public Type tReputacion 'Fama del usuario
 End Type
 
 ' Passive skill type
-Public Type PassiveSkill
+Public Type tPassiveSkill
     Id As Integer
     Name As String
     Enabled As Boolean
+    Active As Boolean
 End Type
 
 Public Type tUserSpell
@@ -1426,7 +1433,7 @@ Public Type UserStats
     
     RankingPoints As Long
     
-    UserPassives(1 To MAXUSERPASSIVES) As PassiveSkill
+    UserPassives() As tPassiveSkill
     
 End Type
 
@@ -2580,6 +2587,7 @@ Public Enum ePassiveSpells
     Regeneration
     VitalRestoration
     Berserk
+    LastElement 'Do not use as a passive
 End Enum
 
 'Constantes del servidor.
@@ -2942,7 +2950,15 @@ Public Type tServerIntervals
     IntervalSpellMacro As Long
 End Type
 
-Public Type ServerConfigurationType
+Public Type tPassiveSkillsConfiguration
+    Name As String
+    Enabled As Boolean
+    UnlockLevel As Integer
+    AllowedClassesQty As Integer
+    AllowedClasses() As eClass
+End Type
+
+Public Type tServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
     Session As AccountSessionConfigType
     ResourcesPaths As ResourcesPathsConfigType
@@ -2952,9 +2968,12 @@ Public Type ServerConfigurationType
     
     Intervals As tServerIntervals
     
+    PassiveSkills() As tPassiveSkillsConfiguration
+    PassiveSkillsQty As Long
+    
 End Type
 
-Public ServerConfiguration As ServerConfigurationType
+Public ServerConfiguration As tServerConfigurationType
 
 Public Enum eTypeTarget
     isUser = 1
@@ -3251,7 +3270,4 @@ End Function
 
 
 '''' END QPT
-
-
-
 

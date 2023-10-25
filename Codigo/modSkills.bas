@@ -119,7 +119,7 @@ Public Function NaturalSkillsAvailable(ByVal nUserIndex As Integer, ByVal skill 
 On Error GoTo ErrHandler
   
     With UserList(nUserIndex)
-        NaturalSkillsAvailable = GetNaturalSkills(nUserIndex, skill) < LevelSkill(.Stats.ELV).LevelValue
+        NaturalSkillsAvailable = GetNaturalSkills(nUserIndex, skill) < (.Stats.ELV * 2)
     End With
   
   Exit Function

@@ -906,6 +906,10 @@ With UserList(UserIndex)
     ' Recalculate user attributes
     Call RecalculateUserAttributes(UserIndex)
     
+    ' Recalculate Passive skills
+    Call SetUserPassiveDefaults(UserIndex)
+    Call RecalculateUserPassives(UserIndex, False)
+    
     ' We send the intervals the client need to use for this session.
     Call WriteSetIntervals(UserIndex)
       
@@ -1438,11 +1442,14 @@ On Error GoTo ErrHandler
             .MasteryPoints = 0
             .RankingPoints = 0
             
-            For LoopC = 1 To MAXUSERPASSIVES
-                .UserPassives(LoopC).ID = 0
-                .UserPassives(LoopC).Enabled = False
-                .UserPassives(LoopC).Name = ""
-            Next LoopC
+            If ServerConfiguration.PassiveSkillsQty > 0 Then
+                Erase .UserPassives
+                'For LoopC = 1 To ServerConfiguration.PassiveSkillsQty
+                '    .UserPassives(LoopC).Id = 0
+                '    .UserPassives(LoopC).Enabled = False
+                '    .UserPassives(LoopC).Name = ""
+                'Next LoopC
+            End If
             
             
         End With

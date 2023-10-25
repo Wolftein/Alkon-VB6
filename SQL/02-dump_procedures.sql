@@ -226,14 +226,6 @@ MainLabel:BEGIN
 	WHERE
 		ID_USER = userID;
 
-	-- Passive Skills
-	SELECT
-		ID_PASSIVE, SLOT
-	FROM
-		USER_PASSIVE_SPELLS
-	WHERE
-		ID_USER = userID;
-
 	-- User Masteries
 	SELECT 	ID_USER,
 				ID_MASTERY_GROUP,

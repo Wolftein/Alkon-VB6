@@ -115,10 +115,10 @@ On Error GoTo ErrHandler
             Call WriteUpdateStrenght(UserIndex)
             
             ' Disable the Berserk
-            If HasPassiveAssigned(UserIndex, Berserk) Then
-                If HasPassiveEnabled(UserIndex, Berserk) Then
-                    Call EnablePassive(UserIndex, Berserk, False)
-                    Call SendBerserkEffect(UserIndex, Berserk, False)
+            If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                    Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                    Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
                 End If
             End If
 
@@ -141,10 +141,10 @@ On Error GoTo ErrHandler
             Call WriteUpdateDexterity(UserIndex)
             
             ' Disable the Berserk
-            If HasPassiveAssigned(UserIndex, Berserk) Then
-                If HasPassiveEnabled(UserIndex, Berserk) Then
-                    Call EnablePassive(UserIndex, Berserk, False)
-                    Call SendBerserkEffect(UserIndex, Berserk, False)
+            If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                    Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                    Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
                 End If
             End If
             
@@ -485,14 +485,17 @@ On Error GoTo ErrHandler
                     End If
                 End If
                 
-                If Hechizos(Spell).Inmoviliza = 1 Then
+                ' Berserk's protection now applies to both immo and paralysis spells
+                If Hechizos(Spell).Inmoviliza = 1 Or Hechizos(Spell).Paraliza = 1 Then
                     If Hechizos(Spell).ByPassPassive = 0 Then
-                        If HasPassiveEnabled(UserIndex, Berserk) Then
-                            Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo inmovilizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                            Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo " & IIf(Hechizos(Spell).Inmoviliza = 1, "inmovilizante", "paralizante") & " del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                             Exit Sub
                         End If
                     End If
-                    
+                End If
+                
+                If Hechizos(Spell).Inmoviliza = 1 Then
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                             .flags.Inmovilizado = 0
@@ -1580,8 +1583,8 @@ With UserList(UserIndex)
         End If
         
         ' Disable Berserk of the target if it has it enabled
-        If HasPassiveEnabled(TargetIndex, ePassiveSpells.Berserk) Then
-            Call EnablePassive(TargetIndex, ePassiveSpells.Berserk, False)
+        If HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) Then
+            Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk, False)
             Call modPassiveSkills.SendBerserkEffect(TargetIndex, ePassiveSpells.Berserk, False)
         End If
        
@@ -1728,13 +1731,18 @@ With UserList(UserIndex)
             End If
         End If
         
-        If Hechizos(SpellIndex).Inmoviliza = 1 Then
-            If HasPassiveEnabled(TargetIndex, Berserk) Then
-                Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Exit Function
+        If Hechizos(SpellIndex).Inmoviliza = 1 Or Hechizos(SpellIndex).Paraliza = 1 Then
+            If Hechizos(SpellIndex).ByPassPassive = 0 Then
+                If HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) Then
+                    Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo " & IIf(Hechizos(SpellIndex).Inmoviliza = 1, "inmovilizante", "paralizante") & " de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Exit Function
+                End If
             End If
-            
+        End If
+        
+        
+        If Hechizos(SpellIndex).Inmoviliza = 1 Then
             If AnilloObjIndex > 0 Then
                 If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                     Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
@@ -2350,23 +2358,23 @@ With UserList(TargetIndex)
         Call WriteUpdateDexterity(TargetIndex)
         
         ' Enable Berserk
-        If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
+        If HasPassiveAssigned(TargetIndex, ePassiveSpells.Berserk) And HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) = False Then
             If BerzerkConditionMet(TargetIndex) Then
-                Call EnablePassive(TargetIndex, Berserk)
+                Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk)
             End If
         End If
         
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
             If PassiveConditionMet(TargetIndex, IndomitableWill) Then
-                Call EnablePassive(TargetIndex, IndomitableWill)
+                Call ActivatePassive(TargetIndex, IndomitableWill)
             End If
         End If
         
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, ParalysisImmunity) Then
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
-                Call EnablePassive(TargetIndex, ParalysisImmunity)
+                Call ActivatePassive(TargetIndex, ParalysisImmunity)
             End If
         End If
         
@@ -2387,16 +2395,16 @@ With UserList(TargetIndex)
         Call WriteUpdateDexterity(TargetIndex)
         
         ' Disable Berserk
-        If HasPassiveAssigned(TargetIndex, Berserk) Then
-            If HasPassiveEnabled(TargetIndex, Berserk) Then
-                Call EnablePassive(TargetIndex, Berserk, False)
-                Call SendBerserkEffect(TargetIndex, Berserk, False)
+        If HasPassiveAssigned(TargetIndex, ePassiveSpells.Berserk) Then
+            If HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) Then
+                Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk, False)
+                Call SendBerserkEffect(TargetIndex, ePassiveSpells.Berserk, False)
             End If
         End If
         
         ' Disable the Indomitable Will
-        'If HasPassiveEnabled(TargetIndex, IndomitableWill) Then
-            'Call EnablePassive(TargetIndex, Berserk, False)
+        'If HasPassiveActivated(TargetIndex, IndomitableWill) Then
+            'Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk, False)
         'End If
         
     End If
@@ -2421,23 +2429,23 @@ With UserList(TargetIndex)
         Call WriteUpdateStrenght(TargetIndex)
         
         ' Enable Berserk
-        If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
+        If HasPassiveAssigned(TargetIndex, ePassiveSpells.Berserk) And HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) = False Then
             If BerzerkConditionMet(TargetIndex) Then
-                Call EnablePassive(TargetIndex, Berserk)
+                Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk)
             End If
         End If
         
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
             If PassiveConditionMet(TargetIndex, IndomitableWill) Then
-                Call EnablePassive(TargetIndex, IndomitableWill)
+                Call ActivatePassive(TargetIndex, IndomitableWill)
             End If
         End If
         
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, ParalysisImmunity) Then
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
-                Call EnablePassive(TargetIndex, ParalysisImmunity)
+                Call ActivatePassive(TargetIndex, ParalysisImmunity)
             End If
         End If
         
@@ -2465,16 +2473,16 @@ With UserList(TargetIndex)
         Call WriteUpdateStrenght(TargetIndex)
         
         ' Disable the Berserk
-        If HasPassiveAssigned(TargetIndex, Berserk) Then
-            If HasPassiveEnabled(TargetIndex, Berserk) Then
-                Call EnablePassive(TargetIndex, Berserk, False)
-                Call SendBerserkEffect(TargetIndex, Berserk, False)
+        If HasPassiveAssigned(TargetIndex, ePassiveSpells.Berserk) Then
+            If HasPassiveActivated(TargetIndex, ePassiveSpells.Berserk) Then
+                Call ActivatePassive(TargetIndex, ePassiveSpells.Berserk, False)
+                Call SendBerserkEffect(TargetIndex, ePassiveSpells.Berserk, False)
             End If
         End If
         
         ' Disable the Indomitable Will
-        'If HasPassiveEnabled(TargetIndex, IndomitableWill) Then
-            'Call EnablePassive(TargetIndex, Berserk, False)
+        'If HasPassiveActivated(TargetIndex, IndomitableWill) Then
+            'Call EnablePassive(TargetIndex, ePassiveSpells.Berserk, False)
         'End If
         
     End If
