@@ -370,7 +370,6 @@ Public MaxLimiteY As Integer
 
 Private g_Technique_1 As Graphic_Pipeline
 Private g_Technique_2 As Graphic_Pipeline
-Private g_Font_Pipeline As Graphic_Pipeline
 
 Private g_Rain_Material  As Graphic_Material
 Public g_Last_OffsetX    As Single
@@ -1509,7 +1508,9 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
         
     ' Initialize Renderer
     Set Aurora_Renderer = Kernel.GetGraphicRenderer()
-    Set g_Font_Pipeline = Aurora_Content.Load("Resources://Resources/Pipeline/Font.effect", eResourceTypePipeline)
+    Call Aurora_Renderer.SetPipeline( _
+        Aurora_Content.Load("Resources://Resources/Pipeline/Geometry.effect", eResourceTypePipeline), _
+        Aurora_Content.Load("Resources://Resources/Pipeline/Font.effect", eResourceTypePipeline))
     
     ' Initialize Techniques
     Set g_Technique_1 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite.effect", eResourceTypePipeline)
@@ -1612,7 +1613,7 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
             Call Camera.SetOrthographic(0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, 0, 1000, -1000)
             Call Camera.Compute ' TODO: Camera movement
             
-            Call Aurora_Renderer.Begin(Camera, timerEngine / 1000#)
+            Call Aurora_Renderer.Begin(Camera)
 
             Call SetEffect(UserEstado = 1)
 
@@ -1680,7 +1681,7 @@ Public Sub DrawQuestStageRequirements()
 End Sub
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal Color As Long, ByVal Alignment As Renderer_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
-    Call Aurora_Renderer.DrawFont(Font.Asset, g_Font_Pipeline, Word, X, Y, Z, Font.Tamanio, Color, Alignment)
+    Call Aurora_Renderer.DrawFont(Font.Asset, Word, X, Y, Z, Font.Tamanio, Color, Alignment)
 End Sub
 
 Private Function GetFrameElapsedTime() As Single
@@ -2278,7 +2279,7 @@ Public Sub DrawRain()
     destination.X1 = 0: destination.X2 = frmMain.picMain.ScaleWidth
     destination.Y1 = 0: destination.Y2 = frmMain.picMain.ScaleHeight
     
-    Call Aurora_Renderer.Draw(destination, Source, 0#, 0#, -1, eRendererOrderOpaque, g_Technique_1, g_Rain_Material)
+    Call Aurora_Renderer.DrawTexture(destination, Source, 0#, 0#, eRendererOrderOpaque, -1, g_Technique_1, g_Rain_Material)
 End Sub
 
 Public Sub Draw(ByRef destination As Math_Rectf, ByRef Source As Math_Rectf, ByVal Depth As Single, ByVal Angle As Single, ByVal Color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
@@ -2301,9 +2302,9 @@ Public Sub Draw(ByRef destination As Math_Rectf, ByRef Source As Math_Rectf, ByV
     End If
 
     If (Alpha) Then
-        Call Aurora_Renderer.Draw(destination, Source, Depth, Angle, Color, eRendererOrderNormal, g_Technique_2, Material)
+        Call Aurora_Renderer.DrawTexture(destination, Source, Depth, Angle, eRendererOrderNormal, Color, g_Technique_2, Material)
     Else
-        Call Aurora_Renderer.Draw(destination, Source, Depth, Angle, Color, eRendererOrderOpaque, g_Technique_1, Material)
+        Call Aurora_Renderer.DrawTexture(destination, Source, Depth, Angle, eRendererOrderOpaque, Color, g_Technique_1, Material)
     End If
     
 End Sub
@@ -2385,7 +2386,7 @@ Public Sub UIBegin(ByVal Device As Long, ByVal Width As Long, ByVal Height As Lo
     Call CurrentUIDeviceCamera.SetOrthographic(0, Width, Height, 0, 1, -1)
     Call CurrentUIDeviceCamera.Compute
     
-    Call Aurora_Renderer.Begin(CurrentUIDeviceCamera, 0)
+    Call Aurora_Renderer.Begin(CurrentUIDeviceCamera)
 End Sub
 
 Public Sub UIEnd()
