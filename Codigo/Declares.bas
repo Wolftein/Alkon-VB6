@@ -2631,7 +2631,9 @@ Public Type tConstantesBalance
     SelfWorkerMapsQty As Integer
     
     EluSkillInicial As Integer
-    ExpAciertoSkill As Byte
+    ExpAciertoSkill As Integer
+    SkillExpCampfireSuccess As Integer
+    SkillExpNpcKilled As Integer
     ExpFalloSkill As Byte
     ModDefSegJerarquia As Single
     MinCrearPartyLevel As Byte

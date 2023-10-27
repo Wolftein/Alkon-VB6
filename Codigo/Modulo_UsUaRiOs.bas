@@ -1415,7 +1415,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAcuchillar de Modulo_UsUaRiOs.bas")
 End Function
 
-Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean, Optional ByVal Exp As Byte = 0)
+Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean, Optional ByVal Exp As Integer = 0)
 '*************************************************
 'Author: Unknown
 'Last modified: 26/04/2015

@@ -415,35 +415,39 @@ With UserList(UserIndex)
     
     exito = RandomNumber(1, Suerte)
     
-    If exito = 1 Then
-        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
-                        
-            Dim ObjIndex As Long
-            ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
-
-            MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
-            MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
-
-            ' Updates object
-            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).ObjType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
-
-            ' Notify object
-            Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
-                
-            ' Raise survival skill
-            Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
-            
-            ' Send a message to the state server to make the campfire disappear
-            Call SendAddCampfire(Map, X, Y, ObjData(ObjIndex).DisappearTimeInSec)
-            
-        Else
-            Call WriteConsoleMsg(UserIndex, "La ley impide realizar fogatas en las ciudades.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-    Else
+    ' Failed
+    If exito <> 1 Then
         Call WriteConsoleMsg(UserIndex, "No has podido hacer fuego.", FontTypeNames.FONTTYPE_INFO)
         Call SubirSkill(UserIndex, eSkill.Supervivencia, False)
+        Exit Sub
     End If
+    
+    ' Cant deploy campfires in cities
+    If MapInfo(.Pos.Map).Zona = eTerrainZone.zone_ciudad Then
+        Call WriteConsoleMsg(UserIndex, "La ley impide realizar fogatas en las ciudades.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+                    
+    Dim ObjIndex As Long
+    ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
+
+    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+    MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
+
+    ' Updates object
+    Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).ObjType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
+
+    ' Notify object
+    Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
+        
+    ' Raise survival skill
+    Call SubirSkill(UserIndex, eSkill.Supervivencia, True, ConstantesBalance.SkillExpCampfireSuccess)
+    
+    ' Send a message to the state server to make the campfire disappear
+    Call SendAddCampfire(Map, X, Y, ObjData(ObjIndex).DisappearTimeInSec)
+
+
+
 
 End With
 

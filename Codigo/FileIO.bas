@@ -901,6 +901,9 @@ On Error GoTo ErrHandler
         
         .EluSkillInicial = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "EluSkillInicial"))
         .ExpAciertoSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpAciertoSkill"))
+        .SkillExpCampfireSuccess = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "SkillExpCampfireSuccess"))
+        .SkillExpNpcKilled = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "SkillExpNpcKilled"))
+        
         .ExpFalloSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpFalloSkill"))
         .ModDefSegJerarquia = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModDefSegJerarquia"))
         .MinCrearPartyLevel = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinCrearPartyLevel"))
