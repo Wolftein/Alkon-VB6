@@ -37,7 +37,7 @@ Begin VB.Form frmCargando
    Begin VB.Image imgClases 
       Appearance      =   0  'Flat
       Height          =   900
-      Left            =   2160
+      Left            =   3360
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -45,7 +45,7 @@ Begin VB.Form frmCargando
    Begin VB.Image imgDats 
       Appearance      =   0  'Flat
       Height          =   900
-      Left            =   3360
+      Left            =   4560
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -53,7 +53,7 @@ Begin VB.Form frmCargando
    Begin VB.Image imgMotorGrafico 
       Appearance      =   0  'Flat
       Height          =   900
-      Left            =   4560
+      Left            =   960
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -69,7 +69,7 @@ Begin VB.Form frmCargando
    Begin VB.Image imgConstantes 
       Appearance      =   0  'Flat
       Height          =   900
-      Left            =   960
+      Left            =   2160
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -77,7 +77,6 @@ Begin VB.Form frmCargando
    Begin VB.Label lblStatus 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Motor Gráfico"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   12
