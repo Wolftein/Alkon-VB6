@@ -1174,20 +1174,14 @@ Sub Main()
     MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
 #End If
 
-    frmResolution.checked = Not GameConfig.Extras.bAskForResolutionChange
-
     'Init the protocol
 #If EnableSecurity Then
     Call ProtocolPackets.InitProtocol
 #Else
     Call Protocol.InitProtocol
 #End If
-    If Not frmResolution.checked Then
-        frmResolution.Show
-    Else
-        Call Resolution.SetResolution(GameConfig.Graphics.bUseFullScreen)
-        Call StartGame
-    End If
+
+    Call StartGame
 
   Exit Sub
   
@@ -1199,7 +1193,8 @@ Public Sub StartGame()
     ' Load constants, classes, flags, graphics.
 'On Error GoTo ErrHandler
 
-    LoadInitialConfig
+    Call LoadInitialConfig
+    
 
 #If Testeo <> 1 Then
     Dim PresPath As String
@@ -1302,6 +1297,14 @@ On Error GoTo ErrHandler
     ' Load the game configuration from the UserConfig.ini file
     Call LoadGameConfig
     Call LoadClientSetup
+    
+    If GameConfig.Extras.bAskForResolutionChange Then
+        frmResolution.Show vbModal
+        
+        Call SaveGameConfig
+    End If
+    
+    Call Resolution.SetResolution(GameConfig.Graphics.bUseFullScreen)
 
     '###########
     ' SERVIDORES

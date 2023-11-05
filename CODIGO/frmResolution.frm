@@ -48,8 +48,8 @@ Private cBotonSi As clsGraphicalButton
 Private cBotonNo As clsGraphicalButton
 Private cBotonCheck As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
-Public checked As Boolean
-Public imgTemp As Picture
+Private checked As Boolean
+Private imgTemp As Picture
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CloseWindow
@@ -121,23 +121,13 @@ ErrHandler:
 End Sub
 
 Private Sub SetOption(ByVal bFullScreen As Boolean)
-    'Set resolution before the loading form is displayed, therefore it will be centered.
-'On Error GoTo ErrHandler
-  
-    If checked Then
-        GameConfig.Extras.bAskForResolutionChange = False ' Next time client will not check resolution.
-        GameConfig.Graphics.bUseFullScreen = bFullScreen
-    End If
-    
+
+    GameConfig.Extras.bAskForResolutionChange = Not checked
+    GameConfig.Graphics.bUseFullScreen = bFullscreen
+            
     Me.Visible = False
-    Call Resolution.SetResolution(bFullScreen)
-    Call StartGame
     Unload Me
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetOption de frmResolution.frm")
+
 End Sub
 
 Private Sub imgNo_Click()
