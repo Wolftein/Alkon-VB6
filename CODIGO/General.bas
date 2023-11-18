@@ -766,7 +766,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckKeys de General.bas")
 End Sub
 
-Public Sub UpdateNodeScene(ByRef Node As Scene_Partitioner_Item, ByVal Id As Long, ByVal X As Long, ByVal Y As Long, ByVal Subtype As Long, ByVal Width As Long, ByVal Height As Long)
+Public Sub UpdateNodeScene(ByRef Node As Partitioner_Item, ByVal Id As Long, ByVal X As Long, ByVal Y As Long, ByVal Subtype As Long, ByVal Width As Long, ByVal Height As Long)
     
     Node.Id = Id
     Node.Type = Subtype
@@ -827,7 +827,7 @@ On Error GoTo ErrHandler
 
     Call Reader.Skip(255 + 8 + 8) ' MiCabecera + Double
     
-    Set Aurora_Scene = New Scene_Partitioner
+    Set Aurora_Scene = New Partitioner
     
     'Load arrays
     For Y = YMinMapSize To YMaxMapSize

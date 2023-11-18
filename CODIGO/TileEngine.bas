@@ -179,12 +179,12 @@ Public Type Char
     ' Sound 3D (Cool)
     SoundSource As Audio_Emitter
     
-    Node As Scene_Partitioner_Item
+    Node As Partitioner_Item
 End Type
 
 'Info de un objeto
 Public Type Obj
-    ObjNode As Scene_Partitioner_Item
+    ObjNode As Partitioner_Item
     ObjIndex As Integer
     Amount As Integer
     Luminous As Boolean
@@ -198,7 +198,7 @@ End Type
 'Tipo de las celdas del mapa
 Public Type MapBlock
     Graphic(1 To 4) As Grh
-    Nodes(1 To 4)   As Scene_Partitioner_Item
+    Nodes(1 To 4)   As Partitioner_Item
     
     CharIndex As Integer
     ObjGrh As Grh
@@ -1373,7 +1373,7 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     UserX = charlist(UserCharIndex).Pos.X
     UserY = charlist(UserCharIndex).Pos.Y
     
-    Dim Results() As Scene_Partitioner_Item
+    Dim Results() As Partitioner_Item
     
     ' Get the entities from the quadtree.
     Call Aurora_Scene.Query(MinX - 1, MinY - 1, MaxX + 1, MaxY + 1, Results)
@@ -1508,10 +1508,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
         
     ' Initialize Renderer
     Set Aurora_Renderer = Kernel.GetGraphicRenderer()
-    Call Aurora_Renderer.SetPipeline( _
-        Aurora_Content.Load("Resources://Resources/Pipeline/Geometry.effect", eResourceTypePipeline), _
-        Aurora_Content.Load("Resources://Resources/Pipeline/Font.effect", eResourceTypePipeline))
-    
+
     ' Initialize Techniques
     Set g_Technique_1 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite.effect", eResourceTypePipeline)
     Set g_Technique_2 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite_Alpha.effect", eResourceTypePipeline)

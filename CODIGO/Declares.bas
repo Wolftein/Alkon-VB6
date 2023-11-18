@@ -38,7 +38,7 @@ Public Aurora_Audio    As Aurora_Engine.Audio_Service
 Public Aurora_Content  As Aurora_Engine.Content_Service
 Public Aurora_Graphics As Aurora_Engine.Graphic_Service
 Public Aurora_Renderer As Aurora_Engine.Graphic_Renderer
-Public Aurora_Scene    As Aurora_Engine.Scene_Partitioner
+Public Aurora_Scene    As Aurora_Engine.Partitioner
 
 'Objetos públicos
 Public DialogosClanes As clsGuildDlg
