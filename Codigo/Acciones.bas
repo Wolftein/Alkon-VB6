@@ -74,6 +74,7 @@ On Error Resume Next
                 
                 If UserList(tempIndex).CraftingStore.IsOpen Then
                     Call WriteWorkerStore_Show(UserIndex, tempIndex)
+                    Exit Sub
                 End If
             
             End If

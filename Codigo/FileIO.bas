@@ -808,58 +808,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
 End Sub
 
-'Sub LoadArmasHerreria()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-'On Error GoTo ErrHandler
-  
-
-'    Dim N As Integer, lc As Integer
-    
-'    N = Val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "NumArmas"))
-    
-'    ReDim Preserve ArmasHerrero(1 To N) As Integer
-    
-'    For lc = 1 To N
-'        ArmasHerrero(lc) = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
-'    Next lc
-
-  
-'  Exit Sub
-  
-'ErrHandler:
-'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
-'End Sub
-
-'Sub LoadArmadurasHerreria()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-'On Error GoTo ErrHandler
-  
-
-'    Dim N As Integer, lc As Integer
-    
-'    N = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "NumArmaduras"))
-    
-'    ReDim Preserve ArmadurasHerrero(1 To N) As Integer
-    
-'    For lc = 1 To N
-'        ArmadurasHerrero(lc) = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
-'    Next lc
-
-  
-'  Exit Sub
-  
-'ErrHandler:
-'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
-'End Sub
-
 Sub LoadBalance()
 '***************************************************
 'Author: Unknown
@@ -986,39 +934,13 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
 End Sub
 
-'Sub LoadObjCarpintero()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-'On Error GoTo ErrHandler
-  
-
-'    Dim N As Integer, lc As Integer
-    
-'    N = Val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "NumObjs"))
-    
-'    ReDim Preserve ObjCarpintero(1 To N) As Integer
-    
-'    For lc = 1 To N
-'        ObjCarpintero(lc) = Val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
-'    Next lc
-
-  
-'  Exit Sub
-  
-'ErrHandler:
-'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
-'End Sub
-
 Sub LoadResources()
 On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de recursos extraibles."
     
     '*****************************************************************
-    'Carga la lista de objetos
+    'Carga la lista de recursos
     '*****************************************************************
     Dim Index As Integer
     Dim Leer As clsIniManager
@@ -1073,9 +995,12 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim Index As Integer
-    Dim Leer As clsIniManager
+    Dim Index As Integer, J As Integer, k As Integer
+    Dim Leer As clsIniManager, IniRecipesReader As clsIniManager
+    Dim RecipeFilePath As String
+    Dim NumRecipes As Integer
     Set Leer = New clsIniManager
+    
     
     Dim NumProfessions As Integer
     
@@ -1103,6 +1028,46 @@ On Error GoTo ErrHandler
             .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MinRemovableResourcesPercent"))
             .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MaxRemovableResourcesPercent"))
             .EnabledInSafeZone = Val(Leer.GetValue("Profession" & Index, "EnabledInSafeZone"))
+            
+            ' Load recipe groups
+            .CraftingRecipeGroupsQty = Val(Leer.GetValue("Profession" & Index, "RecipesGroups"))
+            If .CraftingRecipeGroupsQty > 0 Then
+                ReDim .CraftingRecipeGroups(1 To .CraftingRecipeGroupsQty)
+                
+                For J = 1 To .CraftingRecipeGroupsQty
+                    .CraftingRecipeGroups(J).DatFileName = Leer.GetValue("Profession" & Index, "RecipesGroup" & J & "FileName")
+                    .CraftingRecipeGroups(J).TabTitle = Leer.GetValue("Profession" & Index, "RecipesGroup" & J & "Tab")
+                    .CraftingRecipeGroups(J).TabImage = Leer.GetValue("Profession" & Index, "RecipesGroup" & J & "TabImage")
+                    
+                    RecipeFilePath = ServerConfiguration.ResourcesPaths.Dats & .CraftingRecipeGroups(J).DatFileName
+                    
+                    If Not FileExist(RecipeFilePath, vbArchive) Then
+                        Call MsgBox("No se pudo encontrar el archivo " & .CraftingRecipeGroups(J).DatFileName & ", el servidor no puede funcionar sin él.")
+                        End
+                    End If
+                    
+                    Set IniRecipesReader = New clsIniManager
+                    Call IniRecipesReader.Initialize(RecipeFilePath)
+                    
+                    NumRecipes = Val(IniRecipesReader.GetValue("INIT", "Recipes"))
+                    .CraftingRecipeGroups(J).RecipesQty = NumRecipes
+                    .CraftingRecipeGroups(J).ProfessionType = Val(IniRecipesReader.GetValue("INIT", "ProfessionType"))
+                    
+                    
+                    If NumRecipes > 0 Then
+                        ReDim .CraftingRecipeGroups(J).Recipes(1 To NumRecipes)
+                        
+                        For k = 1 To NumRecipes
+                            .CraftingRecipeGroups(J).Recipes(k).RecipeIndex = Val(IniRecipesReader.GetValue("OBJ" & k, "RecipeIndex"))
+                            .CraftingRecipeGroups(J).Recipes(k).CraftingProbability = Val(IniRecipesReader.GetValue("OBJ" & k, "CraftingProbability"))
+                            .CraftingRecipeGroups(J).Recipes(k).BlacksmithSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & k, "BlacksmithSkillNeeded"))
+                            .CraftingRecipeGroups(J).Recipes(k).CarpenterSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & k, "CarpenterSkillNeeded"))
+                        Next k
+                    End If
+                    
+                    Set IniRecipesReader = Nothing
+                Next J
+            End If
         End With
         
         frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
@@ -1110,13 +1075,18 @@ On Error GoTo ErrHandler
     
     
     Set Leer = Nothing
+    Set IniRecipesReader = Nothing
 
     Exit Sub
 
 
 ErrHandler:
+    Set Leer = Nothing
+    Set IniRecipesReader = Nothing
+    
     MsgBox "Error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
+
 
 Sub LoadOBJData()
 '***************************************************
@@ -1196,6 +1166,7 @@ On Error GoTo ErrHandler
             .ItemGM = Val(Leer.GetValue("OBJ" & Object, "ItemGM"))
             
             .CanBeTransparent = Val(Leer.GetValue("OBJ" & Object, "CanBeTransparent"))
+            .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
             
             If .Luminous Then
                 .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
@@ -1409,7 +1380,7 @@ On Error GoTo ErrHandler
                     .DepletedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "DepletedGrhIndex")))
                     .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
                     .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
-                    .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
+                    
                     .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
                     
                     'Default values

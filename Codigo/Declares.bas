@@ -334,7 +334,7 @@ End Enum
 
 ''
 ' Cantidad de skills
-Public Const NUMSKILLS As Byte = 17
+Public Const NUMSKILLS As Byte = 18
 
 ''
 ' Cantidad de Atributos
@@ -403,6 +403,7 @@ Public Enum eSkill
     Domar = 15
     Proyectiles = 16
     Wrestling = 17
+    Sastreria = 18
 End Enum
 
 Public Enum eMochilas
@@ -418,6 +419,15 @@ Public Enum eAtributos
     Inteligencia = 3
     Carisma = 4
     Constitucion = 5
+End Enum
+
+Public Enum eProfessions
+    Woodcutting
+    Fishing
+    Minning
+    Carpentry
+    Blacksmithing
+    Tailoring
 End Enum
 
 'Tamaño del mapa
@@ -801,6 +811,99 @@ Public Type tSurpriseDrops
     Drop() As tSurpriseObj
 End Type
 
+' Crafting
+Public Type tCraftStation
+    RecipeIndex As Integer
+    CraftingProbability As Byte
+    BlacksmithSkillNeeded As Byte
+    CarpenterSkillNeeded As Byte
+End Type
+
+Public Type tCraftingItem
+    ObjIndex As Integer
+    Amount As Integer
+End Type
+
+Public Type tCraftingRecipes
+    ObjIndex As Integer
+    CraftItem() As tCraftingItem
+    
+    CraftingProbability As Integer
+    BlacksmithSkillNeeded As Integer
+    CarpenterSkillNeeded As Integer
+End Type
+
+Public Enum eCraftingStation
+    Herreria = 0
+    Carpinteria = 1
+End Enum
+
+Public Enum eCraftingSubStation
+    ArmasH = 0
+    ArmadurasH
+    ObjC
+    LastIndex
+End Enum
+
+Public Enum eCraftingStoreMaterialProvider
+    StoreOwnerMaterials
+    CustomerMaterials
+End Enum
+
+Public Type tCraftingStoreItem
+    Recipe As Integer
+    RecipeIndex As Integer
+    RecipeItem As Integer
+    ConstructionPrice As Long
+    MaterialsPrice As Long
+    RecipeGroup As Byte
+    AmountCrafted As Long
+    MoneyEarned As Double
+End Type
+
+Public Type tCraftingStore
+    Items() As tCraftingStoreItem
+    ItemsQty As Integer
+    StoreType As eCraftingStoreMaterialProvider
+    IsOpen As Boolean
+    
+    CraftedObjectsQty As Long
+    MoneyEarned As Double
+    LastCraftedObjectAt As Long
+End Type
+
+Public Type tUserCraftingRecipes
+    Calculated As Boolean
+
+    CarpentryItemsQty As Integer
+    CarpentryItems() As Integer
+    
+    BlacksmithWeaponsQty As Integer
+    BlacksmithWeapons() As Integer
+    
+    BlacksmithArmorsQty As Integer
+    BlacksmithArmors() As Integer
+End Type
+
+Public Type tProfessionCrafgintRecipe
+    RecipeIndex As Integer
+    CraftingProbability As Byte
+    BlacksmithSkillNeeded As Byte
+    CarpenterSkillNeeded As Byte
+End Type
+
+Public Type tProfessionCraftingRecipeGroup
+    TabTitle As String
+    TabImage As String
+    DatFileName As String
+    
+    ProfessionType As Byte
+    
+    RecipesQty As Integer
+    Recipes() As tProfessionCrafgintRecipe
+End Type
+
+
 'Profesiones
 Public Type tProfession
     Name As String
@@ -813,6 +916,9 @@ Public Type tProfession
     MinRemovableResourcesPercent As Byte
     MaxRemovableResourcesPercent As Byte
     EnabledInSafeZone As Boolean
+    
+    CraftingRecipeGroupsQty As Byte
+    CraftingRecipeGroups() As tProfessionCraftingRecipeGroup
 End Type
 
 'Recursos
@@ -1485,7 +1591,7 @@ Public Type UserFlags
     SeguroResu As Boolean
     
     DuracionEfecto As Long
-    TargetNPC As Integer ' Npc señalado por el usuario
+    TargetNpc As Integer ' Npc señalado por el usuario
     TargetNpcTipo As eNPCType ' Tipo del npc señalado
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
@@ -1704,44 +1810,7 @@ Public Type tUserGuild
     GuildMemberIndex As Integer
 End Type
 
-Public Enum eCraftingStoreMaterialProvider
-    StoreOwnerMaterials
-    CustomerMaterials
-End Enum
 
-Public Type tCraftingStoreItem
-    Recipe As Integer
-    RecipeItem As Integer
-    ConstructionPrice As Long
-    MaterialsPrice As Long
-
-    AmountCrafted As Long
-    MoneyEarned As Double
-End Type
-
-Public Type tCraftingStore
-    Items() As tCraftingStoreItem
-    ItemsQty As Integer
-    StoreType As eCraftingStoreMaterialProvider
-    IsOpen As Boolean
-    
-    CraftedObjectsQty As Long
-    MoneyEarned As Double
-    LastCraftedObjectAt As Long
-End Type
-
-Public Type tUserCraftingRecipes
-    Calculated As Boolean
-
-    CarpentryItemsQty As Integer
-    CarpentryItems() As Integer
-    
-    BlacksmithWeaponsQty As Integer
-    BlacksmithWeapons() As Integer
-    
-    BlacksmithArmorsQty As Integer
-    BlacksmithArmors() As Integer
-End Type
 
 'Tipo de los Usuarios
 Public Type User

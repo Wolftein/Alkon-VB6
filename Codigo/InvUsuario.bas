@@ -1650,9 +1650,17 @@ On Error GoTo ErrHandler
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
-                                Call InitCraftStation(UserIndex, eCraftingStation.Carpinteria)
-                                'Call EnivarObjConstruibles(UserIndex)
-                                'Call WriteShowCarpenterForm(UserIndex)
+                                Dim ProfessionType As Byte
+                                ProfessionType = Obj.ProfessionType
+                                
+                                If Obj.ProfessionType <= 0 Or Obj.ProfessionType > UBound(Professions) Then Exit Sub
+                                If Not Professions(Obj.ProfessionType).Enabled Then
+                                    Call WriteConsoleMsg(UserIndex, "La profesión se encuentra desactivada. Intenta denuevo más tarde.", FontTypeNames.FONTTYPE_INFO)
+                                    Exit Sub
+                                End If
+                                
+                                Call WriteCraftableRecipes(UserIndex, Obj.ProfessionType)
+                                Call WriteShowCraftForm(UserIndex)
                             Else
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If

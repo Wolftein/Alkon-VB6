@@ -351,10 +351,6 @@ On Error Resume Next
     ' Recetas de Crafteo
     frmCargando.Label1(2).Caption = "Cargando Recetas de Crafteo"
     Call LoadCraftingRecipes
-    
-    ' Estaciones de Crafteo
-    frmCargando.Label1(2).Caption = "Cargando Estaciones de Crafteo"
-    Call LoadCraftingStations
         
     ' Armaduras faccionarias
     frmCargando.Label1(2).Caption = "Cargando ArmadurasFaccionarias.dat"
@@ -585,6 +581,7 @@ On Error Resume Next
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
+    SkillsNames(eSkill.Sastreria) = "Sastrería"
     
     ' Attributes
     ListaAtributos(eAtributos.Fuerza) = "Fuerza"

@@ -69,8 +69,7 @@ Private Enum ServerPacketID
     UserCommerceEnd         ' FINCOMUSUOK
     UserOfferConfirm
     CommerceChat
-    ShowBlacksmithForm      ' SFH
-    ShowCarpenterForm       ' SFC
+    ShowCraftForm
     UpdateSta               ' ASS
     UpdateMana              ' ASM
     UpdateHP                ' ASH
@@ -112,9 +111,7 @@ Private Enum ServerPacketID
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
     Atributes               ' ATR
-    BlacksmithWeapons       ' LAH
-    BlacksmithArmors        ' LAR
-    CarpenterObjects        ' OBR
+    CraftableRecipes
     RestOK                  ' DOK
     ErrorMsg                ' ERR
     Blind                   ' CEGU
@@ -262,8 +259,6 @@ Private Enum ClientPacketID
     Work                    'UK
     UseSpellMacro           'UMH
     UseItem                 'USA
-    CraftBlacksmith         'CNS
-    CraftCarpenter          'CNC
     WorkLeftClick           'WLC
     SpellInfo               'INFS
     EquipItem               'EQUI
@@ -471,7 +466,7 @@ End Enum
 
 Public Enum eWorkerStoreServerSubAction
     ShowStore = 1
-    SendRecipes = 2
+    OpenFormForCreation = 2
     OpenStore = 3
     ItemCrafted = 4
 End Enum
@@ -621,13 +616,7 @@ On Error Resume Next
         
         Case ClientPacketID.UseItem                 'USA
             Call HandleUseItem(UserIndex)
-        
-        Case ClientPacketID.CraftBlacksmith         'CNS
-            Call HandleCraftBlacksmith(UserIndex)
-        
-        Case ClientPacketID.CraftCarpenter          'CNC
-            Call HandleCraftCarpenter(UserIndex)
-        
+
         Case ClientPacketID.WorkLeftClick           'WLC
             Call HandleWorkLeftClick(UserIndex)
         
@@ -3078,74 +3067,6 @@ ErrHandler:
 End Sub
 
 ''
-' Handles the "CraftBlacksmith" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-  
-    With Reader
-
-        Dim Item As Integer
-        
-        Item = .ReadInt16()
-        
-        If Item < 1 Then Exit Sub
-        
-        If ObjData(Item).SkHerreria = 0 Then Exit Sub
-        
-        If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-        Call PuedeConstruir(UserIndex, 1, Item)
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftBlacksmith de Protocol.bas")
-End Sub
-
-''
-' Handles the "CraftCarpenter" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    With Reader
-
-        Dim Item As Integer
-        
-        Item = .ReadInt16()
-        
-        If Item < 1 Then Exit Sub
-        
-        If ObjData(Item).SkCarpinteria = 0 Then Exit Sub
-        
-        If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-        Call PuedeConstruir(UserIndex, 3, Item)
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftCarpenter de Protocol.bas")
-End Sub
-
-''
 ' Handles the "WorkLeftClick" message.
 '
 ' @param    userIndex The index of the user sending the message.
@@ -3384,10 +3305,22 @@ On Error GoTo ErrHandler
             Case eSkill.Herreria
                 'Target wehatever is in that tile
                 
+                WeaponIndex = .Invent.WeaponEqpObjIndex
+                
+                If WeaponIndex = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No tienes ninguna herramienta equipada", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If ObjData(WeaponIndex).ProfessionType <> 5 Then
+                    Call WriteConsoleMsg(UserIndex, "La herramienta utilizada no es la adecuada para realizar esta acción", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
                 If CanBlacksmith(UserIndex) Then
-                    Call InitCraftStation(UserIndex, eCraftingStation.Herreria)
-                    'Call EnivarArmadurasConstruibles(UserIndex)
-                    'Call WriteShowBlacksmithForm(UserIndex)
+                    
+                    Call WriteCraftableRecipes(UserIndex, ObjData(WeaponIndex).ProfessionType)
+                    Call WriteShowCraftForm(UserIndex)
                 End If
         End Select
     End With
@@ -10546,7 +10479,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10616,7 +10549,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12346,7 +12279,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -12968,33 +12901,9 @@ End Sub
 ' @param    UserIndex User to which the message is intended.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteShowBlacksmithForm(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ShowBlacksmithForm" message to the given user's outgoing data buffer
-'***************************************************
+Public Sub WriteShowCraftForm(ByVal UserIndex As Integer)
 
-    Call Writer.WriteInt8(ServerPacketID.ShowBlacksmithForm)
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
-
-''
-' Writes the "ShowCarpenterForm" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteShowCarpenterForm(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ShowCarpenterForm" message to the given user's outgoing data buffer
-'***************************************************
-
-    Call Writer.WriteInt8(ServerPacketID.ShowCarpenterForm)
+    Call Writer.WriteInt8(ServerPacketID.ShowCraftForm)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -13901,177 +13810,80 @@ Public Sub WriteAttributes(ByVal UserIndex As Integer)
     
 End Sub
 
-''
-' Writes the "BlacksmithWeapons" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBlacksmithWeapons(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
-'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
-'Writes the "BlacksmithWeapons" message to the given user's outgoing data buffer
-'***************************************************
-
-    Dim I As Long
-    Dim a As Byte
-    Dim Obj As ObjData
-    Dim validIndexes() As Integer
-    Dim Count As Integer
-    Dim RecipeIndex As Integer
+Public Sub WriteCraftableRecipes(ByVal UserIndex As Integer, ByVal Profession As Byte)
+    ' Stop if there's no object selected
+    Dim I As Integer, J  As Integer, k As Integer
+    'Profession = ObjData(ToolObjectIndex).ProfessionType
     
-    ReDim validIndexes(1 To UBound(ArmasHerrero()))
-    
-        Call Writer.WriteInt8(ServerPacketID.BlacksmithWeapons)
+    ' Stop if there's no profession configured for the item, or the profession has no recipe groups
+    If Profession <= 0 Then Exit Sub
+    If Professions(Profession).CraftingRecipeGroupsQty <= 0 Then Exit Sub
         
-        For I = 1 To UBound(ArmasHerrero())
-            If ArmasHerrero(I).RecipeIndex > 0 And ArmasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
-                ' Can the user create this object? If so add it to the list....
-                If ArmasHerrero(I).BlacksmithSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ArmasHerrero(I).CarpenterSkillNeeded <= _
-                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+    Dim ValidElementIndexes() As Integer
+    Dim ValidElementIndexesQty As Integer
+    Dim CurrentIndex As Integer, RecipeIndex As Integer
+    
+    Dim BlacksmithSkills As Byte
+    Dim CarpentrySkills As Byte
+    Dim TailoringSkills As Byte
+    
+    
+    With UserList(UserIndex)
+        BlacksmithSkills = GetSkills(UserIndex, eSkill.Herreria)
+        CarpentrySkills = GetSkills(UserIndex, eSkill.Carpinteria)
+        TailoringSkills = GetSkills(UserIndex, eSkill.Sastreria)
+    End With
+    
+    With Professions(Profession)
+    
+        Call Writer.WriteInt8(ServerPacketID.CraftableRecipes)
+        Call Writer.WriteInt(.CraftingRecipeGroupsQty)
+    
+        For I = 1 To .CraftingRecipeGroupsQty
+            ValidElementIndexesQty = 0
+            
+            If .CraftingRecipeGroups(I).RecipesQty >= 0 Then
+                ReDim ValidElementIndexes(1 To .CraftingRecipeGroups(I).RecipesQty)
+                
+                For J = 1 To .CraftingRecipeGroups(I).RecipesQty
+                    If BlacksmithSkills >= .CraftingRecipeGroups(I).Recipes(J).BlacksmithSkillNeeded And _
+                        CarpentrySkills >= .CraftingRecipeGroups(I).Recipes(J).CarpenterSkillNeeded Then
+                        
+                        ValidElementIndexesQty = ValidElementIndexesQty + 1
+                        ValidElementIndexes(ValidElementIndexesQty) = J
                     End If
+                Next J
+                
+                If ValidElementIndexesQty > 0 Then
+                    ReDim Preserve ValidElementIndexes(1 To ValidElementIndexesQty)
                 End If
+                
+                
+                Call Writer.WriteString16(.CraftingRecipeGroups(I).TabTitle)
+                Call Writer.WriteString16(.CraftingRecipeGroups(I).TabImage)
+                Call Writer.WriteInt(.CraftingRecipeGroups(I).ProfessionType)
+                Call Writer.WriteInt(ValidElementIndexesQty)
+                
+                For J = 1 To ValidElementIndexesQty
+                    CurrentIndex = ValidElementIndexes(J)
+                    RecipeIndex = .CraftingRecipeGroups(I).Recipes(CurrentIndex).RecipeIndex
+                    
+                    Call Writer.WriteInt(RecipeIndex)
+                    Call Writer.WriteInt(CraftingRecipes(RecipeIndex).ObjIndex)
+                    
+                    Call Writer.WriteInt(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+                    For k = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                        Call Writer.WriteInt(CraftingRecipes(RecipeIndex).CraftItem(k).ObjIndex)
+                        Call Writer.WriteInt(CraftingRecipes(RecipeIndex).CraftItem(k).Amount)
+                    Next k
+                    
+                Next J
+            
             End If
         Next I
-        
-        ' Write the number of objects in the list
-        Call Writer.WriteInt16(Count)
-        
-        ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ArmasHerrero(validIndexes(I)).RecipeIndex
-            Call Writer.WriteInt16(validIndexes(I)) ' The index of the crafting recipe in the station
-            Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).ObjIndex)
-            Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
-            Next a
-        Next I
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
-
-''
-' Writes the "BlacksmithArmors" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteBlacksmithArmors(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
-'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
-'Writes the "BlacksmithArmors" message to the given user's outgoing data buffer
-'***************************************************
-
-    Dim I As Long
-    Dim a As Integer
-    Dim Obj As ObjData
-    Dim validIndexes() As Integer
-    Dim Count As Integer
-    Dim RecipeIndex As Integer
-    
-    ReDim validIndexes(1 To UBound(ArmadurasHerrero()))
-    
-        Call Writer.WriteInt8(ServerPacketID.BlacksmithArmors)
-        
-        For I = 1 To UBound(ArmadurasHerrero())
-            If ArmadurasHerrero(I).RecipeIndex > 0 And ArmadurasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
-                ' Can the user create this object? If so add it to the list....
-                If ArmadurasHerrero(I).BlacksmithSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ArmadurasHerrero(I).CarpenterSkillNeeded <= _
-                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
-                    End If
-                End If
-            End If
-        Next I
-        
-        ' Write the number of objects in the list
-        Call Writer.WriteInt16(Count)
-        
-        ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ArmadurasHerrero(validIndexes(I)).RecipeIndex
-            Call Writer.WriteInt16(validIndexes(I)) ' The index of the crafting recipe in the station
-            Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).ObjIndex)
-            Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
-            Next a
-        Next I
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
-
-''
-' Writes the "CarpenterObjects" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCarpenterObjects(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
-'Writes the "CarpenterObjects" message to the given user's outgoing data buffer
-'***************************************************
-
-    Dim I As Long
-    Dim a As Integer
-    Dim Obj As ObjData
-    Dim validIndexes() As Integer
-    Dim Count As Integer
-    Dim RecipeIndex As Integer
-    
-    ReDim validIndexes(1 To UBound(ObjCarpintero()))
-    
-        Call Writer.WriteInt8(ServerPacketID.CarpenterObjects)
-        
-        For I = 1 To UBound(ObjCarpintero())
-            If ObjCarpintero(I).RecipeIndex > 0 And ObjCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
-                ' Can the user create this object? If so add it to the list....
-                If ObjCarpintero(I).BlacksmithSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ObjCarpintero(I).CarpenterSkillNeeded <= _
-                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
-                    End If
-                End If
-            End If
-        Next I
-        
-        ' Write the number of objects in the list
-        Call Writer.WriteInt16(Count)
-        
-        ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ObjCarpintero(validIndexes(I)).RecipeIndex
-            Call Writer.WriteInt16(validIndexes(I)) ' The index of the crafting recipe in the station
-            Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).ObjIndex)
-            Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
-            Next a
-        Next I
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
+    End With
+    Exit Sub
     
 End Sub
 
@@ -14521,7 +14333,6 @@ Public Sub WriteSendSkills(ByVal UserIndex As Integer)
         Call Writer.WriteInt8(ServerPacketID.SendSkills)
         
         For lSkill = 1 To NUMSKILLS
-            'Call Writer.WriteInt8(GetSkills(UserIndex, lSkill))
             Call Writer.WriteInt8(GetNaturalSkills(UserIndex, lSkill))
             Call Writer.WriteInt8(GetAssignedSkills(UserIndex, lSkill))
             
@@ -18689,126 +18500,21 @@ On Error GoTo ErrHandler
   
     With Reader
 
-        Dim Station As Byte
-        Dim StationIndex As Integer
+        Dim CraftingGroup As Byte
+        Dim GroupRecipeIndex As Integer
         
-        Station = .ReadInt8()
-        StationIndex = .ReadInt16()
+        CraftingGroup = .ReadInt8()
+        GroupRecipeIndex = .ReadInt()
 
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         
-        Call PuedeConstruir(UserIndex, Station, StationIndex)
+        Call PuedeConstruir(UserIndex, CraftingGroup, GroupRecipeIndex)
     End With
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftItem de Protocol.bas")
-End Sub
-
-Public Sub WriteBlacksmithUpgrades(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 05/04/2017
-'05/04/2017: Anagrama - Envia mejoras de herrero.
-'***************************************************
-
-    Dim I As Long
-    Dim a As Integer
-    Dim Obj As ObjData
-    Dim validIndexes() As Integer
-    Dim Count As Integer
-    Dim RecipeIndex As Integer
-    
-    ReDim validIndexes(1 To UBound(UpgradeHerrero()))
-    
-    
-        Call Writer.WriteInt8(ServerPacketID.BlacksmithUpgrades)
-        
-        For I = 1 To UBound(UpgradeHerrero())
-            If UpgradeHerrero(I).RecipeIndex > 0 And UpgradeHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
-                ' Can the user create this object? If so add it to the list....
-                If UpgradeHerrero(I).BlacksmithSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If UpgradeHerrero(I).CarpenterSkillNeeded <= _
-                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
-                    End If
-                End If
-            End If
-        Next I
-        
-        ' Write the number of objects in the list
-        Call Writer.WriteInt16(Count)
-        
-        ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = UpgradeHerrero(validIndexes(I)).RecipeIndex
-            Call Writer.WriteInt16(validIndexes(I)) ' The index of the crafting recipe in the station
-            Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).ObjIndex)
-            Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
-            Next a
-        Next I
-       
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-
-End Sub
-
-Public Sub WriteCarpenterUpgrades(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 05/04/2017
-'05/04/2017: Anagrama - Envia mejoras de carpintero.
-'***************************************************
-
-    Dim I As Long
-    Dim a As Integer
-    Dim Obj As ObjData
-    Dim validIndexes() As Integer
-    Dim Count As Integer
-    Dim RecipeIndex As Integer
-    
-    ReDim validIndexes(1 To UBound(UpgradeCarpintero()))
-    
-    
-        Call Writer.WriteInt8(ServerPacketID.CarpenterUpgrades)
-        
-        For I = 1 To UBound(UpgradeCarpintero())
-            If UpgradeCarpintero(I).RecipeIndex > 0 And UpgradeCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
-                ' Can the user create this object? If so add it to the list....
-                If UpgradeCarpintero(I).BlacksmithSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If UpgradeCarpintero(I).CarpenterSkillNeeded <= _
-                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
-                    End If
-                End If
-            End If
-        Next I
-        
-        ' Write the number of objects in the list
-        Call Writer.WriteInt16(Count)
-        
-        ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = UpgradeCarpintero(validIndexes(I)).RecipeIndex
-            Call Writer.WriteInt16(validIndexes(I)) ' The index of the crafting recipe in the station
-            Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).ObjIndex)
-            Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
-            Next a
-        Next I
-       
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
 End Sub
 
 Private Sub HandleSelectPet(ByVal UserIndex As Integer)
@@ -19985,16 +19691,22 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
         
     Dim I As Integer
     For I = 1 To CraftingItemsQty
-        CraftingStoreItems(I).Recipe = Reader.ReadInt16
-        CraftingStoreItems(I).ConstructionPrice = Reader.ReadInt32
-        CraftingStoreItems(I).MaterialsPrice = Reader.ReadInt32
+        CraftingStoreItems(I).Recipe = Reader.ReadInt
+        CraftingStoreItems(I).RecipeIndex = Reader.ReadInt
+        CraftingStoreItems(I).ConstructionPrice = Reader.ReadInt
+        CraftingStoreItems(I).MaterialsPrice = Reader.ReadInt
+        CraftingStoreItems(I).RecipeGroup = Reader.ReadInt8
+        
     Next I
     
     With UserList(UserIndex)
-        If .clase <> eClass.Worker Then Exit Sub
-   
         If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = POSINVALIDA Then
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If .CraftingStore.IsOpen Then
+            Call WriteConsoleMsg(UserIndex, "Ya tienes una tienda abierta.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
 
@@ -20036,12 +19748,7 @@ Public Sub HandleWorkerStore_CraftItem(ByVal UserIndex As Integer)
 End Sub
 
 Public Sub WriteWorkerStore_Open(ByVal UserIndex As Integer)
-        
-    If Not UserList(UserIndex).CraftingStore.IsOpen Then
-        Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
+
     Call Writer.WriteInt8(ServerPacketID.WorkerStore)
     Call Writer.WriteInt8(eWorkerStoreServerSubAction.OpenStore)
 
@@ -20076,18 +19783,17 @@ Public Sub WriteWorkerStore_Show(ByVal UserIndex As Integer, ByVal WorkerUserInd
         Call Writer.WriteInt8(eWorkerStoreServerSubAction.ShowStore)
         
         Call Writer.WriteString16(.Name)
-        Call Writer.WriteInt8(.CraftingStore.StoreType)
         Call Writer.WriteInt16(.CraftingStore.ItemsQty)
         
         Dim I As Integer
         For I = 1 To .CraftingStore.ItemsQty
             Call Writer.WriteInt16(.CraftingStore.Items(I).RecipeItem)
-            Call Writer.WriteInt16(.CraftingStore.Items(I).Recipe)
-            Call Writer.WriteInt32(.CraftingStore.Items(I).ConstructionPrice)
-            Call Writer.WriteInt32(.CraftingStore.Items(I).MaterialsPrice)
+            Call Writer.WriteInt16(.CraftingStore.Items(I).RecipeIndex)
+            Call Writer.WriteInt16(.CraftingStore.Items(I).ConstructionPrice)
+            Call Writer.WriteInt16(.CraftingStore.Items(I).MaterialsPrice)
+            Call Writer.WriteInt8(.CraftingStore.Items(I).RecipeGroup)
 
             ' Write the materials required
-            
             Dim J As Integer
             Dim RequiredMaterialsQty As Integer
             Dim RecipeNumber As Integer
@@ -20112,8 +19818,8 @@ End Sub
 
 Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
     
+    Dim ProfessionType As Byte
     With UserList(UserIndex)
-        If .clase <> eClass.Worker Then Exit Sub
 
         If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = POSINVALIDA Then
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
@@ -20126,84 +19832,41 @@ Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No puedes abrir una tienda en zona insegura.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-    
+        
+        If .Invent.WeaponEqpObjIndex <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas equipar una herramienta para poder abrir una tienda.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        ProfessionType = ObjData(.Invent.WeaponEqpObjIndex).ProfessionType
+        
+        If ProfessionType <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas equipar una herramienta para poder abrir una tienda.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+            
+        
     End With
+        
+    If ProfessionType <= 0 Or ProfessionType > UBound(Professions) Then Exit Sub
+    
+    If Not Professions(ProfessionType).Enabled Then
+        Call WriteConsoleMsg(UserIndex, "La profesión asignada a tu herramienta equipada se encuentra desactivada. Intenta denuevo más tarde.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
 
-    Call WriteWorkerStore_SendRecipes(UserIndex)
+    Call WriteCraftableRecipes(UserIndex, ProfessionType)
+    Call WriteWorkerStore_OpenFormForCreation(UserIndex)
     
 End Sub
 
 
-Public Sub WriteWorkerStore_SendRecipes(ByVal UserIndex As Integer)
+Public Sub WriteWorkerStore_OpenFormForCreation(ByVal UserIndex As Integer)
 
 On Error GoTo ErrHandler:
 
-    Dim I As Integer
-    Dim J As Integer
-    Dim RecipeNumber As Integer
-          
-    Call RecalculateCraftableElements(UserIndex)
-    
-    With UserList(UserIndex)
-            
-        Call Writer.WriteInt8(ServerPacketID.WorkerStore)
-        Call Writer.WriteInt8(eWorkerStoreServerSubAction.SendRecipes)
-    
-        ' Blacksmith Weapons
-        Call Writer.WriteInt16(.CraftableElements.BlacksmithWeaponsQty)
-        
-        If .CraftableElements.BlacksmithWeaponsQty > 0 Then
-            For I = 1 To .CraftableElements.BlacksmithWeaponsQty
-                RecipeNumber = .CraftableElements.BlacksmithWeapons(I)
-                ' Recipe Number
-                Call Writer.WriteInt16(RecipeNumber)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
-                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
-                
-                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
-                Next J
-            Next I
-        End If
-
-        ' Blacksmith Armors
-        Call Writer.WriteInt16(.CraftableElements.BlacksmithArmorsQty)
-        
-        If .CraftableElements.BlacksmithArmorsQty > 0 Then
-            For I = 1 To .CraftableElements.BlacksmithArmorsQty
-                RecipeNumber = .CraftableElements.BlacksmithArmors(I)
-                ' Recipe Number
-                Call Writer.WriteInt16(RecipeNumber)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
-                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
-                
-                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
-                Next J
-            Next I
-        End If
-    
-        ' Carpenter Items
-        Call Writer.WriteInt16(.CraftableElements.CarpentryItemsQty)
-        
-        If .CraftableElements.CarpentryItemsQty > 0 Then
-            For I = 1 To .CraftableElements.CarpentryItemsQty
-                RecipeNumber = .CraftableElements.CarpentryItems(I)
-                ' Recipe Number
-                Call Writer.WriteInt16(RecipeNumber)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
-                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
-                
-                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
-                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
-                Next J
-            Next I
-        End If
-
-    End With
+    Call Writer.WriteInt8(ServerPacketID.WorkerStore)
+    Call Writer.WriteInt8(eWorkerStoreServerSubAction.OpenFormForCreation)
 
     Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
     

@@ -2367,10 +2367,8 @@ On Error GoTo ErrHandler
             
             Case eMenuAction.ieBlacksmith
                 If CanBlacksmith(UserIndex) Then
-                    Call InitCraftStation(UserIndex, eCraftingStation.Herreria)
-                    'Call EnivarArmasConstruibles(UserIndex)
-                    'Call EnivarArmadurasConstruibles(UserIndex)
-                    'Call WriteShowBlacksmithForm(UserIndex)
+                    Call WriteCraftableRecipes(UserIndex, eProfessions.Blacksmithing)
+                    Call WriteShowCraftForm(UserIndex)
                 End If
                 
             Case eMenuAction.ieMakeLingot
