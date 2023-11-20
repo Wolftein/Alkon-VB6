@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmBancoAcc 
    BorderStyle     =   0  'None
    Caption         =   "Form1"
@@ -15,23 +14,14 @@ Begin VB.Form frmBancoAcc
    ScaleWidth      =   6915
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin ArgentumOCX.MyPicture PicInv 
-      Height          =   3840
-      Left            =   4020
-      TabIndex        =   3
-      Top             =   2400
-      Width           =   2460
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture PicBancoInv 
+   Begin ARGENTUM.AOPictureBox PicBancoInv 
       Height          =   3840
       Left            =   540
-      TabIndex        =   2
+      TabIndex        =   6
       Top             =   2400
       Width           =   2460
-      _ExtentX        =   0
-      _ExtentY        =   0
+      _ExtentX        =   4339
+      _ExtentY        =   6773
    End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center
@@ -77,6 +67,15 @@ Begin VB.Form frmBancoAcc
       Top             =   1410
       Width           =   1035
    End
+   Begin ARGENTUM.AOPictureBox PicInv 
+      Height          =   3840
+      Left            =   4020
+      TabIndex        =   7
+      Top             =   2400
+      Width           =   2460
+      _ExtentX        =   4339
+      _ExtentY        =   6773
+   End
    Begin VB.Image imgCambiar 
       Height          =   255
       Left            =   2040
@@ -99,7 +98,7 @@ Begin VB.Form frmBancoAcc
       Height          =   195
       Index           =   0
       Left            =   2160
-      TabIndex        =   7
+      TabIndex        =   5
       Top             =   6750
       Width           =   750
    End
@@ -119,7 +118,7 @@ Begin VB.Form frmBancoAcc
       Height          =   195
       Index           =   2
       Left            =   2160
-      TabIndex        =   6
+      TabIndex        =   4
       Top             =   7245
       Visible         =   0   'False
       Width           =   750
@@ -140,7 +139,7 @@ Begin VB.Form frmBancoAcc
       Height          =   195
       Index           =   1
       Left            =   2160
-      TabIndex        =   5
+      TabIndex        =   3
       Top             =   6990
       Visible         =   0   'False
       Width           =   750
@@ -214,7 +213,7 @@ Begin VB.Form frmBancoAcc
       ForeColor       =   &H00FFFFFF&
       Height          =   240
       Left            =   3600
-      TabIndex        =   4
+      TabIndex        =   2
       Top             =   945
       Width           =   135
    End

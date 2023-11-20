@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmGuildUpgrades 
    BackColor       =   &H00404040&
    BorderStyle     =   0  'None
@@ -14,18 +13,16 @@ Begin VB.Form frmGuildUpgrades
    ScaleWidth      =   8145
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
-   Begin ArgentumOCX.MyPicture picGUpgrades 
-      CausesValidation=   0   'False
-      Height          =   1995
-      Left            =   700
-      TabIndex        =   0
-      Top             =   780
-      Width           =   1995
-      _ExtentX        =   3519
-      _ExtentY        =   3519
+   Begin ARGENTUM.AOPictureBox PicGQstReq 
+      Height          =   480
+      Left            =   5880
+      TabIndex        =   6
+      Top             =   4320
+      Width           =   1920
+      _ExtentX        =   3387
+      _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture PicGUpgReq 
-      CausesValidation=   0   'False
+   Begin ARGENTUM.AOPictureBox PicGUpgReq 
       Height          =   480
       Left            =   3240
       TabIndex        =   5
@@ -34,15 +31,14 @@ Begin VB.Form frmGuildUpgrades
       _ExtentX        =   3387
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture PicGQstReq 
-      CausesValidation=   0   'False
-      Height          =   480
-      Left            =   5880
-      TabIndex        =   6
-      Top             =   4320
-      Width           =   1920
-      _ExtentX        =   3387
-      _ExtentY        =   847
+   Begin ARGENTUM.AOPictureBox picGUpgrades 
+      Height          =   1995
+      Left            =   700
+      TabIndex        =   4
+      Top             =   780
+      Width           =   1995
+      _ExtentX        =   3519
+      _ExtentY        =   3519
    End
    Begin VB.Image ImgInfo 
       Height          =   525
@@ -66,7 +62,7 @@ Begin VB.Form frmGuildUpgrades
       ForeColor       =   &H00FFFFFF&
       Height          =   1040
       Left            =   3180
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   1200
       Width           =   4610
    End
@@ -85,7 +81,7 @@ Begin VB.Form frmGuildUpgrades
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   4365
-      TabIndex        =   3
+      TabIndex        =   2
       Top             =   3900
       Width           =   1215
    End
@@ -104,7 +100,7 @@ Begin VB.Form frmGuildUpgrades
       ForeColor       =   &H00FFFFFF&
       Height          =   315
       Left            =   6720
-      TabIndex        =   2
+      TabIndex        =   1
       Top             =   3900
       Width           =   1215
    End
@@ -124,7 +120,7 @@ Begin VB.Form frmGuildUpgrades
       ForeColor       =   &H00FFFFFF&
       Height          =   615
       Left            =   3120
-      TabIndex        =   1
+      TabIndex        =   0
       Top             =   600
       Width           =   4695
    End

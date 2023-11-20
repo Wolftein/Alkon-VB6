@@ -713,6 +713,8 @@ On Error GoTo ErrHandler
     'No walking when in commerce or banking.
     If Comerciando Then Exit Sub
     
+    If ViewingFormCantMove Then Exit Sub
+    
     'No walking while writting in the forum.
     If MirandoForo Then Exit Sub
     
@@ -1404,6 +1406,7 @@ On Error GoTo ErrHandler
     Call LoadGMCommand
     
     ' Inicializo aca para que se asigne bien el inventario
+    Load frmMain
     Call frmMain.Inicializar
 
 #If EnableSecurity Then

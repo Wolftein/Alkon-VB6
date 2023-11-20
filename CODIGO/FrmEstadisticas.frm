@@ -18,6 +18,39 @@ Begin VB.Form frmEstadisticas
    ScaleWidth      =   465
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Shape shpSkillsBar 
+      BorderStyle     =   0  'Transparent
+      FillStyle       =   0  'Solid
+      Height          =   120
+      Index           =   18
+      Left            =   5415
+      Top             =   5400
+      Visible         =   0   'False
+      Width           =   1095
+   End
+   Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "000"
+      BeginProperty Font 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   195
+      Index           =   18
+      Left            =   4965
+      TabIndex        =   34
+      Top             =   5385
+      Visible         =   0   'False
+      Width           =   315
+   End
    Begin VB.Image imgCerrar 
       Height          =   195
       Left            =   6630

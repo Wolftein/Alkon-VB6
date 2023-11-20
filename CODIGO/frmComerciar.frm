@@ -1,7 +1,6 @@
 VERSION 5.00
-Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmComerciar 
-   BackColor       =   &H80000013&
+   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
    ClientHeight    =   7290
    ClientLeft      =   0
@@ -19,6 +18,15 @@ Begin VB.Form frmComerciar
    ScaleWidth      =   462
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin ARGENTUM.AOPictureBox picInvNpc 
+      Height          =   3840
+      Left            =   600
+      TabIndex        =   5
+      Top             =   1965
+      Width           =   2430
+      _ExtentX        =   4286
+      _ExtentY        =   6773
+   End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -35,30 +43,19 @@ Begin VB.Form frmComerciar
       ForeColor       =   &H00FFFFFF&
       Height          =   210
       Left            =   3195
-      TabIndex        =   6
+      TabIndex        =   4
       Text            =   "1"
       Top             =   6540
       Width           =   570
    End
-   Begin ArgentumOCX.MyPicture picInvUser 
-      CausesValidation=   0   'False
+   Begin ARGENTUM.AOPictureBox picInvUser 
       Height          =   3840
       Left            =   3960
-      TabIndex        =   5
+      TabIndex        =   6
       Top             =   1965
       Width           =   2430
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture picInvNpc 
-      CausesValidation=   0   'False
-      Height          =   3840
-      Left            =   600
-      TabIndex        =   4
-      Top             =   1965
-      Width           =   2430
-      _ExtentX        =   0
-      _ExtentY        =   0
+      _ExtentX        =   4286
+      _ExtentY        =   6773
    End
    Begin VB.Image imgCross 
       Height          =   195

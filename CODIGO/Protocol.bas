@@ -87,7 +87,7 @@ End Type
 
 Public Enum eWorkerStoreServerSubAction
     ShowStore = 1
-    SendRecipes = 2
+    OpenFormForCreation = 2
     OpenStore = 3
     ItemCrafted = 4
 End Enum
@@ -109,8 +109,7 @@ Private Enum ServerPacketID
     UserCommerceEnd         ' FINCOMUSUOK
     UserOfferConfirm
     CommerceChat
-    ShowBlacksmithForm      ' SFH
-    ShowCarpenterForm       ' SFC
+    ShowCraftForm
     UpdateSta               ' ASS
     UpdateMana              ' ASM
     UpdateHP                ' ASH
@@ -152,9 +151,7 @@ Private Enum ServerPacketID
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
     Atributes               ' ATR
-    BlacksmithWeapons       ' LAH
-    BlacksmithArmors        ' LAR
-    CarpenterObjects        ' OBR
+    CraftableRecipes
     RestOK                  ' DOK
     ErrorMsg                ' ERR
     Blind                   ' CEGU
@@ -305,8 +302,6 @@ Private Enum ClientPacketID
     Work                    'UK
     UseSpellMacro           'UMH
     UseItem                 'USA
-    CraftBlacksmith         'CNS
-    CraftCarpenter          'CNC
     WorkLeftClick           'WLC
     SpellInfo               'INFS
     EquipItem               'EQUI
@@ -713,11 +708,8 @@ On Error GoTo ErrHandler
         Case ServerPacketID.UserOfferConfirm
             Call HandleUserOfferConfirm
         
-        Case ServerPacketID.ShowBlacksmithForm      ' SFH
-            Call HandleShowBlacksmithForm
-        
-        Case ServerPacketID.ShowCarpenterForm       ' SFC
-            Call HandleShowCarpenterForm
+        Case ServerPacketID.ShowCraftForm      ' SFH
+            Call HandleShowCraftForm
         
         Case ServerPacketID.UpdateSta               ' ASS
             Call HandleUpdateSta
@@ -838,15 +830,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.Atributes               ' ATR
             Call HandleAtributes
-        
-        Case ServerPacketID.BlacksmithWeapons       ' LAH
-            Call HandleBlacksmithWeapons
-        
-        Case ServerPacketID.BlacksmithArmors        ' LAR
-            Call HandleBlacksmithArmors
-        
-        Case ServerPacketID.CarpenterObjects        ' OBR
-            Call HandleCarpenterObjects
+            
+        Case ServerPacketID.CraftableRecipes
+            Call HandleCraftableRecipes
         
         Case ServerPacketID.RestOK                  ' DOK
             Call HandleRestOK
@@ -1524,13 +1510,16 @@ Private Sub HandleCommerceInit()
     Set InvComUsu = New clsGraphicalInventory
     Set InvComNpc = New clsGraphicalInventory
     
+    Load frmComerciar
+    
     ' Initialize commerce inventories
     Call InvComUsu.Initialize(frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
                               eMoveType.Target, InvComUsu)
-Set InvComUsu.dropInventory = InvComNpc
-Set InvComNpc.dropInventory = InvComUsu
+
+    Set InvComUsu.dropInventory = InvComNpc
+    Set InvComNpc.dropInventory = InvComUsu
 
     'Fill user inventory
     For I = 1 To MAX_INVENTORY_SLOTS
@@ -1572,14 +1561,16 @@ Private Sub HandleBankInit()
 '
 '***************************************************
 
-  
     Dim I As Long
     Dim BankGold As Long
-
+    
     Set InvBanco(0) = New clsGraphicalInventory
     Set InvBanco(1) = New clsGraphicalInventory
     
     BankGold = Reader.ReadInt32
+    
+    Load frmBancoObj
+    
     Call InvBanco(0).Initialize(frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
 
@@ -1604,11 +1595,11 @@ Private Sub HandleBankInit()
         End With
     Next I
     
-    'Set state and show form
-    Comerciando = True
-    
     frmBancoObj.lblUserGld.Caption = BankGold
     
+    'Set state and show form
+    Comerciando = True
+        
     frmBancoObj.Show , frmMain
     
 End Sub
@@ -1652,6 +1643,8 @@ Private Sub HandleUserCommerceInit()
     Set InvOroComUsu(0) = New clsGraphicalInventory
     Set InvOroComUsu(1) = New clsGraphicalInventory
     Set InvOroComUsu(2) = New clsGraphicalInventory
+    
+    Load frmComerciarUsu
     
     ' Initialize commerce inventories
     Call InvComUsu.Initialize(frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
@@ -1731,39 +1724,20 @@ End Sub
 ''
 ' Handles the ShowBlacksmithForm message.
 
-Private Sub HandleShowBlacksmithForm()
+Private Sub HandleShowCraftForm()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
 
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
-        Call WriteCraftItem(MacroStation, MacroBltIndex)
+    If frmMain.macrotrabajo.Enabled And (MacroCraftRecipeIndex > 0) Then
+        Call WriteCraftItem(MacroCraftingGroup, MacroCraftRecipeIndex)
     Else
-        Call frmCraft.Initialize(0)
+        Call frmCraft.Initialize
         frmCraft.Show , frmMain
+        frmCraft.Visible = True
         MirandoHerreria = True
-    End If
-
-End Sub
-
-''
-' Handles the ShowCarpenterForm message.
-
-Private Sub HandleShowCarpenterForm()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
-        Call WriteCraftItem(MacroStation, MacroBltIndex)
-    Else
-        Call frmCraft.Initialize(1)
-        frmCraft.Show , frmMain
-        MirandoCarpinteria = True
     End If
 
 End Sub
@@ -3528,119 +3502,62 @@ Private Sub HandleAtributes()
 End Sub
 
 ''
-' Handles the BlacksmithWeapons message.
+' Handles the craftable recipes message.
 
-Private Sub HandleBlacksmithWeapons()
+Private Sub HandleCraftableRecipes()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
-
-    Dim IsInitialized As Boolean
-
-    Dim Count As Integer
-    Dim MatCount As Integer
-    Dim I As Long
-    Dim J As Long
-    Dim k As Long
+    Dim GroupsQty As Byte
+    Dim I As Integer, J As Integer, k As Integer
     
-    Count = Reader.ReadInt16()
+    GroupsQty = Reader.ReadInt
     
-    ReDim ArmasHerrero(Count) As tItemsConstruibles
+    With PlayerData
+        .CraftingRecipeGroupsQty = GroupsQty
+        
+        If GroupsQty <= 0 Then
+            Erase PlayerData.CraftingRecipeGroups
+            Exit Sub
+        End If
+    
+        ' Recipe groups
+        ReDim PlayerData.CraftingRecipeGroups(1 To GroupsQty)
+        For I = 1 To .CraftingRecipeGroupsQty
+            .CraftingRecipeGroups(I).TabTitle = Reader.ReadString16
+            .CraftingRecipeGroups(I).TabImage = Reader.ReadString16
+            .CraftingRecipeGroups(I).ProfessionType = Reader.ReadInt
+            .CraftingRecipeGroups(I).RecipesQty = Reader.ReadInt
+            
+            If .CraftingRecipeGroups(I).RecipesQty > 0 Then
+                ReDim .CraftingRecipeGroups(I).Recipes(1 To .CraftingRecipeGroups(I).RecipesQty)
+                
+                ' Recipes for the group
+                For J = 1 To .CraftingRecipeGroups(I).RecipesQty
+                    .CraftingRecipeGroups(I).Recipes(J).RecipeIndex = Reader.ReadInt
+                    .CraftingRecipeGroups(I).Recipes(J).ObjNumber = Reader.ReadInt
 
-    For I = 1 To Count
-        With ArmasHerrero(I)
-            .StationRecipeIndex = Reader.ReadInt16()
-            .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
-            .Name = GameMetadata.Objs(.ObjIndex).Name
-            MatCount = Reader.ReadInt16()
-            ReDim .CraftItem(1 To MatCount)
-            For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = Reader.ReadInt16()
-                .CraftItem(k).Amount = Reader.ReadInt16()
-            Next k
-        End With
-    Next I
+                    ' Materials
+                    .CraftingRecipeGroups(I).Recipes(J).MaterialsQty = Reader.ReadInt
+                    If .CraftingRecipeGroups(I).Recipes(J).MaterialsQty > 0 Then
+                        ReDim .CraftingRecipeGroups(I).Recipes(J).Materials(1 To .CraftingRecipeGroups(I).Recipes(J).MaterialsQty)
+                        
+                        For k = 1 To .CraftingRecipeGroups(I).Recipes(J).MaterialsQty
+                            .CraftingRecipeGroups(I).Recipes(J).Materials(k).ObjNumber = Reader.ReadInt
+                            .CraftingRecipeGroups(I).Recipes(J).Materials(k).Amount = Reader.ReadInt
+                        Next k
+                    End If
+                Next J
+            End If
+            
+        Next I
+
+    End With
 
 End Sub
 
-''
-' Handles the BlacksmithArmors message.
-
-Private Sub HandleBlacksmithArmors()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    Dim Count As Integer
-    Dim MatCount As Integer
-    Dim I As Long
-    Dim J As Long
-    Dim k As Long
-    
-    Count = Reader.ReadInt16()
-    
-    ReDim ArmadurasHerrero(Count) As tItemsConstruibles
-    
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
-            .StationRecipeIndex = Reader.ReadInt16()
-            .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
-            .Name = GameMetadata.Objs(.ObjIndex).Name
-            MatCount = Reader.ReadInt16()
-            ReDim .CraftItem(1 To MatCount)
-            For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = Reader.ReadInt16()
-                .CraftItem(k).Amount = Reader.ReadInt16()
-            Next k
-        End With
-    Next I
-
-End Sub
-
-''
-' Handles the CarpenterObjects message.
-
-Private Sub HandleCarpenterObjects()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-Dim IsInitialized As Boolean
-
-
-    Dim Count As Integer
-    Dim MatCount As Integer
-    Dim I As Long
-    Dim J As Long
-    Dim k As Long
-    
-    Count = Reader.ReadInt16()
-    
-    ReDim ObjCarpintero(Count) As tItemsConstruibles
-
-    For I = 1 To Count
-        With ObjCarpintero(I)
-            .StationRecipeIndex = Reader.ReadInt16()
-            .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
-            .Name = GameMetadata.Objs(.ObjIndex).Name
-            MatCount = Reader.ReadInt16()
-            ReDim .CraftItem(1 To MatCount)
-            For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = Reader.ReadInt16()
-                .CraftItem(k).Amount = Reader.ReadInt16()
-            Next k
-        End With
-    Next I
-
-End Sub
 
 ''
 ' Handles the RestOK message.
@@ -5021,6 +4938,8 @@ Private Sub HandleAccBankInit()
     Set AccBank(0) = New clsGraphicalInventory
     Set AccBank(1) = New clsGraphicalInventory
     
+    Load frmBancoAcc
+    
     AccBankGold = Reader.ReadInt32
     Call AccBank(0).Initialize(frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
@@ -5045,12 +4964,11 @@ Private Sub HandleAccBankInit()
                 .Valor, .Name, 0, .CanUse)
         End With
     Next I
+    frmBancoAcc.lblUserGld.Caption = AccBankGold
     
     'Set state and show form
     Comerciando = True
-    
-    frmBancoAcc.lblUserGld.Caption = AccBankGold
-    
+        
     frmBancoAcc.Show , frmMain
     If frmBancoAccPass.Visible = True Then Unload frmBancoAccPass
  
@@ -6049,59 +5967,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUseItem de Protocol.bas")
 End Sub
-
-''
-' Writes the "CraftBlacksmith" message to the outgoing data buffer.
-'
-' @param    item Index of the item to craft in the list sent by the server.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCraftBlacksmith(ByVal Item As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CraftBlacksmith" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.CraftBlacksmith)
-        
-        Call Writer.WriteInt16(Item)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftBlacksmith de Protocol.bas")
-End Sub
-
-''
-' Writes the "CraftCarpenter" message to the outgoing data buffer.
-'
-' @param    item Index of the item to craft in the list sent by the server.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCraftCarpenter(ByVal Item As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CraftCarpenter" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.CraftCarpenter)
-        
-        Call Writer.WriteInt16(Item)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftCarpenter de Protocol.bas")
-End Sub
-
 
 ''
 ' Writes the "WorkLeftClick" message to the outgoing data buffer.
@@ -12829,7 +12694,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
 
-Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationRecipeIndex As Integer)
+Public Sub WriteCraftItem(ByVal CraftingGroup As Byte, ByVal GroupRecipeIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 07/04/2017
@@ -12838,8 +12703,8 @@ Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationRecipeIndex As Int
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.CraftItem)
-        Call Writer.WriteInt8(Station)
-        Call Writer.WriteInt16(StationRecipeIndex)
+        Call Writer.WriteInt8(CraftingGroup)
+        Call Writer.WriteInt(GroupRecipeIndex)
     
     Call modNetwork.Send(False)
     
@@ -13584,10 +13449,13 @@ Public Sub WriteWorkerStore_Create(ByRef ItemsToCraft As tCurrentOpenStore)
     
     For I = 1 To ItemsToCraft.ItemsQty
         With ItemsToCraft.Items(I)
-        
-            Call Writer.WriteInt16(.RecipeNumber)
-            Call Writer.WriteInt32(.ConstructionPrice)
-            Call Writer.WriteInt32(.MaterialsPrice)
+            
+            Call Writer.WriteInt(.RecipeNumber)
+            Call Writer.WriteInt(.RecipeIndex)
+            Call Writer.WriteInt(.ConstructionPrice)
+            Call Writer.WriteInt(.MaterialsPrice)
+            Call Writer.WriteInt8(.SelectedCraftingGroup)
+            
             
         End With
         
@@ -13613,8 +13481,8 @@ Public Sub HandleWorkerStore()
     Select Case Reader.ReadInt8
         Case eWorkerStoreServerSubAction.ShowStore
             Call HandleWorkerStore_Show
-        Case eWorkerStoreServerSubAction.SendRecipes
-            Call HandleWorkerStore_GetWorkerRecipes
+        Case eWorkerStoreServerSubAction.OpenFormForCreation
+            Call HandleWorkerStore_OpenFormForCreation
         Case eWorkerStoreServerSubAction.OpenStore
             Call frmCraftingStore.SetStoreStatus(True)
         Case eWorkerStoreServerSubAction.ItemCrafted
@@ -13628,137 +13496,76 @@ Public Sub HandleWorkerStore_Show()
     Dim WorkerName As String
     Dim StoreType As Integer
     Dim ItemsQty As Integer
+    Dim I As Integer
     
+    Dim ItemNumber As Integer
+    Dim SelectedCraftingGroup As Byte
     
-    CurrentOpenStore.OwnerName = Reader.ReadString16
-    CurrentOpenStore.Type = Reader.ReadInt8
+    'CurrentOpenStore.OwnerName = Reader.ReadString16
+    WorkerName = Reader.ReadString16
+    'CurrentOpenStore.Type = Reader.ReadInt8
 
-    CurrentOpenStore.ItemsQty = Reader.ReadInt16
+    'CurrentOpenStore.ItemsQty = Reader.ReadInt16
+    ItemsQty = Reader.ReadInt16
     
-    If CurrentOpenStore.ItemsQty > 0 Then
-        Dim I As Integer
-        ReDim CurrentOpenStore.Items(1 To CurrentOpenStore.ItemsQty) As tCraftingStoreItem
-        
-        For I = 1 To CurrentOpenStore.ItemsQty
-            With CurrentOpenStore.Items(I)
-                .ItemNumber = Reader.ReadInt16
-                .RecipeNumber = Reader.ReadInt16
-                .ConstructionPrice = Reader.ReadInt32
-                .MaterialsPrice = Reader.ReadInt32
-                .MaterialsQty = Reader.ReadInt16
-                
-                If .MaterialsQty > 0 Then
-                    ReDim .Materials(1 To .MaterialsQty)
-                    Dim J As Integer
-                    
-                    For J = 1 To .MaterialsQty
-                        .Materials(J).ItemNumber = Reader.ReadInt16
-                        .Materials(J).Quantity = Reader.ReadInt16
-                    Next J
-                End If
-            End With
-            
-            
-        Next I
-        
+    If ItemsQty = 0 Then
+        PlayerData.CraftingRecipeGroupsQty = 0
+        Erase PlayerData.CraftingRecipeGroups
+        Exit Sub
     End If
     
+    ReDim PlayerData.CraftingRecipeGroups(1 To 1)
+    PlayerData.CraftingRecipeGroupsQty = 1
+   
+    PlayerData.CraftingRecipeGroups(1).TabTitle = "Objetos"
+    PlayerData.CraftingRecipeGroups(1).TabImage = "BotonItems"
+    
+    ReDim PlayerData.CraftingRecipeGroups(1).Recipes(1 To ItemsQty)
+    PlayerData.CraftingRecipeGroups(1).RecipesQty = ItemsQty
+    
+    For I = 1 To ItemsQty
+        With PlayerData.CraftingRecipeGroups(1).Recipes(I)
+            .ObjNumber = Reader.ReadInt16
+            .RecipeIndex = Reader.ReadInt16
+            .ConstructionPrice = Reader.ReadInt16
+            .MaterialsPrice = Reader.ReadInt16
+            .SelectedCraftingGroup = Reader.ReadInt8
+            
+            .MaterialsQty = Reader.ReadInt16
+            If .MaterialsQty > 0 Then
+                ReDim .Materials(1 To .MaterialsQty)
+                Dim J As Integer
+                
+                For J = 1 To .MaterialsQty
+                    .Materials(J).ObjNumber = Reader.ReadInt16
+                    .Materials(J).Amount = Reader.ReadInt16
+                Next J
+            End If
+        End With
+    Next I
+    
+    Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
-    Call frmCraftingStore.SetStoreMode(True)
-    Call frmCraftingStore.RefreshInventories
+    Call frmCraftingStore.SetStoreMode(True, WorkerName)
+    'Call frmCraftingStore.RefreshInventories
+    Call frmCraftingStore_History.CleanControls
 
+    
     
     
 End Sub
 
-Public Sub HandleWorkerStore_GetWorkerRecipes()
+Public Sub HandleWorkerStore_OpenFormForCreation() 'GetWorkerRecipes()
     Dim WorkerName As String
     Dim StoreType As Integer
     Dim ItemsQty As Integer
     Dim I As Integer
     Dim J As Integer
-
-    ' Blacksmith Weapons
-    CraftingStoreWeapons.ItemsQty = Reader.ReadInt16
-    If CraftingStoreWeapons.ItemsQty > 0 Then
-        ReDim CraftingStoreWeapons.Items(1 To CraftingStoreWeapons.ItemsQty) As tCraftingStoreItem
-        
-        ' Blacksmith Weapons
-        For I = 1 To CraftingStoreWeapons.ItemsQty
-            With CraftingStoreWeapons.Items(I)
-                .RecipeNumber = Reader.ReadInt16
-                .ItemNumber = Reader.ReadInt16
-                
-                .MaterialsQty = Reader.ReadInt16
-                
-                If .MaterialsQty > 0 Then
-                    ReDim .Materials(1 To .MaterialsQty)
-                    
-                    For J = 1 To .MaterialsQty
-                        .Materials(J).ItemNumber = Reader.ReadInt16
-                        .Materials(J).Quantity = Reader.ReadInt16
-                    Next J
-                End If
-            End With
-
-        Next I
-    End If
     
-    ' Blacksmith Armors
-    CraftingStoreArmors.ItemsQty = Reader.ReadInt16
-    If CraftingStoreArmors.ItemsQty > 0 Then
-        ReDim CraftingStoreArmors.Items(1 To CraftingStoreArmors.ItemsQty) As tCraftingStoreItem
-        
-        ' Blacksmith Weapons
-        For I = 1 To CraftingStoreArmors.ItemsQty
-            With CraftingStoreArmors.Items(I)
-                .RecipeNumber = Reader.ReadInt16
-                .ItemNumber = Reader.ReadInt16
-                
-                .MaterialsQty = Reader.ReadInt16
-                
-                If .MaterialsQty > 0 Then
-                    ReDim .Materials(1 To .MaterialsQty)
-                    
-                    For J = 1 To .MaterialsQty
-                        .Materials(J).ItemNumber = Reader.ReadInt16
-                        .Materials(J).Quantity = Reader.ReadInt16
-                    Next J
-                End If
-            End With
-
-        Next I
-    End If
-    
-    ' Carpentry items
-    CraftingStoreCarpentry.ItemsQty = Reader.ReadInt16
-    If CraftingStoreCarpentry.ItemsQty > 0 Then
-        ReDim CraftingStoreCarpentry.Items(1 To CraftingStoreCarpentry.ItemsQty) As tCraftingStoreItem
-        
-        ' Blacksmith Weapons
-        For I = 1 To CraftingStoreCarpentry.ItemsQty
-            With CraftingStoreCarpentry.Items(I)
-                .RecipeNumber = Reader.ReadInt16
-                .ItemNumber = Reader.ReadInt16
-                
-                .MaterialsQty = Reader.ReadInt16
-                
-                If .MaterialsQty > 0 Then
-                    ReDim .Materials(1 To .MaterialsQty)
-                    
-                    For J = 1 To .MaterialsQty
-                        .Materials(J).ItemNumber = Reader.ReadInt16
-                        .Materials(J).Quantity = Reader.ReadInt16
-                    Next J
-                End If
-            End With
-
-        Next I
-    End If
-    
+    Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
-    Call frmCraftingStore.SetStoreMode(False)
-    Call frmCraftingStore.DrawBlacksmithWeapons
+    Call frmCraftingStore.SetStoreMode(False, vbNullString)
+
     Call frmCraftingStore_History.CleanControls
 
 End Sub

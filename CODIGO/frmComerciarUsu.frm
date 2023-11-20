@@ -1,6 +1,5 @@
 VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
@@ -18,14 +17,59 @@ Begin VB.Form frmComerciarUsu
    ScaleWidth      =   665
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin ArgentumOCX.MyPicture picInvOroProp 
-      Height          =   510
-      Left            =   3450
+   Begin ARGENTUM.AOPictureBox picInvOfertaOtro 
+      Height          =   2880
+      Left            =   6975
+      TabIndex        =   8
+      Top             =   5040
+      Width           =   2400
+      _ExtentX        =   4233
+      _ExtentY        =   5080
+   End
+   Begin ARGENTUM.AOPictureBox picInvOroOfertaOtro 
+      Height          =   480
+      Left            =   5610
       TabIndex        =   7
+      Top             =   5040
+      Width           =   960
+      _ExtentX        =   1693
+      _ExtentY        =   847
+   End
+   Begin ARGENTUM.AOPictureBox picInvOfertaProp 
+      Height          =   2880
+      Left            =   6960
+      TabIndex        =   6
+      Top             =   930
+      Width           =   2430
+      _ExtentX        =   4286
+      _ExtentY        =   5080
+   End
+   Begin ARGENTUM.AOPictureBox picInvOroOfertaProp 
+      Height          =   510
+      Left            =   5610
+      TabIndex        =   5
       Top             =   930
       Width           =   990
-      _ExtentX        =   0
-      _ExtentY        =   0
+      _ExtentX        =   1746
+      _ExtentY        =   900
+   End
+   Begin ARGENTUM.AOPictureBox picInvOroProp 
+      Height          =   510
+      Left            =   3450
+      TabIndex        =   4
+      Top             =   930
+      Width           =   990
+      _ExtentX        =   1746
+      _ExtentY        =   900
+   End
+   Begin ARGENTUM.AOPictureBox picInvComercio 
+      Height          =   2880
+      Left            =   630
+      TabIndex        =   3
+      Top             =   945
+      Width           =   2430
+      _ExtentX        =   4286
+      _ExtentY        =   5080
    End
    Begin VB.TextBox txtAgregar 
       BackColor       =   &H00000000&
@@ -42,39 +86,10 @@ Begin VB.Form frmComerciarUsu
       ForeColor       =   &H00FFFFFF&
       Height          =   270
       Left            =   4500
-      TabIndex        =   6
+      TabIndex        =   1
       Text            =   "1"
       Top             =   2295
       Width           =   1035
-   End
-   Begin ArgentumOCX.MyPicture picInvOroOfertaOtro 
-      Height          =   480
-      Left            =   5610
-      TabIndex        =   5
-      Top             =   5040
-      Width           =   960
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture picInvOfertaOtro 
-      CausesValidation=   0   'False
-      Height          =   2880
-      Left            =   6975
-      TabIndex        =   4
-      Top             =   5040
-      Width           =   2400
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture picInvOfertaProp 
-      CausesValidation=   0   'False
-      Height          =   2880
-      Left            =   6960
-      TabIndex        =   3
-      Top             =   930
-      Width           =   2430
-      _ExtentX        =   0
-      _ExtentY        =   0
    End
    Begin VB.TextBox SendTxt 
       BackColor       =   &H00000000&
@@ -93,35 +108,16 @@ Begin VB.Form frmComerciarUsu
       Left            =   495
       MaxLength       =   160
       MultiLine       =   -1  'True
-      TabIndex        =   2
+      TabIndex        =   0
       TabStop         =   0   'False
       ToolTipText     =   "Chat"
       Top             =   7965
       Width           =   6060
    End
-   Begin ArgentumOCX.MyPicture picInvComercio 
-      CausesValidation=   0   'False
-      Height          =   2880
-      Left            =   630
-      TabIndex        =   1
-      Top             =   945
-      Width           =   2430
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture picInvOroOfertaProp 
-      Height          =   510
-      Left            =   5610
-      TabIndex        =   0
-      Top             =   930
-      Width           =   990
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
    Begin RichTextLib.RichTextBox CommerceConsole 
       Height          =   1620
       Left            =   495
-      TabIndex        =   8
+      TabIndex        =   2
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   6030
@@ -865,7 +861,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PrintCommerceMsg de frmComerciarUsu.frm")
 End Sub
 
-Public Function HasAnyItem(ByRef Inventory As clsGraphicalInventory) As Boolean
+Public Function HasAnyItem(ByRef inventory As clsGraphicalInventory) As Boolean
 On Error GoTo ErrHandler
   
 

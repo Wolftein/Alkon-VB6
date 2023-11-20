@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.UserControl ucQuestObjectives 
    ClientHeight    =   4830
    ClientLeft      =   0
@@ -8,14 +7,14 @@ Begin VB.UserControl ucQuestObjectives
    ScaleHeight     =   322
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   304
-   Begin ArgentumOCX.MyPicture Pic 
+   Begin ARGENTUM.AOPictureBox Pic 
       Height          =   4335
       Left            =   0
       TabIndex        =   0
       Top             =   0
       Width           =   3975
-      _ExtentX        =   7011
-      _ExtentY        =   7646
+      _extentx        =   7011
+      _extenty        =   7646
    End
 End
 Attribute VB_Name = "ucQuestObjectives"
@@ -93,7 +92,7 @@ Public Sub Initialize()
     
     With ControlConfiguration
         Set .ControlFont.Asset = FuentesJuego.Inventarios.Asset
-        .ControlFont.Color = FuentesJuego.Inventarios.Color
+        .ControlFont.color = FuentesJuego.Inventarios.color
         .ControlFont.Tamanio = FuentesJuego.Inventarios.Tamanio
         .SpaceBetweenItemAndText = 40
         .SpaceBetweenItems = 40
@@ -244,10 +243,10 @@ Public Sub SetItem(ByVal ObjectIndex As Long, ByVal Quantity As Long, ByVal Requ
     
 End Sub
 
-Private Function GetMiniFilePathOrNotFound(ByRef Folder As String, ByRef Filename As String) As String
+Private Function GetMiniFilePathOrNotFound(ByRef Folder As String, ByRef fileName As String) As String
     Dim PathToReturn  As String
     
-    GetMiniFilePathOrNotFound = Folder & Filename
+    GetMiniFilePathOrNotFound = Folder & fileName
     
     If FileExist(GetMiniFilePathOrNotFound, vbArchive) Then Exit Function
     
@@ -286,7 +285,7 @@ Public Sub DrawItems()
             If ItemList(Index).Quantity >= ItemList(Index).RequiredQuantity Then
                 FontColor = SUCCESS_FONT_COLOR
             Else
-                FontColor = .ControlFont.Color
+                FontColor = .ControlFont.color
             End If
             If ItemList(Index).RequirementType = eQuestRequirementType.CollectObject Then
                 DestinationRect.X1 = .MarginX + X + 16
@@ -296,7 +295,7 @@ Public Sub DrawItems()
                 
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, HandMaterial)
                 Call DrawGrhIndex(ItemList(Index).GrhIndex, .MarginX + X, .MarginY + Y, GetDepth(1, X, Y, 1), 0, &HFFFFFFFF)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, eRendererAlignmentLeftMiddle, .ControlFont, True)
                 Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
@@ -307,7 +306,7 @@ Public Sub DrawItems()
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, CreateMaterialWithTextureFromFile(ItemList(Index).NpcMiniatureFilePath))
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, KillCircleMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, eRendererAlignmentLeftMiddle, .ControlFont, True)
                 Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
@@ -317,7 +316,7 @@ Public Sub DrawItems()
                 DestinationRect.X2 = DestinationRect.X1 + 32
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, SwordMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, eRendererAlignmentLeftMiddle, .ControlFont, True)
                 Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Quantity & " / " & ItemList(Index).RequiredQuantity, FontColor, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
@@ -327,8 +326,8 @@ Public Sub DrawItems()
                 DestinationRect.X2 = DestinationRect.X1 + 32
                 DestinationRect.Y2 = DestinationRect.Y1 + 32
                 Call DrawMaterial(DestinationRect, SourceRect, GetDepth(1, X, Y, 2), 0, &HFFFFFFFF, TalkMaterial)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), "Hablar con:", .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
-                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.Color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 8, GetDepth(1, X, Y, 3), "Hablar con:", .ControlFont.color, eRendererAlignmentLeftMiddle, .ControlFont, True)
+                Call DrawText(.MarginX + X + .SpaceBetweenItemAndText, .MarginY + Y + 24, GetDepth(1, X, Y, 3), ItemList(Index).Description, .ControlFont.color, eRendererAlignmentLeftMiddle, .ControlFont, True)
             End If
             
         Next Index

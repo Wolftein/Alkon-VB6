@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmGuildQuestActive 
    BorderStyle     =   0  'None
    Caption         =   "Form1"
@@ -13,6 +12,24 @@ Begin VB.Form frmGuildQuestActive
    ScaleWidth      =   536
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
+   Begin ARGENTUM.AOPictureBox PicRewardsInventory 
+      Height          =   495
+      Left            =   1185
+      TabIndex        =   8
+      Top             =   3735
+      Width           =   2400
+      _ExtentX        =   4233
+      _ExtentY        =   873
+   End
+   Begin ARGENTUM.AOPictureBox PicInventory 
+      Height          =   1920
+      Left            =   1185
+      TabIndex        =   7
+      Top             =   1425
+      Width           =   2400
+      _ExtentX        =   4233
+      _ExtentY        =   3387
+   End
    Begin VB.TextBox TxtDepositQuantity 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -29,7 +46,7 @@ Begin VB.Form frmGuildQuestActive
       ForeColor       =   &H00FFFFFF&
       Height          =   220
       Left            =   2040
-      TabIndex        =   7
+      TabIndex        =   6
       Text            =   "1"
       Top             =   3480
       Width           =   735
@@ -47,24 +64,6 @@ Begin VB.Form frmGuildQuestActive
       Width           =   2580
       _ExtentX        =   4551
       _ExtentY        =   4551
-   End
-   Begin ArgentumOCX.MyPicture PicInventory 
-      Height          =   1920
-      Left            =   1185
-      TabIndex        =   6
-      Top             =   1425
-      Width           =   2400
-      _ExtentX        =   4233
-      _ExtentY        =   3387
-   End
-   Begin ArgentumOCX.MyPicture PicRewardsInventory 
-      Height          =   495
-      Left            =   1150
-      TabIndex        =   8
-      Top             =   3740
-      Width           =   2475
-      _ExtentX        =   4366
-      _ExtentY        =   873
    End
    Begin VB.Image ImgShowInventory 
       Height          =   525
@@ -186,7 +185,6 @@ Option Explicit
 
 Public cButtonCancelMission As clsGraphicalButton
 Public cButtonDepositItem As clsGraphicalButton
-'Public cButtonDepositAllItems As clsGraphicalButton
 
 Public cButtonShowInventory As clsGraphicalButton
 Public UserInventory As clsGraphicalInventory

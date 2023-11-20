@@ -49,8 +49,31 @@ Private FormActual As Form ' Form owner
 
 Private OverButton As Boolean 'Indicates wether the mouse is over the button or not
 Private Disabled As Boolean 'Indicates wether it's enabled or not
+'''
+Private InternalEventHandler As clsButtonEventHandler
+Private InternalIndex As Integer
 
-Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
+Public Property Get Name() As String
+    Name = ButtonHolder.Name
+End Property
+
+Public Property Get Index() As Integer
+    Index = InternalIndex
+End Property
+
+Public Property Let Index(NewIndex As Integer)
+    InternalIndex = NewIndex
+End Property
+
+Public Property Get EventHandler() As clsButtonEventHandler
+    Set EventHandler = InternalEventHandler
+End Property
+
+Public Property Set EventHandler(eh As clsButtonEventHandler)
+    Set InternalEventHandler = eh
+End Property
+'''
+Public Sub Initialize(ByRef imgButton As Variant, ByVal imgNormalPath As String, _
             ByVal imgRollOverPath As String, ByVal imgClickPath As String, ByRef Formulario As Form, _
             Optional ByVal imgDisabledPath As String, Optional ByVal StartDisabled As Boolean = False, _
             Optional ByVal MakeClickSound As Boolean = True, Optional ByVal ShowHandPointer As Boolean = True, _
@@ -62,7 +85,9 @@ Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
 '***************************************************
 On Error GoTo ErrHandler
   
-  
+    '''
+    Set InternalEventHandler = Nothing
+    '''
     Call CleanForTermination
     
     Set ButtonHolder = imgButton
@@ -107,10 +132,15 @@ Private Sub ButtonHolder_Click()
 On Error GoTo ErrHandler
   
     If Disabled Then Exit Sub
+    '''
+    If Not (InternalEventHandler Is Nothing) Then
+        Call InternalEventHandler.OnGraphicalButtonClick(Me)
+    End If
+
     If Not SoundClick Then Exit Sub
     
     Call Engine_Audio.PlayInterface(SND_CLICK)
-  
+    
   Exit Sub
   
 ErrHandler:

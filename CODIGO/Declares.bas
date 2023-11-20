@@ -53,12 +53,6 @@ Public InvComNpc As clsGraphicalInventory ' Inventario con los items que ofrece 
 Public InvOroComUsu(2) As clsGraphicalInventory  ' Inventarios de oro (ambos usuarios)
 Public InvOfferComUsu(1) As clsGraphicalInventory  ' Inventarios de ofertas (ambos usuarios)
 
-' Inventarios de quest
-Public InvQuest As clsGraphicalInventory
-Public invRequisitos As clsGraphicalInventory
-Public invRecompenzas As clsGraphicalInventory
-Public invNpcDestino As clsGraphicalInventory
-
 'Inventarios de herreria
 Public Const MAX_LIST_ITEMS As Byte = 7
 Public Const MAX_CRAFT_MATERIAL As Byte = 8
@@ -81,17 +75,12 @@ Public Type tCraftingStoreItemMaterial
     Quantity As Integer
 End Type
 
-Public Enum eCraftingStoreInventoryType
-    Weapons
-    Armors
-    Carpenter
-End Enum
-
 Public Type tCraftingStoreItem
-    SelectedInventoryType As eCraftingStoreInventoryType
+    SelectedCraftingGroup As Byte
     ConstructionPrice As Long
     MaterialsPrice As Long
     RecipeNumber As Integer
+    RecipeIndex As Integer
     ItemNumber As Integer
     MaterialsQty As Integer
     Materials() As tCraftingStoreItemMaterial
@@ -104,6 +93,7 @@ Public Type tCurrentOpenStore
     ItemsQty As Integer
     Items() As tCraftingStoreItem
 End Type
+
 
 Public WorkerStoreItemsToSell As tCurrentOpenStore
 Public CurrentOpenStore As tCurrentOpenStore
@@ -128,8 +118,8 @@ Public Const SND_NAVEGANDO As String = "50.wav"
 ' Interval for the default connection actions (account connect, char connect, char creation, etc)
 Public Const INT_ACTION As Integer = 1000
 
-Public MacroStation As Byte
-Public MacroBltIndex As Integer
+Public MacroCraftingGroup As Byte
+Public MacroCraftRecipeIndex As Integer
 
 Public Const CASPER_HEAD As Integer = 500
 Public Const FRAGATA_FANTASMAL As Integer = 87
@@ -240,11 +230,48 @@ Public Const bTorso = 6
 
 Public NumEscudosAnims As Integer
 
+
+' Crafting
+
+Public Type tCraftingRecipeMaterial
+    ObjNumber As Integer
+    Amount As Integer
+End Type
+
+Public Type tCrafgintRecipe
+    RecipeIndex As Integer
+    ObjNumber As Integer
+    
+    CraftingProbability As Byte
+    BlacksmithSkillNeeded As Byte
+    CarpenterSkillNeeded As Byte
+    
+    MaterialsPrice As Long
+    ConstructionPrice As Long
+    
+    SelectedCraftingGroup As Byte
+    
+    MaterialsQty As Integer
+    Materials() As tCraftingRecipeMaterial
+End Type
+
+Public Type tCraftingRecipeGroup
+    TabTitle As String
+    TabImage As String
+    OwnerName As String
+    ProfessionType As Byte
+   
+    RecipesQty As Integer
+    Recipes() As tCrafgintRecipe
+End Type
+
 Public ArmasHerrero() As tItemsConstruibles
 Public ArmadurasHerrero() As tItemsConstruibles
 Public ObjCarpintero() As tItemsConstruibles
 Public UpgradeHerrero() As tItemsConstruibles
 Public UpgradeCarpintero() As tItemsConstruibles
+
+
 
 Public UsaMacro As Boolean
 Public CnTd As Byte
@@ -332,6 +359,7 @@ Public Enum eSkill
     Domar = 15
     Proyectiles = 16
     Wrestling = 17
+    Sastreria = 18
 End Enum
 
 Public Enum eAtributos
@@ -796,6 +824,7 @@ Public UserShieldEqpSlot As Byte
 
 '<-------------------------NUEVO-------------------------->
 Public Comerciando As Boolean
+Public ViewingFormCantMove As Boolean
 Public MirandoForo As Boolean
 Public MirandoAsignarSkills As Boolean
 Public MirandoEstadisticas As Boolean
@@ -817,7 +846,7 @@ Public PetListQty As Integer
 Public UserEmail As String
 
 Public Const NUMCIUDADES As Byte = 5
-Public Const NUMSKILLS As Byte = 17
+Public Const NUMSKILLS As Byte = 18
 Public Const NUMATRIBUTOS As Byte = 5
 Public Const NumClases As Byte = 11
 Public Const EnabledClassesQty As Byte = 9
@@ -1140,6 +1169,9 @@ Public Type tPlayerData
     Race As eRaza
     
     Intervals As tPlayerIntervals
+    
+    CraftingRecipeGroups() As tCraftingRecipeGroup
+    CraftingRecipeGroupsQty As Integer
     
 End Type
 

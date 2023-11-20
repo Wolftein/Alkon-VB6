@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmCraftingStore 
    Appearance      =   0  'Flat
    BackColor       =   &H00E0E0E0&
@@ -13,10 +12,38 @@ Begin VB.Form frmCraftingStore
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
+   Palette         =   "frmCraftingStore.frx":0000
    ScaleHeight     =   6510
    ScaleWidth      =   10470
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin ARGENTUM.AOPictureBox picItemsToCraft 
+      Height          =   875
+      Left            =   5510
+      TabIndex        =   7
+      Top             =   4950
+      Width           =   3875
+      _ExtentX        =   6826
+      _ExtentY        =   1535
+   End
+   Begin ARGENTUM.AOPictureBox picRequiredMaterials 
+      Height          =   875
+      Left            =   600
+      TabIndex        =   6
+      Top             =   5260
+      Width           =   3875
+      _ExtentX        =   6826
+      _ExtentY        =   1535
+   End
+   Begin ARGENTUM.AOPictureBox picCraftableItems 
+      Height          =   3050
+      Left            =   600
+      TabIndex        =   5
+      Top             =   1870
+      Width           =   3890
+      _ExtentX        =   6853
+      _ExtentY        =   5371
+   End
    Begin VB.TextBox txtCraftingStoreOpenLabel 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -35,8 +62,8 @@ Begin VB.Form frmCraftingStore
       Height          =   735
       Left            =   480
       MultiLine       =   -1  'True
-      TabIndex        =   7
-      Text            =   "frmCraftingStore.frx":0000
+      TabIndex        =   4
+      Text            =   "frmCraftingStore.frx":10C7D
       Top             =   120
       Visible         =   0   'False
       Width           =   2655
@@ -49,7 +76,7 @@ Begin VB.Form frmCraftingStore
       ForeColor       =   &H00FFFFFF&
       Height          =   230
       Left            =   8140
-      TabIndex        =   6
+      TabIndex        =   3
       Text            =   "0"
       Top             =   2870
       Width           =   1140
@@ -62,37 +89,10 @@ Begin VB.Form frmCraftingStore
       ForeColor       =   &H00FFFFFF&
       Height          =   230
       Left            =   6110
-      TabIndex        =   4
+      TabIndex        =   2
       Text            =   "0"
       Top             =   2870
       Width           =   1140
-   End
-   Begin ArgentumOCX.MyPicture picRequiredMaterials 
-      Height          =   875
-      Left            =   600
-      TabIndex        =   1
-      Top             =   5260
-      Width           =   3875
-      _ExtentX        =   6826
-      _ExtentY        =   1535
-   End
-   Begin ArgentumOCX.MyPicture picItemsToCraft 
-      Height          =   875
-      Left            =   5510
-      TabIndex        =   5
-      Top             =   4950
-      Width           =   3875
-      _ExtentX        =   6826
-      _ExtentY        =   1535
-   End
-   Begin ArgentumOCX.MyPicture picCraftableItems 
-      Height          =   3050
-      Left            =   600
-      TabIndex        =   0
-      Top             =   1870
-      Width           =   3890
-      _ExtentX        =   6853
-      _ExtentY        =   5371
    End
    Begin VB.Image imgHistoryButton 
       Height          =   525
@@ -124,24 +124,6 @@ Begin VB.Form frmCraftingStore
       Top             =   3600
       Width           =   1230
    End
-   Begin VB.Image imgCarpentryButton 
-      Height          =   525
-      Left            =   3240
-      Top             =   1080
-      Width           =   1230
-   End
-   Begin VB.Image imgArmadurasButton 
-      Height          =   525
-      Left            =   1920
-      Top             =   1080
-      Width           =   1230
-   End
-   Begin VB.Image imgWeaponsButton 
-      Height          =   525
-      Left            =   600
-      Top             =   1080
-      Width           =   1230
-   End
    Begin VB.Label lblItemName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
@@ -149,7 +131,7 @@ Begin VB.Form frmCraftingStore
       ForeColor       =   &H00FF8080&
       Height          =   255
       Left            =   5880
-      TabIndex        =   3
+      TabIndex        =   1
       Top             =   1710
       Width           =   3255
    End
@@ -162,7 +144,7 @@ Begin VB.Form frmCraftingStore
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   3360
-      TabIndex        =   2
+      TabIndex        =   0
       Top             =   240
       Width           =   3735
    End
@@ -174,9 +156,17 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-Private cButtonWeapons As clsGraphicalButton
-Private cButtonArmors As clsGraphicalButton
-Private cButtonCarpentry As clsGraphicalButton
+Private Type tCraftableItem
+    CraftingGroup As Byte
+    RecipeIndex As Integer
+    GrhIndex As Integer
+    ObjIndex As Integer
+End Type
+
+Private TempCraftingRecipeGroups() As tCraftingRecipeGroup
+Private TempCraftingRecipeGroupsQty As Integer
+
+Private CraftableItemsSelected() As tCraftableItem
 
 Private cButtonAddRecipe As clsGraphicalButton
 Private cButtonCraft As clsGraphicalButton
@@ -197,7 +187,12 @@ Attribute InvMaterialsRequired.VB_VarHelpID = -1
 Public WithEvents InvItemsToCraft As clsGraphicalInventory
 Attribute InvItemsToCraft.VB_VarHelpID = -1
 
-Private SelectedInventoryType As eCraftingStoreInventoryType
+Private WithEvents TabEventHandler As clsButtonEventHandler
+Attribute TabEventHandler.VB_VarHelpID = -1
+
+Private PicTabs() As VB.Image 'Picture boxes.
+Private cPicTabs() As clsGraphicalButton
+Private SelectedCraftingGroup As Byte
 
 Const MAX_ITEMS As Integer = 100
 Const MAX_ITEMS_MATERIALS As Integer = 20
@@ -205,36 +200,36 @@ Const MAX_ITEMS_TO_CRAFT As Byte = 20
 Const MAX_PRICE As Long = 10000000
 
 
-Private SelectedItemNumber As Integer
+Private SelectedObjNumber As Integer
 Private SelectedRecipeNumber As Integer
+Private SelectedRecipeIndex As Integer
 
 Dim CustomerMode As Boolean
 Dim IsStoreOpen As Boolean
 
 
 Public Sub ShowCraftingStoreData()
-    'Erase ItemsToCraft
 
-    'ItemsToCraft = Items
-
-    'OwnerName = SetStoreOwnerName
-    'StoreType = SetStoreType
-    
     lblWorkerName.Caption = CurrentOpenStore.OwnerName
     
 End Sub
 
 Private Sub CloseWindow()
-    SelectedItemNumber = 0
+    ViewingFormCantMove = False
+    
+    SelectedObjNumber = 0
     SelectedRecipeNumber = 0
+    SelectedRecipeIndex = 0
     
     Call CleanMetadata
+    
     
     Unload Me
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then Call CloseWindow
+    
 End Sub
 
 Private Sub Form_Load()
@@ -243,20 +238,22 @@ Private Sub Form_Load()
     
     Call InitInventories
     
+    Call LoadTabButtons
+    
+    If InvCraftableItems.MaxObjs > 0 Then Call InvCraftableItems.SelectItem(1)
+    
     Call picCraftableItems_Click
     
     Call modCustomCursors.SetFormCursorDefault(Me)
+    
+    ViewingFormCantMove = True
 End Sub
 
 Public Sub InitUI()
 
     Dim ImgPath As String
-    
-    'Me.KeyPreview = True
-
     Set cForm = New clsFormMovementManager
     cForm.Initialize Me, , False
-    
     
     txtCraftingStoreOpenLabel.Width = picCraftableItems.Width
     txtCraftingStoreOpenLabel.Height = picCraftableItems.Height
@@ -265,10 +262,6 @@ Public Sub InitUI()
     txtCraftingStoreOpenLabel.Visible = False
     
     Set LastButtonPressed = New clsGraphicalButton
-    
-    Set cButtonWeapons = New clsGraphicalButton
-    Set cButtonArmors = New clsGraphicalButton
-    Set cButtonCarpentry = New clsGraphicalButton
     
     Set cButtonAddRecipe = New clsGraphicalButton
     Set cButtonCraft = New clsGraphicalButton
@@ -279,10 +272,6 @@ Public Sub InitUI()
     
     ImgPath = DirInterfaces & SELECTED_UI
     Set Me.Picture = LoadPicture(ImgPath & "VentanaSelfWorker.jpg")
-    
-    Call cButtonWeapons.Initialize(imgWeaponsButton, ImgPath & "BotonSelfWorker_Armas.jpg", ImgPath & "BotonSelfWorker_Armas.jpg", ImgPath & "BotonSelfWorker_Armas.jpg", Me, ImgPath & "BotonSelfWorker_Armas.jpg")
-    Call cButtonArmors.Initialize(imgArmadurasButton, ImgPath & "BotonSelfWorker_Armaduras.jpg", ImgPath & "BotonSelfWorker_Armaduras.jpg", ImgPath & "BotonSelfWorker_Armaduras.jpg", Me, ImgPath & "BotonSelfWorker_Armaduras.jpg")
-    Call cButtonCarpentry.Initialize(imgCarpentryButton, ImgPath & "BotonSelfWorker_Carpinteria.jpg", ImgPath & "BotonSelfWorker_Carpinteria.jpg", ImgPath & "BotonSelfWorker_Carpinteria.jpg", Me, ImgPath & "BotonSelfWorker_Carpinteria.jpg")
     
     Call cButtonAddRecipe.Initialize(imgAddRecipeToCraftButton, ImgPath & "BotonSelfWorker_Agregar.jpg", ImgPath & "BotonSelfWorker_Agregar.jpg", ImgPath & "BotonSelfWorker_Agregar.jpg", Me, ImgPath & "BotonSelfWorker_Agregar.jpg")
     Call cButtonCraft.Initialize(imgCraftButton, ImgPath & "BotonSelfWorker_Construir.jpg", ImgPath & "BotonSelfWorker_Construir.jpg", ImgPath & "BotonSelfWorker_Construir.jpg", Me, ImgPath & "BotonSelfWorker_Construir.jpg")
@@ -317,8 +306,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitInventories de frmCraftingStore.frm")
 End Sub
 
-Public Sub SetStoreMode(ByVal IsCustomer As Boolean)
+Public Sub SetStoreMode(ByVal IsCustomer As Boolean, ByRef StoreOwnerName As String)
     CustomerMode = IsCustomer
+    lblWorkerName.Caption = StoreOwnerName
     
     Call InitControls
 End Sub
@@ -328,15 +318,17 @@ Public Sub SetStoreStatus(ByVal OpenState As Boolean)
     picCraftableItems.Visible = Not OpenState
     txtCraftingStoreOpenLabel.Visible = OpenState
     
-    imgWeaponsButton.Enabled = Not OpenState
-    imgCarpentryButton.Enabled = Not OpenState
-    imgArmadurasButton.Enabled = Not OpenState
-    
     imgAddRecipeToCraftButton.Visible = Not OpenState
     imgOpenStoreButton.Visible = Not OpenState
     
     imgHistoryButton.Visible = OpenState
     
+    Dim I As Integer
+    For I = 1 To PlayerData.CraftingRecipeGroupsQty
+        PicTabs(I).Visible = Not OpenState
+    Next I
+    
+    Call frmCraftingStore.CleanInventories(False)
     IsStoreOpen = OpenState
     
 End Sub
@@ -345,9 +337,7 @@ Public Sub InitControls()
 On Error GoTo ErrHandler
     
     If CustomerMode Then
-        imgWeaponsButton.Visible = False
-        imgArmadurasButton.Visible = False
-        imgCarpentryButton.Visible = False
+
         picItemsToCraft.Visible = False
     
         txtConstructionPrice.Enabled = False
@@ -361,9 +351,6 @@ On Error GoTo ErrHandler
         imgHistoryButton.Visible = False
         
     Else
-        imgWeaponsButton.Visible = True
-        imgArmadurasButton.Visible = True
-        imgCarpentryButton.Visible = True
         
         txtConstructionPrice.Enabled = True
         
@@ -378,8 +365,6 @@ On Error GoTo ErrHandler
         imgOpenStoreButton.Visible = False
         lblWorkerName.Visible = False
         
-
-
     End If
         
     Exit Sub
@@ -484,7 +469,7 @@ Private Sub ImgClose_Click()
 End Sub
 
 Private Sub imgAddRecipeToCraftButton_Click()
-    If SelectedItemNumber <= 0 Or SelectedRecipeNumber <= "0" Then Exit Sub
+    If SelectedRecipeIndex <= 0 Or SelectedRecipeNumber <= 0 Or SelectedCraftingGroup <= 0 Then Exit Sub
     
     If Not IsNumeric(txtConstructionPrice.text) Or Not IsNumeric(txtMaterialsPrice.text) Then Exit Sub
     
@@ -493,61 +478,32 @@ Private Sub imgAddRecipeToCraftButton_Click()
         Exit Sub
     End If
     
-    If Not CheckMaterialsInInventory(SelectedRecipeNumber) Then
+    If Not CheckMaterialsInInventory(SelectedCraftingGroup, SelectedRecipeIndex) Then
         Call frmMessageBox.ShowMessage("No tienes los materiales necesarios para construir este objeto.")
         Exit Sub
     End If
     
-    Call AddRecipeToCraftingList(SelectedRecipeNumber, SelectedItemNumber, CLng(txtConstructionPrice.text), CLng(txtMaterialsPrice.text), SelectedInventoryType)
+    Call AddRecipeToCraftingList(SelectedCraftingGroup, SelectedRecipeIndex, SelectedRecipeNumber, SelectedObjNumber, CLng(txtConstructionPrice.text), CLng(txtMaterialsPrice.text))
 End Sub
 
-Private Sub GetSelectedInventory(ByVal SelectedInventoryType As eCraftingStoreInventoryType, ByRef SelectedInventory As tCurrentOpenStore)
 
-    Select Case SelectedInventoryType
-        Case eCraftingStoreInventoryType.Weapons
-            SelectedInventory = CraftingStoreWeapons
-        Case eCraftingStoreInventoryType.Armors
-            SelectedInventory = CraftingStoreArmors
-        Case eCraftingStoreInventoryType.Carpenter
-            SelectedInventory = CraftingStoreCarpentry
-    End Select
-    
-End Sub
-
-Private Function CheckMaterialsInInventory(ByVal SelectedRecipe As Integer) As Boolean
+Private Function CheckMaterialsInInventory(ByVal CraftingGroup As Byte, ByVal RecipeIndex As Integer) As Boolean
     
     Dim I As Integer, J As Integer
-    Dim ItemCantFound As Integer
+    Dim ItemQtyFound As Integer
 
     Dim ObjList As tCurrentOpenStore
-
-    Call GetSelectedInventory(SelectedInventoryType, ObjList)
-    
-    ' Find recipe index from the list
-    Dim RecipeIndexInList As Integer
-    For I = 1 To ObjList.ItemsQty
-        
-        If ObjList.Items(I).RecipeNumber = SelectedRecipe Then
-            RecipeIndexInList = I
-            Exit For
-        End If
-    Next I
-    
-    If RecipeIndexInList = 0 Then
-        CheckMaterialsInInventory = False
-    End If
-
-    With ObjList.Items(RecipeIndexInList)
+    With PlayerData.CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex)
         For I = 1 To .MaterialsQty
-            ItemCantFound = 0
+            ItemQtyFound = 0
             
             For J = 1 To Inventario.MaxObjs
-                If Inventario.ObjIndex(J) = .Materials(I).ItemNumber Then
-                    ItemCantFound = ItemCantFound + Inventario.Amount(J)
+                If Inventario.ObjIndex(J) = .Materials(I).ObjNumber Then
+                    ItemQtyFound = ItemQtyFound + Inventario.Amount(J)
                 End If
             Next J
             
-            If ItemCantFound < .Materials(I).Quantity Then
+            If ItemQtyFound < .Materials(I).Amount Then
                 CheckMaterialsInInventory = False
                 Exit Function
             End If
@@ -561,54 +517,32 @@ End Function
 
 
 
-Private Sub imgArmadurasButton_Click()
-    Call CleanItemSelectedData(CustomerMode)
-    Call DrawInventory(eCraftingStoreInventoryType.Armors)
-    Call ChangeDetailsContainerVisibility(CustomerMode, False)
-End Sub
-
-Private Sub imgCarpentryButton_Click()
-    Call CleanItemSelectedData(CustomerMode)
-    Call DrawInventory(eCraftingStoreInventoryType.Carpenter)
-    Call ChangeDetailsContainerVisibility(CustomerMode, False)
-End Sub
-
 Private Sub imgHistoryButton_Click()
     Call frmCraftingStore_History.Show(vbModeless, frmCraftingStore)
 End Sub
 
-Private Sub imgWeaponsButton_Click()
-    Call CleanItemSelectedData(CustomerMode)
-    Call DrawInventory(eCraftingStoreInventoryType.Weapons)
-    Call ChangeDetailsContainerVisibility(CustomerMode, False)
-End Sub
 
 Private Sub imgCraftButton_Click()
-    If SelectedItemNumber <= 0 Or SelectedRecipeNumber <= 0 Then Exit Sub
+    If SelectedObjNumber <= 0 Or SelectedRecipeNumber <= 0 Then Exit Sub
     
     Call WriteWorkerStore_CraftItem(InvCraftableItems.SelectedItem)
 End Sub
 
 Private Sub imgOpenStoreButton_Click()
 
-    If WorkerStoreItemsToSell.ItemsQty <= 0 Then Exit Sub
+    'If WorkerStoreItemsToSell.ItemsQty <= 0 Then Exit Sub
 
     Call WriteWorkerStore_Create(WorkerStoreItemsToSell)
     
 End Sub
 
 
-Private Sub DrawInventory(ByVal SelectedInventory As eCraftingStoreInventoryType)
-
-    Select Case SelectedInventory
-        Case eCraftingStoreInventoryType.Weapons
-            Call DrawBlacksmithWeapons
-        Case eCraftingStoreInventoryType.Armors
-            Call DrawBlacksmithArmors
-        Case eCraftingStoreInventoryType.Carpenter
-            Call DrawCarpenterItems
-    End Select
+Private Sub DrawInventory()
     
+End Sub
+
+Private Sub imgWeaponsButton_Click()
+
 End Sub
 
 Private Sub picCraftableItems_Click()
@@ -619,9 +553,11 @@ Private Sub picCraftableItems_Click()
     txtConstructionPrice.Visible = True
     txtMaterialsPrice.Visible = True
     lblItemName.Visible = True
-        
+
+    txtConstructionPrice.text = 0
+    txtMaterialsPrice.text = 0
+    
     If InvCraftableItems.SelectedItem < 1 Then
-        Call CleanItemSelectedData(CustomerMode)
         Exit Sub
     End If
         
@@ -631,41 +567,39 @@ Private Sub picCraftableItems_Click()
         
     Dim I As Integer
     
-    Dim SelectedObjNumber As Integer
     Dim IteratingObjNumber As Integer
+
+    TempCraftingRecipeGroups = PlayerData.CraftingRecipeGroups
+    TempCraftingRecipeGroupsQty = PlayerData.CraftingRecipeGroupsQty
     
-    Dim ObjList As tCurrentOpenStore
-    
-    If CustomerMode Then
-        ObjList = CurrentOpenStore
-    Else
-        Call GetSelectedInventory(SelectedInventoryType, ObjList)
-    End If
-    
-    SelectedObjNumber = ObjList.Items(InvCraftableItems.SelectedItem).ItemNumber
+    SelectedObjNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).ObjNumber
+    SelectedRecipeNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).RecipeIndex
+    SelectedRecipeIndex = InvCraftableItems.SelectedItem
     
     lblItemName.Caption = GameMetadata.Objs(SelectedObjNumber).Name
-    
-    ' Set the current selection so we don't have to inspect which bag of items to get the data from.
-    SelectedItemNumber = ObjList.Items(InvCraftableItems.SelectedItem).ItemNumber
-    SelectedRecipeNumber = ObjList.Items(InvCraftableItems.SelectedItem).RecipeNumber
-    
-    For I = 1 To ObjList.Items(InvCraftableItems.SelectedItem).MaterialsQty
-                
-        With ObjList.Items(InvCraftableItems.SelectedItem).Materials(I)
+    For I = 1 To TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).MaterialsQty
+        With TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).Materials(I)
             
-            If .ItemNumber <> 0 Then
+            If .ObjNumber <> 0 Then
     
-                Call InvMaterialsRequired.SetItem(I, .ItemNumber, _
-                    .Quantity, False, GameMetadata.Objs(.ItemNumber).GrhIndex, _
+                Call InvMaterialsRequired.SetItem(I, .ObjNumber, _
+                    .Amount, False, GameMetadata.Objs(.ObjNumber).GrhIndex, _
                     0, 0, 0, 0, 0, _
-                    0, GameMetadata.Objs(.ItemNumber).Name, 0, True)
+                    0, GameMetadata.Objs(.ObjNumber).Name, 0, True)
    
             End If
             
         End With
     Next I
-        
+    
+    ' If the store is being viewed by the a customer, then selecting an item should display the prices received by the server
+    If CustomerMode Then
+        txtConstructionPrice.text = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).ConstructionPrice
+        txtMaterialsPrice.text = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).MaterialsPrice
+        Call InvMaterialsRequired.DrawInventory
+        Exit Sub
+    End If
+
     ' Check if the item already exists in the list of items added to the store
     ' and show the price that was previously set.
     Dim ItemToSelIndex As Integer
@@ -678,12 +612,11 @@ Private Sub picCraftableItems_Click()
         End If
     Next I
     
-    If ItemToSelIndex = 0 Then
-        txtConstructionPrice.text = ObjList.Items(InvCraftableItems.SelectedItem).ConstructionPrice
-        txtMaterialsPrice.text = ObjList.Items(InvCraftableItems.SelectedItem).MaterialsPrice
-        Call InvItemsToCraft.DeselectItem
-    Else
+    If ItemToSelIndex > 0 Then
         Call InvItemsToCraft.SelectItem(I)
+        Call InvItemsToCraft.DrawInventory
+    Else
+        Call InvItemsToCraft.DeselectItem
     End If
     
     Call InvMaterialsRequired.DrawInventory
@@ -699,53 +632,12 @@ Private Sub CleanItemSelectedData(ByVal CustomerMode As Boolean)
         
         Call ChangeDetailsContainerVisibility(CustomerMode, False)
         
-        SelectedItemNumber = 0
         SelectedRecipeNumber = 0
+        SelectedRecipeIndex = 0
 End Sub
 
 
-Public Sub DrawBlacksmithWeapons()
-    Dim I As Integer
-    Call CleanInventories(False)
-    
-    For I = 1 To CraftingStoreWeapons.ItemsQty
-        With CraftingStoreWeapons.Items(I)
-            Call AddItemToInventory(.ItemNumber, .ConstructionPrice, I)
-        End With
-    Next I
-    
-    SelectedInventoryType = eCraftingStoreInventoryType.Weapons
-End Sub
-
-Public Sub DrawBlacksmithArmors()
-    Dim I As Integer
-    Call CleanInventories(False)
-    
-    For I = 1 To CraftingStoreArmors.ItemsQty
-        With CraftingStoreArmors.Items(I)
-            Call AddItemToInventory(.ItemNumber, .ConstructionPrice, I)
-        End With
-    Next I
-    
-    SelectedInventoryType = eCraftingStoreInventoryType.Armors
-End Sub
-
-Public Sub DrawCarpenterItems()
-    Dim I As Integer
-    Call CleanInventories(False)
-    
-    For I = 1 To CraftingStoreCarpentry.ItemsQty
-        With CraftingStoreCarpentry.Items(I)
-            Call AddItemToInventory(.ItemNumber, .ConstructionPrice, I)
-        End With
-    Next I
-    
-    SelectedInventoryType = eCraftingStoreInventoryType.Carpenter
-End Sub
-
-
-Public Sub AddRecipeToCraftingList(ByVal RecipeNumber As Integer, ByVal ItemNumber As Integer, ByVal CraftingPrice As Long, ByVal MaterialsPrice As Long, _
-                                    ByVal SelectedInventoryType As eCraftingStoreInventoryType)
+Public Sub AddRecipeToCraftingList(ByVal RecipeGroup As Byte, ByVal RecipeIndex As Integer, ByVal RecipeNumber As Integer, ByVal ItemNumber As Integer, ByVal CraftingPrice As Long, ByVal MaterialsPrice As Long)
        
     Dim I As Integer
     Dim ItemExists As Boolean
@@ -762,7 +654,6 @@ Public Sub AddRecipeToCraftingList(ByVal RecipeNumber As Integer, ByVal ItemNumb
         Next I
     End If
     
-    
     If Not ItemExists Then
         WorkerStoreItemsToSell.ItemsQty = WorkerStoreItemsToSell.ItemsQty + 1
         ReDim Preserve WorkerStoreItemsToSell.Items(1 To WorkerStoreItemsToSell.ItemsQty)
@@ -770,13 +661,13 @@ Public Sub AddRecipeToCraftingList(ByVal RecipeNumber As Integer, ByVal ItemNumb
         With WorkerStoreItemsToSell.Items(WorkerStoreItemsToSell.ItemsQty)
             .ConstructionPrice = CraftingPrice
             .MaterialsPrice = MaterialsPrice
-            .ItemNumber = ItemNumber
             .RecipeNumber = RecipeNumber
-            .SelectedInventoryType = SelectedInventoryType
+            .SelectedCraftingGroup = RecipeGroup
+            .RecipeIndex = RecipeIndex
+            .ItemNumber = PlayerData.CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).ObjNumber
         End With
     
     End If
-    
     
     Call InvItemsToCraft.DeselectItem
     Call InvItemsToCraft.ClearAllSlots
@@ -806,51 +697,24 @@ End Sub
 
 
 Private Sub picItemsToCraft_Click()
-   
-    Dim CurrentSelectedInventory As tCurrentOpenStore
-    Dim I As Integer
-    
+
     If InvItemsToCraft.SelectedItem = 0 Then
-        If CustomerMode Then
-            Call CleanItemSelectedData(CustomerMode)
-        End If
-        
         Exit Sub
     End If
-            
-    ' First select the right inventory
-    Call DrawInventory(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).SelectedInventoryType)
     
-    Call GetSelectedInventory(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).SelectedInventoryType, CurrentSelectedInventory)
-        
-        
-    For I = 1 To CurrentSelectedInventory.ItemsQty
-        If CurrentSelectedInventory.Items(I).RecipeNumber = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).RecipeNumber Then
-            Dim SelectedConstructionPrice As Long, SelectedMaterialPrice As Long
-            Dim CurrentSelectedItem As Integer
-            
-                        
-            SelectedConstructionPrice = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).ConstructionPrice
-            SelectedMaterialPrice = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).MaterialsPrice
-            CurrentSelectedItem = InvItemsToCraft.SelectedItem
-            
-            ' Select the item in the list of recipes and set the prices that are currently used.
-            Call InvCraftableItems.SelectItem(I)
-            
-            Call picCraftableItems_Click
-                        
-            txtConstructionPrice.text = SelectedConstructionPrice
-            txtMaterialsPrice.text = SelectedMaterialPrice
-            
-            Call InvItemsToCraft.SelectItem(CurrentSelectedItem)
-            Call InvItemsToCraft.DrawInventory
+    txtConstructionPrice.text = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).ConstructionPrice
+    txtMaterialsPrice.text = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).MaterialsPrice
 
-            Exit Sub
-                        
-        End If
-    Next I
-      
+    If Not IsStoreOpen Then
+        Call RenderList(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).SelectedCraftingGroup, 1)
+    End If
+    
+    Call InvCraftableItems.SelectItem(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).RecipeIndex)
+    
+    Call picCraftableItems_Click
+    
 End Sub
+
 
 Private Sub txtConstructionPrice_Change()
     Call ValidateMaxValue(txtConstructionPrice)
@@ -907,4 +771,120 @@ Public Sub ChangeDetailsContainerVisibility(ByVal CustomerMode As Boolean, ByVal
         
     lblItemName.Visible = Visibility
     
+End Sub
+
+
+Public Sub LoadTabButtons()
+    
+    Dim I As Integer
+    Dim ControlStartLeft As Integer
+    Dim ImgPath As String
+    Dim ButtonImagePath As String
+    
+    Dim SeparatorWidth As Integer
+    Dim AllButtonsSize As Long
+    
+    ImgPath = DirInterfaces & SELECTED_UI
+    
+    If PlayerData.CraftingRecipeGroupsQty <= 0 Then Exit Sub
+    
+    ReDim PicTabs(1 To PlayerData.CraftingRecipeGroupsQty)
+    ReDim cPicTabs(1 To PlayerData.CraftingRecipeGroupsQty)
+    
+    ControlStartLeft = 0
+    Dim TmpImage As Image
+    
+    Set TabEventHandler = New clsButtonEventHandler
+    
+    For I = 1 To PlayerData.CraftingRecipeGroupsQty
+        
+        Set PicTabs(I) = Controls.Add("VB.Image", "pictab_" & I)
+        If Not (VarType(PicTabs(I)) <> vbObject) Then Load PicTabs(I)
+        
+        ButtonImagePath = ImgPath & PlayerData.CraftingRecipeGroups(I).TabImage & ".jpg"
+        If FileExist(ButtonImagePath, vbArchive) Then
+            
+            Set cPicTabs(I) = New clsGraphicalButton
+            Call cPicTabs(I).Initialize(PicTabs(I), ButtonImagePath, ButtonImagePath, ButtonImagePath, Me, ButtonImagePath)
+            Set cPicTabs(I).EventHandler = TabEventHandler
+            cPicTabs(I).Index = I
+            
+        End If
+        PicTabs(I).Left = ControlStartLeft
+        PicTabs(I).Top = 1080
+        PicTabs(I).Visible = True
+        
+        
+        AllButtonsSize = AllButtonsSize + PicTabs(I).Width
+        
+        ControlStartLeft = ControlStartLeft + PicTabs(I).Width + 10
+    Next I
+
+    Dim tmp As Integer
+    Dim StartPosition As Integer
+    StartPosition = (Me.ScaleWidth - AllButtonsSize) / 2
+    SeparatorWidth = 20
+    
+    For I = 1 To PlayerData.CraftingRecipeGroupsQty
+        PicTabs(I).Left = StartPosition
+        StartPosition = StartPosition + PicTabs(I).Width + SeparatorWidth
+    Next I
+    
+    If PlayerData.CraftingRecipeGroupsQty > 0 Then
+        Call TabEventHandler.OnGraphicalButtonClick(cPicTabs(1))
+    End If
+    
+
+End Sub
+
+Public Sub TabEventHandler_GraphicalButtonClick(button As clsGraphicalButton)
+    SelectedCraftingGroup = button.Index
+    
+    Call InvCraftableItems.ClearAllSlots
+    Call InvMaterialsRequired.ClearAllSlots
+   
+    Call RenderList(SelectedCraftingGroup, 1)
+    
+    If SelectedCraftingGroup = button.Index Then
+        Call InvCraftableItems.SelectItem(1)
+        Call picCraftableItems_Click
+        Exit Sub
+    End If
+
+    
+End Sub
+
+
+Public Sub RenderList(ByVal CraftingRecipeGroup As Byte, ByVal Inicio As Integer)
+On Error GoTo ErrHandler
+    Dim I As Long
+    Dim a As Integer
+    Dim NumItems As Integer
+    Dim CurrentIndex As Integer
+    Dim ObjNumber As Integer
+    Dim GrhIndex As Integer
+    Dim Name As String
+
+    NumItems = PlayerData.CraftingRecipeGroups(CraftingRecipeGroup).RecipesQty
+
+    For I = 1 To MAX_ITEMS
+        ' Agrego el item
+        CurrentIndex = I + Inicio - 1
+        
+        If CurrentIndex > PlayerData.CraftingRecipeGroups(CraftingRecipeGroup).RecipesQty Then
+            Exit For
+        End If
+        
+        ObjNumber = PlayerData.CraftingRecipeGroups(CraftingRecipeGroup).Recipes(CurrentIndex).ObjNumber
+        GrhIndex = GameMetadata.Objs(PlayerData.CraftingRecipeGroups(CraftingRecipeGroup).Recipes(CurrentIndex).ObjNumber).GrhIndex
+        Name = GameMetadata.Objs(PlayerData.CraftingRecipeGroups(CraftingRecipeGroup).Recipes(CurrentIndex).ObjNumber).Name
+  
+        Call InvCraftableItems.SetItem(I, ObjNumber, 0, 0, GrhIndex, 0, 0, 0, 0, 0, 0, Name, 1)
+
+    Next I
+    Call InvCraftableItems.DrawInventory
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmCraft.frm")
 End Sub

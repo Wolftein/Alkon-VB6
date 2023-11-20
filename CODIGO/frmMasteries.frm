@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmMasteries 
    Appearance      =   0  'Flat
    BackColor       =   &H80000005&
@@ -15,11 +14,11 @@ Begin VB.Form frmMasteries
    ScaleWidth      =   7500
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   1
       Left            =   820
-      TabIndex        =   1
+      TabIndex        =   4
       Top             =   1360
       Width           =   480
       _ExtentX        =   847
@@ -39,111 +38,111 @@ Begin VB.Form frmMasteries
       Top             =   2300
       Width           =   2450
    End
-   Begin ArgentumOCX.MyPicture picMastery 
-      Height          =   485
+   Begin ARGENTUM.AOPictureBox picMastery 
+      Height          =   480
       Index           =   2
       Left            =   1590
-      TabIndex        =   2
+      TabIndex        =   5
       Top             =   1360
-      Width           =   475
+      Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   3
       Left            =   2350
-      TabIndex        =   3
+      TabIndex        =   6
       Top             =   1360
       Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
-      Height          =   485
+   Begin ARGENTUM.AOPictureBox picMastery 
+      Height          =   480
       Index           =   4
       Left            =   3120
-      TabIndex        =   4
+      TabIndex        =   7
       Top             =   1360
-      Width           =   475
+      Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   5
       Left            =   810
-      TabIndex        =   5
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ArgentumOCX.MyPicture picMastery 
-      Height          =   480
-      Index           =   6
-      Left            =   1575
-      TabIndex        =   6
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ArgentumOCX.MyPicture picMastery 
-      Height          =   480
-      Index           =   7
-      Left            =   2340
-      TabIndex        =   7
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ArgentumOCX.MyPicture picMastery 
-      Height          =   480
-      Index           =   8
-      Left            =   3105
       TabIndex        =   8
       Top             =   2460
       Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
+      Height          =   480
+      Index           =   6
+      Left            =   1575
+      TabIndex        =   9
+      Top             =   2460
+      Width           =   480
+      _ExtentX        =   847
+      _ExtentY        =   847
+   End
+   Begin ARGENTUM.AOPictureBox picMastery 
+      Height          =   480
+      Index           =   7
+      Left            =   2340
+      TabIndex        =   10
+      Top             =   2460
+      Width           =   480
+      _ExtentX        =   847
+      _ExtentY        =   847
+   End
+   Begin ARGENTUM.AOPictureBox picMastery 
+      Height          =   480
+      Index           =   8
+      Left            =   3105
+      TabIndex        =   11
+      Top             =   2460
+      Width           =   480
+      _ExtentX        =   847
+      _ExtentY        =   847
+   End
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   9
       Left            =   810
-      TabIndex        =   9
+      TabIndex        =   12
       Top             =   3510
       Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   10
       Left            =   1575
-      TabIndex        =   10
+      TabIndex        =   13
       Top             =   3510
       Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   11
       Left            =   2340
-      TabIndex        =   11
+      TabIndex        =   14
       Top             =   3510
       Width           =   480
       _ExtentX        =   847
       _ExtentY        =   847
    End
-   Begin ArgentumOCX.MyPicture picMastery 
+   Begin ARGENTUM.AOPictureBox picMastery 
       Height          =   480
       Index           =   12
       Left            =   3105
-      TabIndex        =   12
+      TabIndex        =   15
       Top             =   3510
       Width           =   480
       _ExtentX        =   847
@@ -156,7 +155,7 @@ Begin VB.Form frmMasteries
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   5760
-      TabIndex        =   15
+      TabIndex        =   3
       Top             =   1815
       Width           =   615
    End
@@ -167,7 +166,7 @@ Begin VB.Form frmMasteries
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   4560
-      TabIndex        =   14
+      TabIndex        =   2
       Top             =   1815
       Width           =   615
    End
@@ -178,7 +177,7 @@ Begin VB.Form frmMasteries
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   4250
-      TabIndex        =   13
+      TabIndex        =   1
       Top             =   1080
       Width           =   2550
    End
@@ -378,7 +377,7 @@ Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Inte
     End If
     
     If DrawSelection Then
-        Call DrawGrhIndex(SELECTOR_GRHINDEX, 0, 0, -1#, 0, &HFFFFFFFF)
+        Call DrawGrhIndex(SELECTOR_GRHINDEX, 0, 0, 0#, 0, &HFFFFFFFF)
     End If
 End Sub
 

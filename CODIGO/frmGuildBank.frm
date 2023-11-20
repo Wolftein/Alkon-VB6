@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmGuildBank 
    BorderStyle     =   0  'None
    Caption         =   "Banco de Clan"
@@ -13,6 +12,24 @@ Begin VB.Form frmGuildBank
    ScaleWidth      =   8145
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
+   Begin ARGENTUM.AOPictureBox picGMemberInv 
+      Height          =   1980
+      Left            =   4695
+      TabIndex        =   6
+      Top             =   1315
+      Width           =   2450
+      _extentx        =   4313
+      _extenty        =   3493
+   End
+   Begin ARGENTUM.AOPictureBox picGBankInv 
+      Height          =   2475
+      Left            =   1100
+      TabIndex        =   5
+      Top             =   1315
+      Width           =   2450
+      _extentx        =   4313
+      _extenty        =   4366
+   End
    Begin VB.TextBox TxtQtyGoldBank 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
@@ -31,7 +48,7 @@ Begin VB.Form frmGuildBank
       Height          =   220
       Left            =   1680
       MaxLength       =   7
-      TabIndex        =   6
+      TabIndex        =   4
       Text            =   "0"
       Top             =   970
       Width           =   750
@@ -53,7 +70,7 @@ Begin VB.Form frmGuildBank
       Height          =   255
       Left            =   3700
       MaxLength       =   5
-      TabIndex        =   3
+      TabIndex        =   1
       Text            =   "1"
       Top             =   2070
       Width           =   870
@@ -81,26 +98,6 @@ Begin VB.Form frmGuildBank
       Top             =   970
       Width           =   750
    End
-   Begin ArgentumOCX.MyPicture picGMemberInv 
-      CausesValidation=   0   'False
-      Height          =   1980
-      Left            =   4695
-      TabIndex        =   1
-      Top             =   1315
-      Width           =   2450
-      _ExtentX        =   4313
-      _ExtentY        =   3493
-   End
-   Begin ArgentumOCX.MyPicture picGBankInv 
-      CausesValidation=   0   'False
-      Height          =   2475
-      Left            =   1100
-      TabIndex        =   2
-      Top             =   1315
-      Width           =   2450
-      _ExtentX        =   4313
-      _ExtentY        =   4366
-   End
    Begin VB.Label LblBankGold 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
@@ -117,7 +114,7 @@ Begin VB.Form frmGuildBank
       ForeColor       =   &H0080C0FF&
       Height          =   255
       Left            =   1430
-      TabIndex        =   5
+      TabIndex        =   3
       Top             =   720
       Width           =   1215
    End
@@ -137,7 +134,7 @@ Begin VB.Form frmGuildBank
       ForeColor       =   &H0080C0FF&
       Height          =   255
       Left            =   5497
-      TabIndex        =   4
+      TabIndex        =   2
       Top             =   720
       Width           =   1215
    End
@@ -171,6 +168,8 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
 Public WithEvents GMemberInv As clsGraphicalInventory
 Attribute GMemberInv.VB_VarHelpID = -1
 Public WithEvents GBankInv As clsGraphicalInventory
@@ -345,7 +344,7 @@ On Error GoTo ErrHandler
         
         Call GMemberInv.Initialize(frmGuildBank.picGMemberInv, MAX_INVENTORY_SLOTS, , , , 10, , , , , True)
         Call GBankInv.Initialize(frmGuildBank.picGBankInv, PlayerData.Guild.MaxSlotBank, , , , 10, , , , , True)
-    '
+ 
         Set GMemberInv.dropInventory = GBankInv
         Set GBankInv.dropInventory = GMemberInv
         
@@ -398,17 +397,18 @@ Public Sub FillGuildBankInv()
 End Sub
 
 Public Sub FillMemberInv()
-
-        For I = 1 To MAX_INVENTORY_SLOTS
-            If Inventario.ObjIndex(I) <> 0 Then
-                With Inventario
-                    Call GMemberInv.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .GrhIndex(I), _
-                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0, .CanUse(I))
-                End With
-            End If
-        Next I
+    Dim I As Integer
+    
+    For I = 1 To MAX_INVENTORY_SLOTS
+        If Inventario.ObjIndex(I) <> 0 Then
+            With Inventario
+                Call GMemberInv.SetItem(I, .ObjIndex(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                    .Valor(I), .ItemName(I), 0, .CanUse(I))
+            End With
+        End If
+    Next I
 
     Exit Sub
 End Sub

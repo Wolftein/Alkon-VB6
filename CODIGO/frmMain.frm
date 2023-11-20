@@ -1,6 +1,5 @@
 VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{3C94550B-5E59-4D0E-9DBF-70D2D548847F}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -37,9 +36,27 @@ Begin VB.Form frmMain
       Left            =   4080
       ScaleHeight     =   495
       ScaleWidth      =   975
-      TabIndex        =   36
+      TabIndex        =   34
       Top             =   8400
       Width           =   975
+   End
+   Begin ARGENTUM.AOPictureBox picInv 
+      Height          =   1995
+      Left            =   8940
+      TabIndex        =   37
+      Top             =   2580
+      Width           =   2430
+      _ExtentX        =   4286
+      _ExtentY        =   3519
+   End
+   Begin ARGENTUM.AOPictureBox picMain 
+      Height          =   6240
+      Left            =   150
+      TabIndex        =   36
+      Top             =   2070
+      Width           =   8160
+      _ExtentX        =   14393
+      _ExtentY        =   11007
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
@@ -53,7 +70,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   34
+      TabIndex        =   32
       Top             =   8445
       Width           =   420
    End
@@ -61,16 +78,6 @@ Begin VB.Form frmMain
       Interval        =   1000
       Left            =   840
       Top             =   240
-   End
-   Begin ArgentumOCX.MyPicture picMain 
-      CausesValidation=   0   'False
-      Height          =   6240
-      Left            =   150
-      TabIndex        =   32
-      Top             =   2070
-      Width           =   8160
-      _ExtentX        =   14393
-      _ExtentY        =   11007
    End
    Begin VB.Timer tmrBlink 
       Enabled         =   0   'False
@@ -90,7 +97,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   25
+      TabIndex        =   24
       Top             =   8445
       Width           =   420
    End
@@ -106,7 +113,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   24
+      TabIndex        =   23
       Top             =   8445
       Width           =   420
    End
@@ -122,7 +129,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   23
+      TabIndex        =   22
       Top             =   8445
       Width           =   420
    End
@@ -138,19 +145,9 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   22
+      TabIndex        =   21
       Top             =   8445
       Width           =   420
-   End
-   Begin ArgentumOCX.MyPicture picInv 
-      CausesValidation=   0   'False
-      Height          =   1995
-      Left            =   8940
-      TabIndex        =   16
-      Top             =   2580
-      Width           =   2430
-      _ExtentX        =   0
-      _ExtentY        =   0
    End
    Begin VB.Timer macrotrabajo 
       Enabled         =   0   'False
@@ -183,6 +180,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -201,7 +199,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   29
+      TabIndex        =   28
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -212,6 +210,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -230,7 +229,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   30
+      TabIndex        =   29
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -241,6 +240,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -259,7 +259,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   31
+      TabIndex        =   30
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -270,6 +270,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -333,7 +334,7 @@ Begin VB.Form frmMain
    Begin ARGENTUM.UCColdDownList hlst 
       Height          =   2760
       Left            =   8880
-      TabIndex        =   37
+      TabIndex        =   35
       Top             =   2520
       Visible         =   0   'False
       Width           =   2565
@@ -370,7 +371,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00C0C0C0&
       Height          =   210
       Left            =   10095
-      TabIndex        =   35
+      TabIndex        =   33
       Top             =   1080
       Width           =   270
    End
@@ -390,7 +391,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9120
-      TabIndex        =   33
+      TabIndex        =   31
       Top             =   1440
       Width           =   2025
    End
@@ -488,7 +489,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   10560
       MousePointer    =   99  'Custom
-      TabIndex        =   28
+      TabIndex        =   27
       Top             =   6240
       Width           =   255
    End
@@ -497,7 +498,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11280
       MousePointer    =   99  'Custom
-      TabIndex        =   27
+      TabIndex        =   26
       Top             =   240
       Width           =   255
    End
@@ -506,7 +507,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11160
       MousePointer    =   99  'Custom
-      TabIndex        =   26
+      TabIndex        =   25
       Top             =   600
       Width           =   255
    End
@@ -524,7 +525,7 @@ Begin VB.Form frmMain
       Height          =   450
       Left            =   10320
       MousePointer    =   99  'Custom
-      TabIndex        =   18
+      TabIndex        =   17
       Top             =   1920
       Width           =   1125
    End
@@ -552,7 +553,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   8700
-      TabIndex        =   21
+      TabIndex        =   20
       Top             =   8445
       Visible         =   0   'False
       Width           =   1095
@@ -573,7 +574,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
-      TabIndex        =   20
+      TabIndex        =   19
       Top             =   360
       Width           =   2625
    End
@@ -594,7 +595,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000C0C0&
       Height          =   285
       Left            =   10020
-      TabIndex        =   19
+      TabIndex        =   18
       Top             =   870
       Width           =   405
    End
@@ -620,7 +621,7 @@ Begin VB.Form frmMain
       Height          =   435
       Left            =   8880
       MousePointer    =   99  'Custom
-      TabIndex        =   17
+      TabIndex        =   16
       Top             =   1920
       Width           =   1395
    End
@@ -1812,11 +1813,11 @@ Private Sub lblPorcLvl_MouseMove(Button As Integer, Shift As Integer, X As Singl
     End With
 End Sub
 
-Private Sub picMain_DragEnd(ByVal source As ArgentumOCX.MyPicture, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)
+Private Sub picMain_DragEnd(ByVal Source As ARGENTUM.AOPictureBox, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)
 
 On Error GoTo ErrHandler
   
-    If (source.hwnd = picMain.hwnd Or Comerciando) Then Exit Sub
+    If (Source.hwnd = picMain.hwnd Or Comerciando Or ViewingFormCantMove) Then Exit Sub
   
     If Shift Then
         Call TirarItem
@@ -2077,8 +2078,8 @@ Public Sub DesactivarMacroTrabajo()
 On Error GoTo ErrHandler
   
     macrotrabajo.Enabled = False
-    MacroBltIndex = 0
-    MacroStation = 0
+    MacroCraftRecipeIndex = 0
+    MacroCraftingGroup = 0
     UsingSkill = 0
     MousePointer = vbDefault
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo DESACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
@@ -2188,7 +2189,7 @@ Private Sub picSM_Paint(Index As Integer)
 End Sub
 
 Private Sub picStoreButton_Click()
-    If PlayerData.Class <> eClass.Worker Or Not PlayerData.CurrentMap.CraftingStoreAllowed Then Exit Sub
+    If Not PlayerData.CurrentMap.CraftingStoreAllowed Then Exit Sub
     
     Call WriteWorkerStore_WorkerStoreGetRecipes
 End Sub
@@ -2276,7 +2277,7 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             CustomMessages.Message(NroMsg) = SendTxt.text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
             End With
             
         End If
@@ -2342,7 +2343,7 @@ End Sub
 Private Sub TirarItem()
 On Error GoTo ErrHandler
     
-    If Comerciando Then Exit Sub
+    If Comerciando Or ViewingFormCantMove Then Exit Sub
     
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
@@ -2388,7 +2389,7 @@ On Error GoTo ErrHandler
   
     If pausa Then Exit Sub
     
-    If Comerciando Then Exit Sub
+    If Comerciando Or ViewingFormCantMove Then Exit Sub
     
     If TrainingMacro.Enabled Then DesactivarMacroHechizos
     
@@ -2409,7 +2410,7 @@ On Error GoTo ErrHandler
                 Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
         End With
     Else
-        If Comerciando Then Exit Sub
+        If Comerciando Or ViewingFormCantMove Then Exit Sub
         
         If (Inventario.SelectedItem > 0) And (Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Then _
         Call WriteEquipItem(Inventario.SelectedItem)
@@ -3102,12 +3103,6 @@ End Sub
 Public Sub ShowStoreButton(ByVal ShowButton As Boolean)
     
     picStoreButton.AutoSize = True
-    
-    
-    If PlayerData.Class <> eClass.Worker Then
-        picStoreButton.Visible = False
-        Exit Sub
-    End If
     
     picStoreButton.Picture = IIf(PlayerData.OnDemandCraftingStoreOpen, picCloseStore, picOpenStore)
     

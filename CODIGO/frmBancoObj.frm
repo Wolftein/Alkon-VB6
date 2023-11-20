@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{2C107094-C9CF-4A53-95AA-E414E89A1D85}#1.0#0"; "Argentum.ocx"
 Begin VB.Form frmBancoObj 
    BackColor       =   &H80000000&
    BorderStyle     =   0  'None
@@ -19,6 +18,15 @@ Begin VB.Form frmBancoObj
    ScaleWidth      =   461
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin ARGENTUM.AOPictureBox PicBancoInv 
+      Height          =   3840
+      Left            =   540
+      TabIndex        =   6
+      Top             =   2400
+      Width           =   2460
+      _ExtentX        =   4339
+      _ExtentY        =   6773
+   End
    Begin VB.TextBox CantidadOro 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -36,7 +44,7 @@ Begin VB.Form frmBancoObj
       Height          =   270
       Left            =   3525
       MaxLength       =   7
-      TabIndex        =   7
+      TabIndex        =   5
       Text            =   "1"
       Top             =   1410
       Width           =   1035
@@ -58,28 +66,19 @@ Begin VB.Form frmBancoObj
       Height          =   270
       Left            =   3195
       MaxLength       =   5
-      TabIndex        =   6
+      TabIndex        =   4
       Text            =   "1"
       Top             =   3930
       Width           =   615
    End
-   Begin ArgentumOCX.MyPicture PicBancoInv 
-      Height          =   3840
-      Left            =   540
-      TabIndex        =   4
-      Top             =   2400
-      Width           =   2460
-      _ExtentX        =   0
-      _ExtentY        =   0
-   End
-   Begin ArgentumOCX.MyPicture PicInv 
+   Begin ARGENTUM.AOPictureBox PicInv 
       Height          =   3840
       Left            =   4020
-      TabIndex        =   3
+      TabIndex        =   7
       Top             =   2400
       Width           =   2460
-      _ExtentX        =   0
-      _ExtentY        =   0
+      _ExtentX        =   4339
+      _ExtentY        =   6773
    End
    Begin VB.Label lblUserGld 
       AutoSize        =   -1  'True
@@ -97,7 +96,7 @@ Begin VB.Form frmBancoObj
       ForeColor       =   &H00FFFFFF&
       Height          =   240
       Left            =   3600
-      TabIndex        =   5
+      TabIndex        =   3
       Top             =   945
       Width           =   135
    End

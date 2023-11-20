@@ -54,11 +54,10 @@ Public slotDragged As Integer
 
 Private dragAndDropOn As Boolean
 
-Private Inventory() As Inventory    'User's inventory
+Private inventory() As inventory    'User's inventory
 
-Public WithEvents InventoryWindow As MyPicture    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As AOPictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
-
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, ByVal moveType As eMoveType)
 
 Public dropInventory As clsGraphicalInventory
@@ -71,6 +70,31 @@ Private Const INV_SELECTOR_GREEN_GRH As Integer = 8554
 Private Const INV_SELECTOR_BLUE_GRH As Integer = 8555
 
 Private Invalidated As Boolean
+
+''' Event Handler
+Private InternalEventHandler As clsButtonEventHandler
+Private InternalIndex As Integer
+
+Public Property Get Name() As String
+    Name = InventoryWindow.Name
+End Property
+
+Public Property Get Index() As Integer
+    Index = InternalIndex
+End Property
+
+Public Property Let Index(NewIndex As Integer)
+    InternalIndex = NewIndex
+End Property
+
+Public Property Get EventHandler() As clsButtonEventHandler
+    Set EventHandler = InternalEventHandler
+End Property
+
+Public Property Set EventHandler(eh As clsButtonEventHandler)
+    Set InternalEventHandler = eh
+End Property
+'''
 
 Private Sub Class_Initialize()
     Invalidated = False
@@ -128,7 +152,7 @@ On Error GoTo ErrHandler
   
     If Up Then
         CanScroll = (InventoryOffset + (InventoryWindow.ScaleHeight \ ownTilePixelHeight)) * _
-                    (InventoryWindow.ScaleWidth \ ownTilePixelWidth) < UBound(Inventory)
+                    (InventoryWindow.ScaleWidth \ ownTilePixelWidth) < UBound(inventory)
     Else
         CanScroll = InventoryOffset > 0
     End If
@@ -171,7 +195,7 @@ Public Sub SelectItem(ByVal Slot As Integer)
     
     If Slot = InvSelectedItem Then Exit Sub
     
-    If Slot < 1 Or Slot > UBound(Inventory) Then
+    If Slot < 1 Or Slot > UBound(inventory) Then
         InvSelectedItem = 0
     End If
         
@@ -212,7 +236,7 @@ End Sub
 Public Sub ChangeSlotItemPrice(ByVal Slot As Byte, ByVal Price As Long)
 On Error GoTo ErrHandler
   
-    Inventory(Slot).Valor = Price
+    inventory(Slot).Valor = Price
     
     'Update Price
     Call Invalidate
@@ -233,7 +257,7 @@ Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
 On Error GoTo ErrHandler
   
     
-    Inventory(Slot).Amount = Amount
+    inventory(Slot).Amount = Amount
     
     'Update Amount
     Call Invalidate
@@ -275,7 +299,7 @@ Public Property Get MaxHit(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the max hit of the selected item
 '***************************************************
-    MaxHit = Inventory(Slot).MaxHit
+    MaxHit = inventory(Slot).MaxHit
 End Property
 
 Public Property Get MinHit(ByVal Slot As Byte) As Integer
@@ -284,7 +308,7 @@ Public Property Get MinHit(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the min hit of the selected item
 '***************************************************
-    MinHit = Inventory(Slot).MinHit
+    MinHit = inventory(Slot).MinHit
 End Property
 
 Public Property Get MaxDef(ByVal Slot As Byte) As Integer
@@ -293,7 +317,7 @@ Public Property Get MaxDef(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the defense of the selected item
 '***************************************************
-    MaxDef = Inventory(Slot).MaxDef
+    MaxDef = inventory(Slot).MaxDef
 End Property
 
 Public Property Get MinDef(ByVal Slot As Byte) As Integer
@@ -302,7 +326,7 @@ Public Property Get MinDef(ByVal Slot As Byte) As Integer
 'Last Modify Date: 02/1209
 'Retrieves the defense of the selected item
 '***************************************************
-    MinDef = Inventory(Slot).MinDef
+    MinDef = inventory(Slot).MinDef
 End Property
 
 Public Property Get GrhIndex(ByVal Slot As Byte) As Integer
@@ -311,7 +335,7 @@ Public Property Get GrhIndex(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    GrhIndex = Inventory(Slot).GrhIndex
+    GrhIndex = inventory(Slot).GrhIndex
 End Property
 
 Public Property Get Valor(ByVal Slot As Byte) As Single
@@ -320,7 +344,7 @@ Public Property Get Valor(ByVal Slot As Byte) As Single
 'Last Modify Date: 27/07/04
 'Retrieves the value of the selected item
 '***************************************************
-    Valor = Inventory(Slot).Valor
+    Valor = inventory(Slot).Valor
 End Property
 
 Public Property Get Amount(ByVal Slot As Byte) As Long
@@ -331,8 +355,8 @@ Public Property Get Amount(ByVal Slot As Byte) As Long
 '***************************************************
     If Slot = FLAGORO Then
         Amount = UserGLD
-    ElseIf Slot >= LBound(Inventory) And Slot <= UBound(Inventory) Then
-        Amount = Inventory(Slot).Amount
+    ElseIf Slot >= LBound(inventory) And Slot <= UBound(inventory) Then
+        Amount = inventory(Slot).Amount
     End If
 End Property
 
@@ -342,7 +366,7 @@ Public Property Get ObjIndex(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object index
 '***************************************************
-    ObjIndex = Inventory(Slot).ObjIndex
+    ObjIndex = inventory(Slot).ObjIndex
 End Property
 
 Public Property Get OBJType(ByVal Slot As Byte) As Integer
@@ -351,7 +375,7 @@ Public Property Get OBJType(ByVal Slot As Byte) As Integer
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object type
 '***************************************************
-    OBJType = Inventory(Slot).OBJType
+    OBJType = inventory(Slot).OBJType
 End Property
 
 Public Property Get ItemName(ByVal Slot As Byte) As String
@@ -360,7 +384,7 @@ Public Property Get ItemName(ByVal Slot As Byte) As String
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's name
 '***************************************************
-    ItemName = Inventory(Slot).Name
+    ItemName = inventory(Slot).Name
 End Property
 
 Public Property Get Equipped(ByVal Slot As Byte) As Boolean
@@ -369,13 +393,13 @@ Public Property Get Equipped(ByVal Slot As Byte) As Boolean
 'Last Modify Date: 27/07/04
 'Retrieves True if the item at the given pos is eqiupped
 '***************************************************
-    Equipped = Inventory(Slot).Equipped
+    Equipped = inventory(Slot).Equipped
 End Property
 
 Public Property Get CanUse(ByVal indexSlot As Byte) As Boolean
 'Autor: G Toyz
 'Fecha: 5/17 (mm/aa)
-    CanUse = Inventory(indexSlot).CanUse
+    CanUse = inventory(indexSlot).CanUse
 End Property
 
 Public Property Get MaxObjs() As Byte
@@ -384,7 +408,7 @@ Public Property Get MaxObjs() As Byte
 'Last Modify Date: 09/16/09
 'Retrieves the capacity of the Inventory
 '***************************************************
-    MaxObjs = UBound(Inventory)
+    MaxObjs = UBound(inventory)
 End Property
 
 Public Property Get UsableHeight() As Long
@@ -440,9 +464,9 @@ Public Sub SetMaxObjs(ByVal MaxObjs As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    If UBound(Inventory) = MaxObjs Then Exit Sub
+    If UBound(inventory) = MaxObjs Then Exit Sub
     
-    ReDim Preserve Inventory(1 To MaxObjs) As Inventory
+    ReDim Preserve inventory(1 To MaxObjs) As inventory
   
   Exit Sub
   
@@ -499,9 +523,9 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
 '***************************************************
 On Error GoTo ErrHandler
   
-    If Slot < 1 Or Slot > UBound(Inventory) Then Exit Sub
+    If Slot < 1 Or Slot > UBound(inventory) Then Exit Sub
     
-    With Inventory(Slot)
+    With inventory(Slot)
         .Amount = eAmount
         .MaxDef = MaxDef
         .MinDef = MinDef
@@ -545,9 +569,9 @@ On Error GoTo ErrHandler
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'Make sure it's within limits
-    If TempItem > 0 And TempItem <= UBound(Inventory) Then
+    If TempItem > 0 And TempItem <= UBound(inventory) Then
         'Make sure slot isn't empty
-        If Inventory(TempItem).GrhIndex Then
+        If inventory(TempItem).GrhIndex Then
             ClickItem = TempItem
         Else
             ClickItem = 0
@@ -581,8 +605,8 @@ On Error GoTo ErrHandler
     'Clear the inventory window
     Call UIBegin(Device, InventoryWindow.ScaleWidth, InventoryWindow.ScaleHeight, &H0)
               
-    For I = 0 To UBound(Inventory) - 1
-        With Inventory(I + 1)
+    For I = 0 To UBound(inventory) - 1
+        With inventory(I + 1)
             If .GrhIndex Then
 
                 Dim DestX As Long, DestY As Long, PositionInRow As Byte, PositionInColumn As Byte
@@ -604,7 +628,7 @@ On Error GoTo ErrHandler
                     Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFFFFFF)
                 End If
                
-                If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.Color, eRendererAlignmentLeftTop, FuentesJuego.Inventarios, True)
+                If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.color, eRendererAlignmentLeftTop, FuentesJuego.Inventarios, True)
                
                 ' If equipped we render "E"
                 If .Equipped Then
@@ -645,13 +669,13 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
-    If TempItem <= UBound(Inventory) And TempItem > 0 Then
-        InventoryWindow.ToolTipText = IIf(LenB(Inventory(TempItem).Name) > 0, Inventory(TempItem).Name, "Nada")
+    If TempItem <= UBound(inventory) And TempItem > 0 Then
+        InventoryWindow.ToolTipText = IIf(LenB(inventory(TempItem).Name) > 0, inventory(TempItem).Name, "Nada")
     End If
 
 End Sub
 
-Private Sub InventoryWindow_DragBegin(ByVal source As ArgentumOCX.MyPicture, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single, ByRef Cancelled As Boolean)
+Private Sub InventoryWindow_DragBegin(ByVal Source As AOPictureBox, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single, ByRef Cancelled As Boolean)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -668,7 +692,7 @@ Private Sub InventoryWindow_DragBegin(ByVal source As ArgentumOCX.MyPicture, ByV
     End If
     
 End Sub
-Private Sub InventoryWindow_DragEnd(ByVal source As ArgentumOCX.MyPicture, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)
+Private Sub InventoryWindow_DragEnd(ByVal Source As AOPictureBox, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -682,16 +706,16 @@ On Error GoTo ErrHandler
     nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
     If InvSelectedItem <= MaxObjs Then
-        If source.hwnd = InventoryWindow.hwnd Then
+        If Source.hwnd = InventoryWindow.hwnd Then
                 If nDropSlot <> slotDragged Then
                     InvSelectedItem = nDropSlot
                         
-                    Call Me.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.Inventory)
+                    Call Me.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.inventory)
                 End If
         End If
         
         If Not dropInventory Is Nothing Then
-            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
                 Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
             End If
         End If
@@ -719,10 +743,10 @@ On Error GoTo ErrHandler
     
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
-    If nSlot > (UBound(Inventory) - 1) Then
+    If nSlot > (UBound(inventory) - 1) Then
         DragAllowed = False
     Else
-        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
+        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, inventory(nSlot).GrhIndex, False)
     End If
     
   
@@ -733,7 +757,7 @@ ErrHandler:
 End Function
 
 
-Friend Sub Initialize(ByRef InvPic As MyPicture, ByVal MaxObjs As Byte, _
+Friend Sub Initialize(ByRef InvPic As AOPictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _
@@ -753,10 +777,11 @@ On Error GoTo ErrHandler
 '24/08/14: Optional arguments: moveType and dropInventoryL. (D'Artagnan)
 '***************************************************
         
+    Set InternalEventHandler = Nothing
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue
 
-    ReDim Inventory(1 To MaxObjs) As Inventory
+    ReDim inventory(1 To MaxObjs) As inventory
       
     ownTilePixelHeight = TileHeight
     ownTilePixelWidth = TileWidth
@@ -793,6 +818,14 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     
     'Get the currently clickced item
     InvSelectedItem = ClickItem(CInt(X), CInt(Y))
+    
+    '''
+    ' Raise the click event on the attached event handler.
+    ' This is normally used when setting event handlers from an array of controls.
+    If Not (InternalEventHandler Is Nothing) Then
+        Call InternalEventHandler.OnGraphicalInventoryClick(Me)
+    End If
+    '''
         
     'Update needed inventory slots
     If prevSelItem <> InvSelectedItem Then
@@ -844,3 +877,7 @@ Private Sub Invalidate()
         Invalidated = True
     End If
 End Sub
+
+
+
+
