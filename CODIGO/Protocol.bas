@@ -13547,7 +13547,6 @@ Public Sub HandleWorkerStore_Show()
     Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(True, WorkerName)
-    'Call frmCraftingStore.RefreshInventories
     Call frmCraftingStore_History.CleanControls
 
     

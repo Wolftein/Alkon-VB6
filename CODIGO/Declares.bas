@@ -323,6 +323,7 @@ Public Enum eClass
     Paladin     'Paladín
     Worker      'Trabajador
     Hunter      'Cazador
+    
 End Enum
 
 Public Enum eCiudad

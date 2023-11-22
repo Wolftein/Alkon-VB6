@@ -279,9 +279,7 @@ Public Sub InitUI()
     Call cButtonHistory.Initialize(imgHistoryButton, ImgPath & "BotonSelfWorker_History.jpg", ImgPath & "BotonSelfWorker_History.jpg", ImgPath & "BotonSelfWorker_History.jpg", Me, ImgPath & "BotonSelfWorker_History.jpg")
     
     Call cButtonClose.Initialize(imgClose, ImgPath & "BotonSelfWorker_Salir.jpg", ImgPath & "BotonSelfWorker_Salir.jpg", ImgPath & "BotonSelfWorker_Salir.jpg", Me, ImgPath & "BotonSelfWorker_Salir.jpg")
-    
-    Exit Sub
-        
+          
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -426,36 +424,6 @@ Public Sub CleanMetadata()
 
 End Sub
 
-Public Sub RefreshInventories()
-On Error GoTo ErrHandler
-    Dim I As Integer
-    
-    Call InitInventories
-    
-    lblWorkerName.Caption = CurrentOpenStore.OwnerName
-    
-    With CurrentOpenStore
-        Dim ItemNumber As Integer
-        For I = 1 To UBound(.Items)
-            ItemNumber = .Items(I).ItemNumber
-            
-            If ItemNumber <> 0 Then
-
-                Call InvCraftableItems.SetItem(I, ItemNumber, _
-                    1, False, GameMetadata.Objs(ItemNumber).GrhIndex, _
-                    0, 0, 0, 0, 0, _
-                    .Items(I).ConstructionPrice, GameMetadata.Objs(ItemNumber).Name, 0, True)
-                    
-            End If
-        Next I
-    End With
-    
-    Exit Sub
-    
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RefreshInventories de frmCraftingStore.frm")
-End Sub
-
 Private Sub ImgClose_Click()
 
     If CustomerMode = False And IsStoreOpen Then
@@ -515,8 +483,6 @@ Private Function CheckMaterialsInInventory(ByVal CraftingGroup As Byte, ByVal Re
 
 End Function
 
-
-
 Private Sub imgHistoryButton_Click()
     Call frmCraftingStore_History.Show(vbModeless, frmCraftingStore)
 End Sub
@@ -530,19 +496,8 @@ End Sub
 
 Private Sub imgOpenStoreButton_Click()
 
-    'If WorkerStoreItemsToSell.ItemsQty <= 0 Then Exit Sub
-
     Call WriteWorkerStore_Create(WorkerStoreItemsToSell)
     
-End Sub
-
-
-Private Sub DrawInventory()
-    
-End Sub
-
-Private Sub imgWeaponsButton_Click()
-
 End Sub
 
 Private Sub picCraftableItems_Click()
@@ -571,6 +526,9 @@ Private Sub picCraftableItems_Click()
 
     TempCraftingRecipeGroups = PlayerData.CraftingRecipeGroups
     TempCraftingRecipeGroupsQty = PlayerData.CraftingRecipeGroupsQty
+    
+    If TempCraftingRecipeGroupsQty <= 0 Then Exit Sub
+    If TempCraftingRecipeGroups(SelectedCraftingGroup).RecipesQty <= 0 Then Exit Sub
     
     SelectedObjNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).ObjNumber
     SelectedRecipeNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).RecipeIndex
@@ -823,7 +781,7 @@ Public Sub LoadTabButtons()
     Dim tmp As Integer
     Dim StartPosition As Integer
     StartPosition = (Me.ScaleWidth - AllButtonsSize) / 2
-    SeparatorWidth = 20
+    SeparatorWidth = 250
     
     For I = 1 To PlayerData.CraftingRecipeGroupsQty
         PicTabs(I).Left = StartPosition
