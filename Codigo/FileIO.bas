@@ -1090,6 +1090,10 @@ Sub LoadProfessionCraftingFile(ByRef RecipeFilePath As String, ByRef Profession 
                 .Recipes(K).BlacksmithSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "BlacksmithSkillNeeded"))
                 .Recipes(K).CarpenterSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "CarpenterSkillNeeded"))
                 .Recipes(K).TailoringSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "TailoringSkillNeeded"))
+                .Recipes(k).ProduceAmount = Val(IniRecipesReader.GetValue("OBJ" & k, "ProduceAmount"))
+                
+                If .Recipes(k).ProduceAmount <= 0 Then .Recipes(k).ProduceAmount = 1
+                If .Recipes(k).ProduceAmount > MAX_INVENTORY_OBJS Then .Recipes(k).ProduceAmount = MAX_INVENTORY_OBJS
                                           
                 .Recipes(K).MaterialsQty = Val(IniRecipesReader.GetValue("OBJ" & K, "MaterialsQty"))
                 If .Recipes(K).MaterialsQty > 0 Then

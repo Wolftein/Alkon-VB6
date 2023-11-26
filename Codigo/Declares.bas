@@ -901,6 +901,7 @@ Public Type tProfessionCrafgintRecipe
     BlacksmithSkillNeeded As Byte
     CarpenterSkillNeeded As Byte
     TailoringSkillNeeded As Byte
+    ProduceAmount As Integer
     
 End Type
 

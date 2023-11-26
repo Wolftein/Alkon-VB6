@@ -92,12 +92,12 @@ On Error GoTo ErrHandler
             End If
         End If
             
-        CantidadItems = .Construir.Cantidad
+        .Construir.Cantidad = .Construir.Cantidad
 
-        If CantidadItems < 0 Then CantidadItems = 0
-        If CantidadItems > 10000 Then CantidadItems = 10000
+        If .Construir.Cantidad < 0 Then .Construir.Cantidad = 0
+        If .Construir.Cantidad > 10000 Then .Construir.Cantidad = 10000
         
-        If CantidadItems = 0 Then
+        If .Construir.Cantidad = 0 Then
             Call WriteStopWorking(UserIndex)
             Exit Function
         End If
@@ -112,19 +112,36 @@ On Error GoTo ErrHandler
         Call WriteUpdateSta(UserIndex)
 
         ' Check if it has the required materials
-        If Not TieneMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, CantidadItems) Then
+        If Not TieneMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, .Construir.Cantidad) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes materiales.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
             Exit Function
         End If
         
-        Call QuitarMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, CantidadItems)
+        Call QuitarMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, .Construir.Cantidad)
                 
         Dim MiObj As Obj
-        MiObj.Amount = CantidadItems
+        
+        ' Multiply the amount of items requested to craft by the amount produced per crafting configured in the recipe
+        Dim QtyToCraft As Long
+        CantidadItems = .Construir.Cantidad * Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ProduceAmount
         MiObj.ObjIndex = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ObjIndex
         
-        ' AGREGAR FX
+        While CantidadItems > MAX_INVENTORY_OBJS
+            QtyToCraft = IIf(CantidadItems > MAX_INVENTORY_OBJS, MAX_INVENTORY_OBJS, CantidadItems)
+            MiObj.Amount = QtyToCraft
+            If Not MeterItemEnInventario(UserIndex, MiObj) Then
+                Call TirarItemAlPiso(.Pos, MiObj)
+            End If
+            
+            CantidadItems = CantidadItems - QtyToCraft
+        Wend
+        
+        MiObj.Amount = CantidadItems * Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ProduceAmount
+        MiObj.ObjIndex = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ObjIndex
+        
+        
+        ' Notify the user
         Select Case ObjData(MiObj.ObjIndex).ObjType
             Case eOBJType.otWeapon
                 Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
@@ -137,11 +154,7 @@ On Error GoTo ErrHandler
             Case Else
                 Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " objetos!", "el objeto!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         End Select
-                
-        If Not MeterItemEnInventario(UserIndex, MiObj) Then
-            Call TirarItemAlPiso(.Pos, MiObj)
-        End If
-        
+               
         'Log de construcción de Items. Pablo (ToxicWaste) 10/09/07
         If ObjData(MiObj.ObjIndex).Log = 1 Then
             Call LogDesarrollo(.Name & " ha construído " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name)
