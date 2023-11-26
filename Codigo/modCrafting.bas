@@ -6,45 +6,7 @@ Attribute VB_Name = "modCrafting"
 '***************************************************
 Option Explicit
 
-Public CraftingRecipes() As tCraftingRecipes
-
-Public Sub LoadCraftingRecipes()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 05/04/2017
-'05/04/2017: Anagrama - Carga de DATs las recetas de crafteo.
-'***************************************************
-On Error GoTo ErrHandler
-
-    Dim I As Byte
-    Dim a As Byte
-    Dim NumRecipes As Byte
-    Dim Tmp As String
-    
-    NumRecipes = Val(GetVar(DatPath & "CraftingRecipes.dat", "INIT", "Recipes"))
-    ReDim CraftingRecipes(1 To NumRecipes) As tCraftingRecipes
-
-    For I = 1 To NumRecipes
-        With CraftingRecipes(I)
-            .ObjIndex = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "Item"))
-            ReDim .CraftItem(1 To Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CraftItems")))
-            For a = 1 To UBound(.CraftItem)
-                Tmp = GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CraftItem" & a)
-                .CraftItem(a).ObjIndex = Val(ReadField(1, Tmp, Asc("-")))
-                .CraftItem(a).Amount = Val(ReadField(2, Tmp, Asc("-")))
-                .BlacksmithSkillNeeded = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "BlacksmithSkillNeeded"))
-                .CarpenterSkillNeeded = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CarpenterSkillNeeded"))
-            Next a
-        End With
-    Next I
-    
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingRecipes del Módulo modCrafting")
-End Sub
-
-Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal CraftingGroup As Integer, ByVal GroupRecipeIndex As Integer) As Boolean
+Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal CraftingGroup As Integer, ByVal RecipeIndex As Integer) As Boolean
 '***************************************************
 'Author: Anagrama
 'Last Modification: 01/04/2017
@@ -77,7 +39,7 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        If .CraftingRecipeGroups(CraftingGroup).RecipesQty <= 0 Or GroupRecipeIndex <= 0 Or GroupRecipeIndex > .CraftingRecipeGroups(CraftingGroup).RecipesQty Then
+        If .CraftingRecipeGroups(CraftingGroup).RecipesQty <= 0 Or RecipeIndex <= 0 Or RecipeIndex > .CraftingRecipeGroups(CraftingGroup).RecipesQty Then
             Call WriteConsoleMsg(UserIndex, "Receta inválida.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
             Exit Function
@@ -89,15 +51,15 @@ On Error GoTo ErrHandler
         SkillsHerreria = GetSkills(UserIndex, eSkill.Herreria)
         SkillsCarpinteria = GetSkills(UserIndex, eSkill.Carpinteria)
         
-        If SkillsHerreria < .CraftingRecipeGroups(CraftingGroup).Recipes(GroupRecipeIndex).BlacksmithSkillNeeded Or _
-                SkillsCarpinteria < .CraftingRecipeGroups(CraftingGroup).Recipes(GroupRecipeIndex).CarpenterSkillNeeded Then
+        If SkillsHerreria < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).BlacksmithSkillNeeded Or _
+                SkillsCarpinteria < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).CarpenterSkillNeeded Then
             
             Call WriteConsoleMsg(UserIndex, "No posees los skills necesarios para construir este objeto.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
             Exit Function
         End If
         
-        Call ConstruirObjeto(UserIndex, .CraftingRecipeGroups(CraftingGroup).Recipes(GroupRecipeIndex).RecipeIndex)
+        Call ConstruirObjeto(UserIndex, ProfessionType, CraftingGroup, RecipeIndex)
         
     End With
 
@@ -108,7 +70,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeConstruir de modCrafting.bas")
 End Function
 
-Public Function ConstruirObjeto(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer) As Boolean
+Public Function ConstruirObjeto(ByVal UserIndex As Integer, ByVal ProfessionType As Byte, ByVal CraftingGroup As Byte, ByVal RecipeIndex As Integer) As Boolean
 '***************************************************
 'Author: Anagrama
 'Last Modification: 01/04/2017
@@ -131,59 +93,39 @@ On Error GoTo ErrHandler
         End If
             
         CantidadItems = .Construir.Cantidad
-        
-        'If .Construir.Cantidad < CantidadItems Then _
-        '    CantidadItems = .Construir.Cantidad
-            
-        'If .Construir.Cantidad > 0 Then _
-        '    .Construir.Cantidad = .Construir.Cantidad - CantidadItems
-        
-        If CantidadItems < 0 Then CantidadItems = 0
-        
-        If CantidadItems > 10000 Then CantidadItems = 10000
-            
-        If CantidadItems = 0 Then
-            Call WriteStopWorking(UserIndex)
-            Exit Function
-        End If
 
-        While CantidadItems > 0 And Not TieneMateriales(UserIndex, RecipeIndex, CantidadItems)
-            CantidadItems = CantidadItems - 1
-        Wend
+        If CantidadItems < 0 Then CantidadItems = 0
+        If CantidadItems > 10000 Then CantidadItems = 10000
         
         If CantidadItems = 0 Then
-            Call WriteConsoleMsg(UserIndex, "¡No tienes suficientes materiales para construir este objeto!.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
             Exit Function
         End If
         
-        'Sacamos energía
-        If .clase = eClass.Worker Then
-            'Chequeamos que tenga los puntos antes de sacarselos
-            If .Stats.MinSta >= ConstantesTrabajo.EsfuerzoExcavarMinero Then
-                .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarMinero
-                Call WriteUpdateSta(UserIndex)
-            Else
-                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
-        Else
-            'Chequeamos que tenga los puntos antes de sacarselos
-            If .Stats.MinSta >= ConstantesTrabajo.EsfuerzoExcavarGeneral Then
-                .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarGeneral
-                Call WriteUpdateSta(UserIndex)
-            Else
-                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
+        ' Check user's stamina
+        If .Stats.MinSta < ConstantesTrabajo.EsfuerzoExcavarGeneral Then
+            Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
         End If
         
-        Call QuitarMateriales(UserIndex, RecipeIndex, CantidadItems)
+        .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarGeneral
+        Call WriteUpdateSta(UserIndex)
+
+        ' Check if it has the required materials
+        If Not TieneMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, CantidadItems) Then
+            Call WriteConsoleMsg(UserIndex, "No tienes suficientes materiales.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteStopWorking(UserIndex)
+            Exit Function
+        End If
+        
+        Call QuitarMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, CantidadItems)
+                
+        Dim MiObj As Obj
+        MiObj.Amount = CantidadItems
+        MiObj.ObjIndex = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ObjIndex
         
         ' AGREGAR FX
-        
-        Select Case ObjData(CraftingRecipes(RecipeIndex).ObjIndex).ObjType
-        
+        Select Case ObjData(MiObj.ObjIndex).ObjType
             Case eOBJType.otWeapon
                 Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otESCUDO
@@ -195,11 +137,7 @@ On Error GoTo ErrHandler
             Case Else
                 Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " objetos!", "el objeto!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         End Select
-        
-        Dim MiObj As Obj
-        
-        MiObj.Amount = CantidadItems
-        MiObj.ObjIndex = CraftingRecipes(RecipeIndex).ObjIndex
+                
         If Not MeterItemEnInventario(UserIndex, MiObj) Then
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
@@ -232,26 +170,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConstruirObjeto de modCrafting.bas")
 End Function
 
-Public Function TieneMateriales(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer, ByVal CantidadItems As Integer) As Boolean
-'***************************************************
-'Author: Anagrama
-'Last Modification: 05/04/2017
-'05/04/2017: Anagrama - Verifica si tiene materiales suficientes para fabricar la receta indicada.
-'***************************************************
+Public Function TieneMateriales(ByVal UserIndex As Integer, ByRef CraftingMaterials() As tCraftingItem, ByVal CantidadItems As Integer) As Boolean
 On Error GoTo ErrHandler:
     Dim I As Integer
     
-    If RecipeIndex < 1 Or RecipeIndex > UBound(CraftingRecipes) Then Exit Function
-    If CantidadItems < 1 Then Exit Function
-    
-    With CraftingRecipes(RecipeIndex)
-        For I = 1 To UBound(.CraftItem)
-            If Not TieneObjetos(.CraftItem(I).ObjIndex, .CraftItem(I).Amount * CantidadItems, UserIndex) Then
-                Exit Function
-            End If
-        Next I
-    End With
-    
+
+    For I = 1 To UBound(CraftingMaterials)
+        If Not TieneObjetos(CraftingMaterials(I).ObjIndex, CraftingMaterials(I).Amount * CantidadItems, UserIndex) Then
+            Exit Function
+        End If
+    Next I
+
     TieneMateriales = True
     
   Exit Function
@@ -260,23 +189,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneMateriales de modCrafting.bas")
 End Function
 
-Public Sub QuitarMateriales(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer, ByVal CantidadItems As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 05/04/2017
-'05/04/2017: Anagrama - Remueve los materiales necesarios para el objeto a construir.
-'***************************************************
+Public Sub QuitarMateriales(ByVal UserIndex As Integer, ByRef CraftingMaterials() As tCraftingItem, ByVal CantidadItems As Integer)
 On Error GoTo ErrHandler:
     Dim I As Integer
     
-    If RecipeIndex < 1 Or RecipeIndex > UBound(CraftingRecipes) Then Exit Sub
-    If CantidadItems < 1 Then Exit Sub
-    
-    With CraftingRecipes(RecipeIndex)
-        For I = 1 To UBound(.CraftItem)
-            Call QuitarObjetos(.CraftItem(I).ObjIndex, .CraftItem(I).Amount * CantidadItems, UserIndex)
-        Next I
-    End With
+    If CantidadItems < 1 Or UBound(CraftingMaterials) <= 0 Then Exit Sub
+        
+    For I = 1 To UBound(CraftingMaterials)
+        Call QuitarObjetos(CraftingMaterials(I).ObjIndex, CraftingMaterials(I).Amount * CantidadItems, UserIndex)
+    Next I
 
   Exit Sub
   
@@ -338,7 +259,6 @@ Public Sub CloseWorkerStoreTest(ByVal UserIndex As Integer)
 End Sub
 
 Public Sub CreateWorkerStore(ByVal UserIndex As Integer, ByRef CraftingList() As tCraftingStoreItem)
-
 On Error GoTo ErrHandler:
 
     With UserList(UserIndex)
@@ -347,40 +267,58 @@ On Error GoTo ErrHandler:
             Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-       
+        
+        If .Invent.WeaponEqpObjIndex <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas equipar una herramienta para abrir una tienda de trabajo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        Dim ProfessionType As Byte
+        ProfessionType = ObjData(.Invent.WeaponEqpObjIndex).ProfessionType
+        
+        If ProfessionType <= 0 Or ProfessionType > UBound(Professions) Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas equipar una herramienta para abrir una tienda de trabajo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         Dim I As Integer
         Dim Cancel As Boolean
         Dim ValidationErrorMessage As String
         ReDim .CraftingStore.Items(1 To UBound(CraftingList))
+        Dim Recipe As Integer
+        Dim RecipeIndex As Integer
+        Dim RecipeGroup As Byte
         
         ' Validate the recipes
         For I = 1 To UBound(CraftingList)
         
-            Dim Recipe As Integer
-            Recipe = CraftingList(I).Recipe
+            RecipeIndex = CraftingList(I).RecipeIndex
+            RecipeGroup = CraftingList(I).RecipeGroup
             
-            If Recipe > UBound(CraftingRecipes) Or Recipe < 1 Then
-                ValidationErrorMessage = "Recipe inválido."
+            If CraftingList(I).RecipeIndex > Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).RecipesQty Or RecipeIndex < 1 Then
+                ValidationErrorMessage = "Receta inválida"
                 Exit For
             End If
             
             ' Validate if the worker has access to this recipe based on the skills
-            If CraftingRecipes(Recipe).BlacksmithSkillNeeded > GetSkills(UserIndex, eSkill.Herreria) Then
+            If Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).BlacksmithSkillNeeded > GetSkills(UserIndex, eSkill.Herreria) Then
                 ValidationErrorMessage = "No tienes los suficientes puntos de herrería."
                 Exit For
             End If
-            If CraftingRecipes(Recipe).CarpenterSkillNeeded > GetSkills(UserIndex, eSkill.Carpinteria) Then
+            If Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).CarpenterSkillNeeded > GetSkills(UserIndex, eSkill.Carpinteria) Then
                 ValidationErrorMessage = "No tienes los suficientes puntos de carpintería."
                 Exit For
             End If
             
-            .CraftingStore.Items(I).Recipe = Recipe
-            .CraftingStore.Items(I).RecipeItem = CraftingRecipes(Recipe).ObjIndex
-            .CraftingStore.Items(I).RecipeIndex = CraftingList(I).RecipeIndex
+            .CraftingStore.Items(I).Recipe = RecipeIndex
+            .CraftingStore.Items(I).RecipeItem = Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).ObjIndex
+            .CraftingStore.Items(I).RecipeIndex = RecipeIndex
             .CraftingStore.Items(I).ConstructionPrice = CraftingList(I).ConstructionPrice
             .CraftingStore.Items(I).MaterialsPrice = CraftingList(I).MaterialsPrice
             .CraftingStore.Items(I).RecipeGroup = CraftingList(I).RecipeGroup
             .CraftingStore.ItemsQty = .CraftingStore.ItemsQty + 1
+            
+        
         Next I
         
         If ValidationErrorMessage <> vbNullString Then
@@ -394,6 +332,7 @@ On Error GoTo ErrHandler:
         .CraftingStore.IsOpen = True
         .CraftingStore.CraftedObjectsQty = 0
         .CraftingStore.MoneyEarned = 0
+        .CraftingStore.ProfessionType = ProfessionType
     
         Call WriteConsoleMsg(UserIndex, "Tu tienda de construcción se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
         
@@ -425,7 +364,7 @@ On Error GoTo ErrHandler:
     End If
     
     If WorkerIndex = UserIndex Then
-        Call WriteErrorMsg(UserIndex, "No pudes utilizar tu propia tienda.")
+        Call WriteErrorMsg(UserIndex, "No puedes utilizar tu propia tienda.")
         Exit Sub
     End If
     
@@ -453,10 +392,14 @@ On Error GoTo ErrHandler:
         End If
         
         CraftingStoreItem = .CraftingStore.Items(StoreRecipeIndex)
+        Dim ProfessionType As Byte
+        Dim CraftingGroup As Integer
+        ProfessionType = .CraftingStore.ProfessionType
+        CraftingGroup = CraftingStoreItem.RecipeGroup
         
         ' Check if the worker has the required skills to craft this recipe.
-        If CraftingRecipes(CraftingStoreItem.Recipe).BlacksmithSkillNeeded > GetSkills(WorkerIndex, eSkill.Herreria) Or _
-            CraftingRecipes(CraftingStoreItem.Recipe).CarpenterSkillNeeded > GetSkills(WorkerIndex, eSkill.Carpinteria) Then
+        If Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).BlacksmithSkillNeeded > GetSkills(WorkerIndex, eSkill.Herreria) Or _
+            Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).CarpenterSkillNeeded > GetSkills(WorkerIndex, eSkill.Carpinteria) Then
         
             Call WriteErrorMsg(UserIndex, UserList(WorkerIndex).Name & " no tiene los skills suficientes para construir este objeto.")
             Exit Sub
@@ -464,11 +407,7 @@ On Error GoTo ErrHandler:
 
         Dim I As Integer
         Dim CraftObj As tCraftingItem
-        Dim CraftObjInvIndex() As Byte
         Dim FullConstructionPrice As Long
-        
-        ReDim CraftObjInvIndex(1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem))
-        
         
         FullConstructionPrice = CraftingStoreItem.ConstructionPrice + CraftingStoreItem.MaterialsPrice
         
@@ -482,8 +421,8 @@ On Error GoTo ErrHandler:
         Dim UserIndexMaterials As Integer
         UserIndexMaterials = IIf(.CraftingStore.StoreType = CustomerMaterials, UserIndex, WorkerIndex)
         
-        For I = 1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem)
-            CraftObj = CraftingRecipes(CraftingStoreItem.Recipe).CraftItem(I)
+        For I = 1 To Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).MaterialsQty
+            CraftObj = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).Materials(I)
             If Not TieneObjetos(CraftObj.ObjIndex, CraftObj.Amount, UserIndexMaterials) Then
                 Call WriteErrorMsg(UserIndex, UserList(WorkerIndex).Name & " no tiene materiales suficientes para la construcción de este objeto.")
                 Exit Sub
@@ -491,8 +430,8 @@ On Error GoTo ErrHandler:
         Next I
         
         ' Remove the objects from the inventory
-        For I = 1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem)
-            CraftObj = CraftingRecipes(CraftingStoreItem.Recipe).CraftItem(I)
+        For I = 1 To Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).MaterialsQty
+            CraftObj = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).Materials(I)
             
             Call QuitarObjetos(CraftObj.ObjIndex, CraftObj.Amount, UserIndexMaterials)
         Next I

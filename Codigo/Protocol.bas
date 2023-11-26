@@ -920,13 +920,13 @@ On Error Resume Next
             
         Case ClientPacketID.SelectPet
             Call HandleSelectPet(UserIndex)
+            
         Case ClientPacketID.MasteryAssign
             Call HandleMasteryAssign(UserIndex)
          
         Case ClientPacketID.GuildCreate
             Call HandleGuildCreate(UserIndex)
             
-
         Case ClientPacketID.GuildExchange
             Call HandleGuildExchange(UserIndex)
             
@@ -950,6 +950,7 @@ On Error Resume Next
             
         Case ClientPacketID.GuildUserInvitationResponse
             Call HandleGuildUserInvitationResponse(UserIndex)
+            
         Case ClientPacketID.WorkerStore
             Call HandleWorkerStore(UserIndex)
             
@@ -13812,17 +13813,15 @@ End Sub
 
 
 Public Sub WriteCraftableRecipes(ByVal UserIndex As Integer, ByVal Profession As Byte)
-    ' Stop if there's no object selected
     Dim I As Integer, J  As Integer, k As Integer
-    'Profession = ObjData(ToolObjectIndex).ProfessionType
-    
+
     ' Stop if there's no profession configured for the item, or the profession has no recipe groups
     If Profession <= 0 Then Exit Sub
     If Professions(Profession).CraftingRecipeGroupsQty <= 0 Then Exit Sub
         
     Dim ValidElementIndexes() As Integer
     Dim ValidElementIndexesQty As Integer
-    Dim CurrentIndex As Integer, RecipeIndex As Integer
+    Dim CurrentIndex As Integer
     
     Dim BlacksmithSkills As Byte
     Dim CarpentrySkills As Byte
@@ -13858,8 +13857,7 @@ Public Sub WriteCraftableRecipes(ByVal UserIndex As Integer, ByVal Profession As
                 If ValidElementIndexesQty > 0 Then
                     ReDim Preserve ValidElementIndexes(1 To ValidElementIndexesQty)
                 End If
-                
-                
+             
                 Call Writer.WriteString16(.CraftingRecipeGroups(I).TabTitle)
                 Call Writer.WriteString16(.CraftingRecipeGroups(I).TabImage)
                 Call Writer.WriteInt(.CraftingRecipeGroups(I).ProfessionType)
@@ -13867,15 +13865,14 @@ Public Sub WriteCraftableRecipes(ByVal UserIndex As Integer, ByVal Profession As
                 
                 For J = 1 To ValidElementIndexesQty
                     CurrentIndex = ValidElementIndexes(J)
-                    RecipeIndex = .CraftingRecipeGroups(I).Recipes(CurrentIndex).RecipeIndex
                     
-                    Call Writer.WriteInt(RecipeIndex)
-                    Call Writer.WriteInt(CraftingRecipes(RecipeIndex).ObjIndex)
+                    Call Writer.WriteInt(CurrentIndex)
+                    Call Writer.WriteInt(.CraftingRecipeGroups(I).Recipes(CurrentIndex).ObjIndex)
+                    Call Writer.WriteInt(.CraftingRecipeGroups(I).Recipes(CurrentIndex).MaterialsQty)
                     
-                    Call Writer.WriteInt(UBound(CraftingRecipes(RecipeIndex).CraftItem))
-                    For k = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
-                        Call Writer.WriteInt(CraftingRecipes(RecipeIndex).CraftItem(k).ObjIndex)
-                        Call Writer.WriteInt(CraftingRecipes(RecipeIndex).CraftItem(k).Amount)
+                    For k = 1 To .CraftingRecipeGroups(I).Recipes(CurrentIndex).MaterialsQty
+                        Call Writer.WriteInt(.CraftingRecipeGroups(I).Recipes(CurrentIndex).Materials(k).ObjIndex)
+                        Call Writer.WriteInt(.CraftingRecipeGroups(I).Recipes(CurrentIndex).Materials(k).Amount)
                     Next k
                     
                 Next J
@@ -18501,14 +18498,14 @@ On Error GoTo ErrHandler
     With Reader
 
         Dim CraftingGroup As Byte
-        Dim GroupRecipeIndex As Integer
+        Dim RecipeIndex As Integer
         
         CraftingGroup = .ReadInt8()
-        GroupRecipeIndex = .ReadInt()
+        RecipeIndex = .ReadInt()
 
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         
-        Call PuedeConstruir(UserIndex, CraftingGroup, GroupRecipeIndex)
+        Call PuedeConstruir(UserIndex, CraftingGroup, RecipeIndex)
     End With
   
   Exit Sub
@@ -19688,18 +19685,18 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
     If CraftingItemsQty <= 0 Then Exit Sub
     
     ReDim CraftingStoreItems(1 To CraftingItemsQty)
-        
     Dim I As Integer
-    For I = 1 To CraftingItemsQty
-        CraftingStoreItems(I).Recipe = Reader.ReadInt
-        CraftingStoreItems(I).RecipeIndex = Reader.ReadInt
-        CraftingStoreItems(I).ConstructionPrice = Reader.ReadInt
-        CraftingStoreItems(I).MaterialsPrice = Reader.ReadInt
-        CraftingStoreItems(I).RecipeGroup = Reader.ReadInt8
-        
-    Next I
-    
+
     With UserList(UserIndex)
+    
+        For I = 1 To CraftingItemsQty
+            CraftingStoreItems(I).Recipe = Reader.ReadInt
+            CraftingStoreItems(I).RecipeIndex = Reader.ReadInt
+            CraftingStoreItems(I).ConstructionPrice = Reader.ReadInt
+            CraftingStoreItems(I).MaterialsPrice = Reader.ReadInt
+            CraftingStoreItems(I).RecipeGroup = Reader.ReadInt8
+        Next I
+    
         If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = POSINVALIDA Then
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
@@ -19796,17 +19793,20 @@ Public Sub WriteWorkerStore_Show(ByVal UserIndex As Integer, ByVal WorkerUserInd
             ' Write the materials required
             Dim J As Integer
             Dim RequiredMaterialsQty As Integer
-            Dim RecipeNumber As Integer
+            Dim RecipeIndex As Integer
+            Dim CraftingGroup As Byte
+            Dim ProfessionType As Byte
             
-            RecipeNumber = .CraftingStore.Items(I).Recipe
-            RequiredMaterialsQty = UBound(CraftingRecipes(RecipeNumber).CraftItem)
+            RecipeIndex = .CraftingStore.Items(I).RecipeIndex
+            CraftingGroup = .CraftingStore.Items(I).RecipeGroup
+            ProfessionType = .CraftingStore.ProfessionType
+            
+            RequiredMaterialsQty = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).MaterialsQty
             
             Call Writer.WriteInt16(RequiredMaterialsQty)
             For J = 1 To RequiredMaterialsQty
-                
-                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
-                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
-                
+                Call Writer.WriteInt16(Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials(J).ObjIndex)
+                Call Writer.WriteInt16(Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials(J).Amount)
             Next J
 
         Next I

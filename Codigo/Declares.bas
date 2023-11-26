@@ -859,6 +859,7 @@ Public Type tCraftingStoreItem
     RecipeGroup As Byte
     AmountCrafted As Long
     MoneyEarned As Double
+    ProfessionType As Byte
 End Type
 
 Public Type tCraftingStore
@@ -869,6 +870,7 @@ Public Type tCraftingStore
     
     CraftedObjectsQty As Long
     MoneyEarned As Double
+    ProfessionType As Byte
     LastCraftedObjectAt As Long
 End Type
 
@@ -886,10 +888,20 @@ Public Type tUserCraftingRecipes
 End Type
 
 Public Type tProfessionCrafgintRecipe
+
+    ObjIndex As Integer
+    Materials() As tCraftingItem
+    MaterialsQty As Integer
+    
+    CraftingAmount As Integer
+    
     RecipeIndex As Integer
+    
     CraftingProbability As Byte
     BlacksmithSkillNeeded As Byte
     CarpenterSkillNeeded As Byte
+    TailoringSkillNeeded As Byte
+    
 End Type
 
 Public Type tProfessionCraftingRecipeGroup

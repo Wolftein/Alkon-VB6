@@ -995,8 +995,8 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim Index As Integer, J As Integer, k As Integer
-    Dim Leer As clsIniManager, IniRecipesReader As clsIniManager
+    Dim Index As Byte, J As Byte
+    Dim Leer As clsIniManager
     Dim RecipeFilePath As String
     Dim NumRecipes As Integer
     Set Leer = New clsIniManager
@@ -1041,31 +1041,8 @@ On Error GoTo ErrHandler
                     
                     RecipeFilePath = ServerConfiguration.ResourcesPaths.Dats & .CraftingRecipeGroups(J).DatFileName
                     
-                    If Not FileExist(RecipeFilePath, vbArchive) Then
-                        Call MsgBox("No se pudo encontrar el archivo " & .CraftingRecipeGroups(J).DatFileName & ", el servidor no puede funcionar sin él.")
-                        End
-                    End If
-                    
-                    Set IniRecipesReader = New clsIniManager
-                    Call IniRecipesReader.Initialize(RecipeFilePath)
-                    
-                    NumRecipes = Val(IniRecipesReader.GetValue("INIT", "Recipes"))
-                    .CraftingRecipeGroups(J).RecipesQty = NumRecipes
-                    .CraftingRecipeGroups(J).ProfessionType = Val(IniRecipesReader.GetValue("INIT", "ProfessionType"))
-                    
-                    
-                    If NumRecipes > 0 Then
-                        ReDim .CraftingRecipeGroups(J).Recipes(1 To NumRecipes)
-                        
-                        For k = 1 To NumRecipes
-                            .CraftingRecipeGroups(J).Recipes(k).RecipeIndex = Val(IniRecipesReader.GetValue("OBJ" & k, "RecipeIndex"))
-                            .CraftingRecipeGroups(J).Recipes(k).CraftingProbability = Val(IniRecipesReader.GetValue("OBJ" & k, "CraftingProbability"))
-                            .CraftingRecipeGroups(J).Recipes(k).BlacksmithSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & k, "BlacksmithSkillNeeded"))
-                            .CraftingRecipeGroups(J).Recipes(k).CarpenterSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & k, "CarpenterSkillNeeded"))
-                        Next k
-                    End If
-                    
-                    Set IniRecipesReader = Nothing
+                    ' Load the crafting recipe files
+                    Call LoadProfessionCraftingFile(RecipeFilePath, Index, J)
                 Next J
             End If
         End With
@@ -1075,16 +1052,62 @@ On Error GoTo ErrHandler
     
     
     Set Leer = Nothing
-    Set IniRecipesReader = Nothing
 
     Exit Sub
 
 
 ErrHandler:
     Set Leer = Nothing
-    Set IniRecipesReader = Nothing
     
     MsgBox "Error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
+End Sub
+
+Sub LoadProfessionCraftingFile(ByRef RecipeFilePath As String, ByRef Profession As Byte, ByRef ProfessionCraftingGroup As Byte)
+    Dim IniRecipesReader As clsIniManager
+    Dim Tmp As String
+    Dim I As Integer, J As Integer
+    Dim K As Integer
+    
+    With Professions(Profession).CraftingRecipeGroups(ProfessionCraftingGroup)
+        
+        If Not FileExist(RecipeFilePath, vbArchive) Then
+            Call MsgBox("No se pudo encontrar el archivo " & RecipeFilePath & ", el servidor no puede funcionar sin él.")
+            End
+        End If
+        
+        Set IniRecipesReader = New clsIniManager
+        Call IniRecipesReader.Initialize(RecipeFilePath)
+    
+        .RecipesQty = Val(IniRecipesReader.GetValue("INIT", "Recipes"))
+        .ProfessionType = Val(IniRecipesReader.GetValue("INIT", "ProfessionType"))
+        
+        If .RecipesQty > 0 Then
+            ReDim .Recipes(1 To .RecipesQty)
+            For K = 1 To .RecipesQty
+                .Recipes(K).ObjIndex = Val(IniRecipesReader.GetValue("OBJ" & K, "Item"))
+                .Recipes(K).RecipeIndex = Val(IniRecipesReader.GetValue("OBJ" & K, "RecipeIndex"))
+                .Recipes(K).CraftingProbability = Val(IniRecipesReader.GetValue("OBJ" & K, "CraftingProbability"))
+                .Recipes(K).BlacksmithSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "BlacksmithSkillNeeded"))
+                .Recipes(K).CarpenterSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "CarpenterSkillNeeded"))
+                .Recipes(K).TailoringSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "TailoringSkillNeeded"))
+                                          
+                .Recipes(K).MaterialsQty = Val(IniRecipesReader.GetValue("OBJ" & K, "MaterialsQty"))
+                If .Recipes(K).MaterialsQty > 0 Then
+                    ReDim .Recipes(K).Materials(1 To .Recipes(K).MaterialsQty)
+                    For I = 1 To .Recipes(K).MaterialsQty
+                        Tmp = IniRecipesReader.GetValue("OBJ" & K, "Material" & I)
+                        .Recipes(K).Materials(I).ObjIndex = Val(ReadField(1, Tmp, Asc("-")))
+                        .Recipes(K).Materials(I).Amount = Val(ReadField(2, Tmp, Asc("-")))
+                    Next I
+                Else
+                    Erase .Recipes(K).Materials
+                End If
+            Next K
+        End If
+    End With
+   
+    
+    Set IniRecipesReader = Nothing
 End Sub
 
 

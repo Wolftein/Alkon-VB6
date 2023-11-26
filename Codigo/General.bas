@@ -347,10 +347,6 @@ On Error Resume Next
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
     Call LoadGuildQuests
-
-    ' Recetas de Crafteo
-    frmCargando.Label1(2).Caption = "Cargando Recetas de Crafteo"
-    Call LoadCraftingRecipes
         
     ' Armaduras faccionarias
     frmCargando.Label1(2).Caption = "Cargando ArmadurasFaccionarias.dat"
