@@ -77,7 +77,7 @@ Public Function ConstruirObjeto(ByVal UserIndex As Integer, ByVal ProfessionType
 '01/04/2017: Anagrama - Construye el objeto indicado si es posible.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim CantidadItems As Integer
+    Dim CantidadItems As Long
     Dim OtroUserIndex As Integer
     
     With UserList(UserIndex)
@@ -119,28 +119,24 @@ On Error GoTo ErrHandler
         End If
         
         Call QuitarMateriales(UserIndex, Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).Materials, .Construir.Cantidad)
+
                 
-        Dim MiObj As Obj
-        
         ' Multiply the amount of items requested to craft by the amount produced per crafting configured in the recipe
+        Dim MiObj As Obj
         Dim QtyToCraft As Long
         CantidadItems = .Construir.Cantidad * Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ProduceAmount
         MiObj.ObjIndex = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ObjIndex
         
-        While CantidadItems > MAX_INVENTORY_OBJS
-            QtyToCraft = IIf(CantidadItems > MAX_INVENTORY_OBJS, MAX_INVENTORY_OBJS, CantidadItems)
-            MiObj.Amount = QtyToCraft
+        QtyToCraft = CantidadItems
+        
+        While QtyToCraft > 0
+            MiObj.Amount = IIf(QtyToCraft > MAX_INVENTORY_OBJS, MAX_INVENTORY_OBJS, QtyToCraft)
             If Not MeterItemEnInventario(UserIndex, MiObj) Then
                 Call TirarItemAlPiso(.Pos, MiObj)
             End If
-            
-            CantidadItems = CantidadItems - QtyToCraft
+            QtyToCraft = QtyToCraft - MiObj.Amount
         Wend
-        
-        MiObj.Amount = CantidadItems * Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ProduceAmount
-        MiObj.ObjIndex = Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).ObjIndex
-        
-        
+
         ' Notify the user
         Select Case ObjData(MiObj.ObjIndex).ObjType
             Case eOBJType.otWeapon
