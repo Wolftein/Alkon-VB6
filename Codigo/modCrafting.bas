@@ -326,7 +326,7 @@ On Error GoTo ErrHandler:
             .CraftingStore.Items(I).MaterialsPrice = CraftingList(I).MaterialsPrice
             .CraftingStore.Items(I).RecipeGroup = CraftingList(I).RecipeGroup
             .CraftingStore.ItemsQty = .CraftingStore.ItemsQty + 1
-            
+            .CraftingStore.InstanceId = RandomString(10)
         
         Next I
         
@@ -360,7 +360,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateWorkerStore de modCrafting.bas")
 End Sub
 
-Public Sub CraftItemOnDemand(ByVal UserIndex As Integer, ByVal WorkerIndex As Integer, ByVal StoreRecipeIndex As Integer)
+Public Sub CraftItemOnDemand(ByVal UserIndex As Integer, ByVal WorkerIndex As Integer, ByVal StoreRecipeIndex As Integer, ByRef InstanceId As String)
 On Error GoTo ErrHandler:
     
     Dim SelectedRecipe As Integer
@@ -386,7 +386,14 @@ On Error GoTo ErrHandler:
     With UserList(WorkerIndex)
     
         If Not .CraftingStore.IsOpen Then
-            Call WriteErrorMsg(UserIndex, "El usuario no tiene una tienda abierta.")
+            Call WriteConsoleMsg(UserIndex, "El usuario no tiene una tienda abierta.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteCloseForm(UserIndex, "frmCraftingStore")
+            Exit Sub
+        End If
+        
+        If .CraftingStore.InstanceId <> InstanceId Then
+            Call WriteConsoleMsg(UserIndex, "Esta tienda ya no se encuentra disponible porque sus objetos o precios cambiaron.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteCloseForm(UserIndex, "frmCraftingStore")
             Exit Sub
         End If
         

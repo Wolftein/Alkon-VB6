@@ -872,6 +872,8 @@ Public Type tCraftingStore
     MoneyEarned As Double
     ProfessionType As Byte
     LastCraftedObjectAt As Long
+    
+    InstanceId As String
 End Type
 
 Public Type tUserCraftingRecipes

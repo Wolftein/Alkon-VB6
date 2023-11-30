@@ -19739,7 +19739,7 @@ End Sub
 
 Public Sub HandleWorkerStore_CraftItem(ByVal UserIndex As Integer)
     
-    Call modCrafting.CraftItemOnDemand(UserIndex, UserList(UserIndex).flags.TargetUser, Reader.ReadInt16)
+    Call modCrafting.CraftItemOnDemand(UserIndex, UserList(UserIndex).flags.TargetUser, Reader.ReadInt16, Reader.ReadString16)
     
     
 End Sub
@@ -19780,6 +19780,7 @@ Public Sub WriteWorkerStore_Show(ByVal UserIndex As Integer, ByVal WorkerUserInd
         Call Writer.WriteInt8(eWorkerStoreServerSubAction.ShowStore)
         
         Call Writer.WriteString16(.Name)
+        Call Writer.WriteString16(.CraftingStore.InstanceId)
         Call Writer.WriteInt16(.CraftingStore.ItemsQty)
         
         Dim I As Integer

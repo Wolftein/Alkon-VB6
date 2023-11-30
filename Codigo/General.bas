@@ -2899,3 +2899,23 @@ Public Function GetClassTypeFromName(ByRef ClassName As String) As Byte
     
 End Function
 
+Public Function RandomString(ByVal cb As Integer) As String
+On Error GoTo ErrHandler
+  
+    Randomize
+    Dim rgch As String
+    rgch = "abcdefghijklmnopqrstuvwxyz"
+    rgch = rgch & UCase(rgch) & "0123456789"
+
+    Dim I As Long
+    For I = 1 To cb
+        RandomString = RandomString & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
+    Next
+
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de General.bas")
+End Function
+

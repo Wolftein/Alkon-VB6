@@ -72,31 +72,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
 End Function
 
-Private Function RandomString(ByVal cb As Integer) As String
-'******************************************
-'Author: Nightw
-'Date: 24/01/2016
-'Generates a random string of the given length.
-'******************************************
-On Error GoTo ErrHandler
-  
-    Randomize
-    Dim rgch As String
-    rgch = "abcdefghijklmnopqrstuvwxyz"
-    rgch = rgch & UCase(rgch) & "0123456789"
-
-    Dim I As Long
-    For I = 1 To cb
-        RandomString = RandomString & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
-    Next
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de modSession.bas")
-End Function
-
 Public Function GetNewSession(ByVal UserIndex As Integer, ByRef ClientTempCode As String, ByRef AccountName As String) As Integer
 On Error GoTo ErrHandler
 
