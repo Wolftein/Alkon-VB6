@@ -205,6 +205,7 @@ Private SelectedRecipeNumber As Integer
 Private SelectedRecipeIndex As Integer
 
 Dim CustomerMode As Boolean
+Dim StoreInstanceId As String
 Dim IsStoreOpen As Boolean
 
 
@@ -304,10 +305,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitInventories de frmCraftingStore.frm")
 End Sub
 
-Public Sub SetStoreMode(ByVal IsCustomer As Boolean, ByRef StoreOwnerName As String)
+Public Sub SetStoreMode(ByVal IsCustomer As Boolean, ByRef StoreOwnerName As String, Optional ByRef InstanceId As String = vbNullString)
     CustomerMode = IsCustomer
     lblWorkerName.Caption = StoreOwnerName
     
+    StoreInstanceId = InstanceId
     Call InitControls
 End Sub
 
@@ -458,7 +460,7 @@ End Sub
 Private Function CheckMaterialsInInventory(ByVal CraftingGroup As Byte, ByVal RecipeIndex As Integer) As Boolean
     
     Dim I As Integer, J As Integer
-    Dim ItemQtyFound As Integer
+    Dim ItemQtyFound As Long
 
     Dim ObjList As tCurrentOpenStore
     With PlayerData.CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex)
@@ -491,7 +493,7 @@ End Sub
 Private Sub imgCraftButton_Click()
     If SelectedObjNumber <= 0 Or SelectedRecipeNumber <= 0 Then Exit Sub
     
-    Call WriteWorkerStore_CraftItem(InvCraftableItems.SelectedItem)
+    Call WriteWorkerStore_CraftItem(InvCraftableItems.SelectedItem, StoreInstanceId)
 End Sub
 
 Private Sub imgOpenStoreButton_Click()

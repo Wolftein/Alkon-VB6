@@ -13496,6 +13496,7 @@ Public Sub HandleWorkerStore_Show()
     Dim WorkerName As String
     Dim StoreType As Integer
     Dim ItemsQty As Integer
+    Dim StoreInstanceId As String
     Dim I As Integer
     
     Dim ItemNumber As Integer
@@ -13503,7 +13504,7 @@ Public Sub HandleWorkerStore_Show()
     
     'CurrentOpenStore.OwnerName = Reader.ReadString16
     WorkerName = Reader.ReadString16
-    'CurrentOpenStore.Type = Reader.ReadInt8
+    StoreInstanceId = Reader.ReadString16
 
     'CurrentOpenStore.ItemsQty = Reader.ReadInt16
     ItemsQty = Reader.ReadInt16
@@ -13516,7 +13517,6 @@ Public Sub HandleWorkerStore_Show()
     
     ReDim PlayerData.CraftingRecipeGroups(1 To 1)
     PlayerData.CraftingRecipeGroupsQty = 1
-   
     PlayerData.CraftingRecipeGroups(1).TabTitle = "Objetos"
     PlayerData.CraftingRecipeGroups(1).TabImage = "BotonItems"
     
@@ -13546,7 +13546,7 @@ Public Sub HandleWorkerStore_Show()
     
     Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
-    Call frmCraftingStore.SetStoreMode(True, WorkerName)
+    Call frmCraftingStore.SetStoreMode(True, WorkerName, StoreInstanceId)
     Call frmCraftingStore_History.CleanControls
 
     
@@ -13587,12 +13587,12 @@ End Sub
 
 
 
-Public Sub WriteWorkerStore_CraftItem(ByVal SelectedItemIndex As Integer)
+Public Sub WriteWorkerStore_CraftItem(ByVal SelectedItemIndex As Integer, ByRef InstanceId As String)
     
     Call Writer.WriteInt8(ClientPacketID.WorkerStore)
     Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreCraftItem)
-    
     Call Writer.WriteInt16(SelectedItemIndex)
+    Call Writer.WriteString16(InstanceId)
     
     Call modNetwork.Send(False)
     
