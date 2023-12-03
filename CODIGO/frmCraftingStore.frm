@@ -127,7 +127,7 @@ Begin VB.Form frmCraftingStore
    Begin VB.Label lblItemName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Nombre de Objeto"
+      Caption         =   "Nombre del Objeto"
       ForeColor       =   &H00FF8080&
       Height          =   255
       Left            =   5880
@@ -242,9 +242,7 @@ Private Sub Form_Load()
     Call LoadTabButtons
     
     If InvCraftableItems.MaxObjs > 0 Then Call InvCraftableItems.SelectItem(1)
-    
-    Call picCraftableItems_Click
-    
+
     Call modCustomCursors.SetFormCursorDefault(Me)
     
     ViewingFormCantMove = True
@@ -261,6 +259,8 @@ Public Sub InitUI()
     txtCraftingStoreOpenLabel.Left = picCraftableItems.Left
     txtCraftingStoreOpenLabel.Top = picCraftableItems.Top
     txtCraftingStoreOpenLabel.Visible = False
+    
+    lblItemName.Caption = vbNullString
     
     Set LastButtonPressed = New clsGraphicalButton
     
@@ -294,10 +294,10 @@ On Error GoTo ErrHandler
     Set InvMaterialsRequired = New clsGraphicalInventory
     Set InvItemsToCraft = New clsGraphicalInventory
     
-    Call InvCraftableItems.Initialize(frmCraftingStore.picCraftableItems, MAX_ITEMS, , , , 10, , , , , True)
-    Call InvMaterialsRequired.Initialize(frmCraftingStore.picRequiredMaterials, MAX_ITEMS_MATERIALS, , , , 10, , , , , True)
+    Call InvCraftableItems.Initialize(frmCraftingStore.picCraftableItems, MAX_ITEMS, , , , 10, , , , , False)
+    Call InvMaterialsRequired.Initialize(frmCraftingStore.picRequiredMaterials, MAX_ITEMS_MATERIALS, , , , 10, , , , , False)
     
-    Call InvItemsToCraft.Initialize(frmCraftingStore.picItemsToCraft, MAX_ITEMS, , , , 10, , , , , True)
+    Call InvItemsToCraft.Initialize(frmCraftingStore.picItemsToCraft, MAX_ITEMS, , , , 10, , , , , False)
             
     Exit Sub
   
@@ -322,6 +322,9 @@ Public Sub SetStoreStatus(ByVal OpenState As Boolean)
     imgOpenStoreButton.Visible = Not OpenState
     
     imgHistoryButton.Visible = OpenState
+    
+    txtConstructionPrice.Enabled = Not OpenState
+    txtMaterialsPrice.Enabled = Not OpenState
     
     Dim I As Integer
     For I = 1 To PlayerData.CraftingRecipeGroupsQty
@@ -515,6 +518,7 @@ Private Sub picCraftableItems_Click()
     txtMaterialsPrice.text = 0
     
     If InvCraftableItems.SelectedItem < 1 Then
+        Call SetFormControlsState(False, CustomerMode)
         Exit Sub
     End If
         
@@ -529,8 +533,23 @@ Private Sub picCraftableItems_Click()
     TempCraftingRecipeGroups = PlayerData.CraftingRecipeGroups
     TempCraftingRecipeGroupsQty = PlayerData.CraftingRecipeGroupsQty
     
-    If TempCraftingRecipeGroupsQty <= 0 Then Exit Sub
-    If TempCraftingRecipeGroups(SelectedCraftingGroup).RecipesQty <= 0 Then Exit Sub
+    Dim ClickOnValidItem As Boolean
+    
+    
+    ClickOnValidItem = True
+
+    If TempCraftingRecipeGroupsQty <= 0 Then
+        ClickOnValidItem = False
+    End If
+    If TempCraftingRecipeGroups(SelectedCraftingGroup).RecipesQty <= 0 Or InvCraftableItems.SelectedItem > TempCraftingRecipeGroups(SelectedCraftingGroup).RecipesQty Then
+        ClickOnValidItem = False
+    End If
+    
+    If Not ClickOnValidItem Then
+        InvCraftableItems.DeselectItem
+        Call SetFormControlsState(False, CustomerMode)
+        Exit Sub
+    End If
     
     SelectedObjNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).ObjNumber
     SelectedRecipeNumber = TempCraftingRecipeGroups(SelectedCraftingGroup).Recipes(InvCraftableItems.SelectedItem).RecipeIndex
@@ -572,6 +591,9 @@ Private Sub picCraftableItems_Click()
         End If
     Next I
     
+    
+    Call SetFormControlsState(True, CustomerMode)
+    
     If ItemToSelIndex > 0 Then
         Call InvItemsToCraft.SelectItem(I)
         Call InvItemsToCraft.DrawInventory
@@ -588,6 +610,7 @@ Private Sub CleanItemSelectedData(ByVal CustomerMode As Boolean)
         
         txtConstructionPrice.text = 0
         txtMaterialsPrice.text = 0
+                
         lblItemName.Caption = vbNullString
         
         Call ChangeDetailsContainerVisibility(CustomerMode, False)
@@ -659,11 +682,18 @@ End Sub
 Private Sub picItemsToCraft_Click()
 
     If InvItemsToCraft.SelectedItem = 0 Then
+        txtConstructionPrice.text = 0
+        txtMaterialsPrice.text = 0
+        lblItemName.Caption = vbNullString
+        Call SetFormControlsState(False, CustomerMode)
+        InvMaterialsRequired.ClearAllSlots
+        InvCraftableItems.DeselectItem
         Exit Sub
     End If
     
     txtConstructionPrice.text = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).ConstructionPrice
     txtMaterialsPrice.text = WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).MaterialsPrice
+    lblItemName.Caption = GameMetadata.Objs(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).ItemNumber).Name
 
     If Not IsStoreOpen Then
         Call RenderList(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).SelectedCraftingGroup, 1)
@@ -671,7 +701,7 @@ Private Sub picItemsToCraft_Click()
     
     Call InvCraftableItems.SelectItem(WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem).RecipeIndex)
     
-    Call picCraftableItems_Click
+    Call SetFormControlsState(True, CustomerMode)
     
 End Sub
 
@@ -790,11 +820,6 @@ Public Sub LoadTabButtons()
         StartPosition = StartPosition + PicTabs(I).Width + SeparatorWidth
     Next I
     
-    If PlayerData.CraftingRecipeGroupsQty > 0 Then
-        Call TabEventHandler.OnGraphicalButtonClick(cPicTabs(1))
-    End If
-    
-
 End Sub
 
 Public Sub TabEventHandler_GraphicalButtonClick(button As clsGraphicalButton)
@@ -802,7 +827,8 @@ Public Sub TabEventHandler_GraphicalButtonClick(button As clsGraphicalButton)
     
     Call InvCraftableItems.ClearAllSlots
     Call InvMaterialsRequired.ClearAllSlots
-   
+    Call CleanItemSelectedData(CustomerMode)
+       
     Call RenderList(SelectedCraftingGroup, 1)
     
     If SelectedCraftingGroup = button.Index Then
@@ -847,4 +873,28 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmCraft.frm")
+End Sub
+
+Public Sub SelectFirstGroup()
+    If PlayerData.CraftingRecipeGroupsQty > 0 Then
+        Call TabEventHandler.OnGraphicalButtonClick(cPicTabs(1))
+        Call picCraftableItems_Click
+    End If
+End Sub
+
+Private Sub SetFormControlsState(ByVal ValidItemSelected As Boolean, ByVal CustomerMode As Boolean)
+
+    If ValidItemSelected Then
+        txtConstructionPrice.Enabled = Not CustomerMode
+        txtMaterialsPrice.Enabled = Not CustomerMode
+        imgCraftButton.Visible = CustomerMode
+        imgAddRecipeToCraftButton.Visible = (Not CustomerMode And Not IsStoreOpen)
+    Else
+        lblItemName.Caption = vbNullString
+        txtConstructionPrice.Enabled = False
+        txtMaterialsPrice.Enabled = False
+        imgCraftButton.Visible = False
+        imgAddRecipeToCraftButton.Visible = (Not CustomerMode And Not IsStoreOpen)
+    End If
+
 End Sub

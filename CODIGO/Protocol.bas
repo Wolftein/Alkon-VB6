@@ -13547,6 +13547,7 @@ Public Sub HandleWorkerStore_Show()
     Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(True, WorkerName, StoreInstanceId)
+    Call frmCraftingStore.SelectFirstGroup
     Call frmCraftingStore_History.CleanControls
 
     
@@ -13564,7 +13565,7 @@ Public Sub HandleWorkerStore_OpenFormForCreation() 'GetWorkerRecipes()
     Load frmCraftingStore
     Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(False, vbNullString)
-
+    Call frmCraftingStore.SelectFirstGroup
     Call frmCraftingStore_History.CleanControls
 
 End Sub
