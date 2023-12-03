@@ -234,7 +234,8 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
-
+    Call modCustomCursors.SetFormCursorDefault(Me)
+    
     Call InitUI
     
     Call InitInventories
@@ -243,8 +244,6 @@ Private Sub Form_Load()
     
     If InvCraftableItems.MaxObjs > 0 Then Call InvCraftableItems.SelectItem(1)
 
-    Call modCustomCursors.SetFormCursorDefault(Me)
-    
     ViewingFormCantMove = True
 End Sub
 
@@ -313,18 +312,12 @@ Public Sub SetStoreMode(ByVal IsCustomer As Boolean, ByRef StoreOwnerName As Str
     Call InitControls
 End Sub
 
-Public Sub SetStoreStatus(ByVal OpenState As Boolean)
-
-    picCraftableItems.Visible = Not OpenState
-    txtCraftingStoreOpenLabel.Visible = OpenState
-    
-    imgAddRecipeToCraftButton.Visible = Not OpenState
-    imgOpenStoreButton.Visible = Not OpenState
-    
-    imgHistoryButton.Visible = OpenState
-    
-    txtConstructionPrice.Enabled = Not OpenState
-    txtMaterialsPrice.Enabled = Not OpenState
+Public Sub SetStoreStatus(ByVal OpenState As Boolean, ByVal ChangeFormControlProperties As Boolean)
+    IsStoreOpen = OpenState
+  
+    If ChangeFormControlProperties Then
+        Call frmCraftingStore.SetFormControlsState(False, CustomerMode)
+    End If
     
     Dim I As Integer
     For I = 1 To PlayerData.CraftingRecipeGroupsQty
@@ -332,8 +325,7 @@ Public Sub SetStoreStatus(ByVal OpenState As Boolean)
     Next I
     
     Call frmCraftingStore.CleanInventories(False)
-    IsStoreOpen = OpenState
-    
+   
 End Sub
 
 Public Sub InitControls()
@@ -494,9 +486,9 @@ End Sub
 
 
 Private Sub imgCraftButton_Click()
-    If SelectedObjNumber <= 0 Or SelectedRecipeNumber <= 0 Then Exit Sub
+    If SelectedObjNumber <= 0 Or SelectedRecipeNumber <= 0 Or SelectedRecipeIndex <= 0 Then Exit Sub
     
-    Call WriteWorkerStore_CraftItem(InvCraftableItems.SelectedItem, StoreInstanceId)
+    Call WriteWorkerStore_CraftItem(SelectedRecipeIndex, StoreInstanceId)
 End Sub
 
 Private Sub imgOpenStoreButton_Click()
@@ -882,7 +874,7 @@ Public Sub SelectFirstGroup()
     End If
 End Sub
 
-Private Sub SetFormControlsState(ByVal ValidItemSelected As Boolean, ByVal CustomerMode As Boolean)
+Public Sub SetFormControlsState(ByVal ValidItemSelected As Boolean, ByVal CustomerMode As Boolean)
 
     If ValidItemSelected Then
         txtConstructionPrice.Enabled = Not CustomerMode
@@ -896,5 +888,9 @@ Private Sub SetFormControlsState(ByVal ValidItemSelected As Boolean, ByVal Custo
         imgCraftButton.Visible = False
         imgAddRecipeToCraftButton.Visible = (Not CustomerMode And Not IsStoreOpen)
     End If
+    
+    imgOpenStoreButton.Visible = Not IsStoreOpen And Not CustomerMode
+    imgHistoryButton.Visible = IsStoreOpen And Not CustomerMode
+    
 
 End Sub

@@ -2025,6 +2025,7 @@ On Error GoTo ErrHandler
     Comerciando = False
     bShowTutorial = False
     RainBufferIndex = 0 '
+    ViewingFormCantMove = False
 
     MirandoAsignarSkills = False
     MirandoCarpinteria = False

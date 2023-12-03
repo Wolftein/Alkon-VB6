@@ -13484,7 +13484,7 @@ Public Sub HandleWorkerStore()
         Case eWorkerStoreServerSubAction.OpenFormForCreation
             Call HandleWorkerStore_OpenFormForCreation
         Case eWorkerStoreServerSubAction.OpenStore
-            Call frmCraftingStore.SetStoreStatus(True)
+            Call frmCraftingStore.SetStoreStatus(True, True)
         Case eWorkerStoreServerSubAction.ItemCrafted
             Call HandleWorkerStore_ItemCraftedNotification
         
