@@ -13231,7 +13231,7 @@ Private Sub HandleGuildQuestUpdateStatus()
                 If Failed Then
                     Message = "Tu clan ha fallado la misión"
                 Else
-                    Message = "Tu clan ha completadom la misión."
+                    Message = "Tu clan ha completado la misión."
                     Call AddNewCompletedQuest(QuestId)
                 End If
                 
