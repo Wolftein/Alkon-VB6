@@ -1332,12 +1332,10 @@ Private Sub HandleMultiMessage()
             'Call ShowConsoleMsg(MENSAJE_HAS_GANADO_EXPE_1 & .ReadInt32 & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False)
         
         Case eMessages.GoHome
-            Dim Distance As Byte
             Dim Hogar As String
             Dim Tiempo As Integer
             Dim msg As String
             
-            Distance = Reader.ReadInt8
             Tiempo = Reader.ReadInt16
             Hogar = Reader.ReadString8
             
@@ -1351,7 +1349,7 @@ Private Sub HandleMultiMessage()
                 msg = Tiempo & " segundos."
             End If
             
-            Call ShowConsoleMsg("Te encuentras a " & Distance & " mapa" & IIf(Distance = 1, "", "s") & " de la " & Hogar & ", este viaje durará " & msg, 255, 0, 0, True)
+            Call ShowConsoleMsg("Tu viaje de vuelta a tu hogar durará " & msg, 255, 0, 0, True)
             Traveling = True
         
         Case eMessages.FinishHome
