@@ -2091,23 +2091,8 @@ On Error GoTo ErrHandler
             If MapInfo(OldMap).NumUsers < 0 Then
                 MapInfo(OldMap).NumUsers = 0
             End If
-        
-            'Si el mapa al que entro NO ES superficial AND en el que estaba TAMPOCO ES superficial, ENTONCES
-            Dim nextMap As Boolean
-            Dim previousMap As Boolean
-            
-            nextMap = IIf(distanceToCities(Map).distanceToCity(.Hogar) >= 0, True, False)
-            previousMap = IIf(distanceToCities(.Pos.Map).distanceToCity(.Hogar) >= 0, True, False)
 
-            If previousMap And nextMap Then '138 => 139 (Ambos superficiales, no tiene que pasar nada)
-                'NO PASA NADA PORQUE NO ENTRO A UN DUNGEON.
-            ElseIf previousMap And Not nextMap Then '139 => 140 (139 es superficial, 140 no. Por lo tanto 139 es el ultimo mapa superficial)
-                .flags.lastMap = .Pos.Map
-            ElseIf Not previousMap And nextMap Then '140 => 139 (140 es no es superficial, 139 si. Por lo tanto, el último mapa es 0 ya que no esta en un dungeon)
-                .flags.lastMap = 0
-            ElseIf Not previousMap And Not nextMap Then '140 => 141 (Ninguno es superficial, el ultimo mapa es el mismo de antes)
-                .flags.lastMap = .flags.lastMap
-            End If
+            .flags.lastMap = .Pos.Map
             
             If .flags.Privilegios = PlayerType.User Or .flags.Privilegios = PlayerType.RoyalCouncil Or .flags.Privilegios = PlayerType.ChaosCouncil Then
                 Call WriteRemoveAllDialogs(UserIndex)
@@ -2570,15 +2555,6 @@ On Error GoTo ErrHandler
             .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.Map).Pk, ServerConfiguration.Intervals.IntervaloCerrarConexion, 0)
             
             .bShowAccountForm = bShowAccountForm
-            
-            
-            ' We give the character it's original agi and str state to prevent it from using any passive hability
-            ' that requires both of them to be full or at any level other than it's default state
-            If .flags.DuracionEfecto > 0 Then
-                .flags.DuracionEfecto = 1
-                .flags.bStrDextRunningOutNotified = True
-                Call DuracionPociones(UserIndex)
-            End If
             
             IsNotVisible = (.flags.Oculto Or .flags.invisible)
             If IsNotVisible Then
@@ -3202,40 +3178,29 @@ Public Sub goHome(ByVal UserIndex As Integer)
     On Error GoTo ErrHandler
 
     Dim Distance As Long
-    Dim Tiempo   As Long
-    
+
     With UserList(UserIndex)
 
-        If .flags.Muerto = 1 Then
-
-            If .flags.lastMap = 0 Then
-                Distance = distanceToCities(.Pos.Map).distanceToCity(.Hogar)
-            Else
-                Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + Constantes.GoHomePenalty
-
-            End If
-            
-            Tiempo = (Distance + 1) * MaximoInt((.Stats.ELV - 25), 0) * 1.5 ' [TEMPORAL]  30 'seg
-            
-            Call IntervaloGoHome(UserIndex, Tiempo * 1000, True)
-
-            If .flags.Navegando = 1 Then
-                .Char.FX = AnimHogarNavegando(.Char.heading)
-            Else
-                .Char.FX = AnimHogar(.Char.heading)
-
-            End If
-            
-            Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
-            
-            .Char.Loops = INFINITE_LOOPS
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS, , 0))
-               
-        Else
+        If .flags.Muerto <> 1 Then
             Call WriteConsoleMsg(UserIndex, "Debes estar muerto para poder utilizar este comando.", FontTypeNames.FONTTYPE_FIGHT)
+            Exit Sub
+        End If
+        
+        Call IntervaloGoHome(UserIndex, ConstantesBalance.HomeWaitingTime * 1000, True)
+
+        If .flags.Navegando = 1 Then
+            .Char.FX = AnimHogarNavegando(.Char.heading)
+        Else
+            .Char.FX = AnimHogar(.Char.heading)
 
         End If
         
+        Call WriteMultiMessage(UserIndex, eMessages.Home, ConstantesBalance.HomeWaitingTime, , , MapInfo(Ciudades(.Hogar).Map).Name)
+        
+        .Char.Loops = INFINITE_LOOPS
+        
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS, , 0))
+  
     End With
   
     Exit Sub

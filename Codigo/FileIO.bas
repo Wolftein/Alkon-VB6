@@ -861,6 +861,8 @@ On Error GoTo ErrHandler
         .ModGoldMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModGoldMultiplier"))
         .ModTrainingExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModTrainingExpMultiplier"))
         
+        .HomeWaitingTime = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "HomeWaitingTime"))
+        
         ' Set the default values.
         If .ModExpMultiplier <= 0 Then .ModExpMultiplier = 1
         If .ModGoldMultiplier <= 0 Then .ModGoldMultiplier = 1
@@ -872,7 +874,6 @@ On Error GoTo ErrHandler
         .PlayerRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "PlayerRankingStartingPoints"))
         .GuildRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "GuildRankingStartingPoints"))
         .RankingSkewDistance = Val(GetVar(DatPath & "Balance.dat", "RANKING", "RankingSkewDistance"))
-        
         ' Load the prohibited spells during duels.
         If Len(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells")) > 0 Then
             TmpStr = Split(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells"), ",")
@@ -2745,91 +2746,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargaApuestas de FileIO.bas")
 End Sub
 
-Public Sub generateMatrix()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim I As Integer
-    Dim J As Integer
-    
-    ReDim distanceToCities(1 To NumMaps) As HomeDistance
-    
-    For J = 1 To NUMCIUDADES
-        For I = 1 To NumMaps
-            distanceToCities(I).distanceToCity(J) = -1
-        Next I
-    Next J
-    
-    For J = 1 To NUMCIUDADES
-        For I = 1 To 4
-            Select Case I
-                Case eHeading.NORTH
-                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.NORTH), J, I, 0, 1)
-                Case eHeading.EAST
-                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.EAST), J, I, 1, 0)
-                Case eHeading.SOUTH
-                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.SOUTH), J, I, 0, 1)
-                Case eHeading.WEST
-                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.WEST), J, I, -1, 0)
-            End Select
-        Next I
-    Next J
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub generateMatrix de FileIO.bas")
-End Sub
-
-Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As Integer, Optional ByVal X As Integer = 0, Optional ByVal Y As Integer = 0)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-Dim I As Integer
-Dim lim As Integer
-
-If mapa <= 0 Or mapa > NumMaps Then Exit Sub
-
-If distanceToCities(mapa).distanceToCity(city) >= 0 Then Exit Sub
-
-If mapa = Ciudades(city).Map Then
-    distanceToCities(mapa).distanceToCity(city) = 0
-Else
-    distanceToCities(mapa).distanceToCity(city) = Abs(X) + Abs(Y)
-End If
-
-For I = 1 To 4
-    lim = getLimit(mapa, I)
-    If lim > 0 Then
-        Select Case I
-            Case eHeading.NORTH
-                Call setDistance(lim, city, I, X, Y + 1)
-            Case eHeading.EAST
-                Call setDistance(lim, city, I, X + 1, Y)
-            Case eHeading.SOUTH
-                Call setDistance(lim, city, I, X, Y - 1)
-            Case eHeading.WEST
-                Call setDistance(lim, city, I, X - 1, Y)
-        End Select
-    End If
-Next I
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub setDistance de FileIO.bas")
-End Sub
 
 Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
 '***************************************************

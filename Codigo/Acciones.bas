@@ -481,12 +481,12 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
     End If
     
     If UserList(UserIndex).clase <> eClass.Hunter Then
-        Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar activar trampas.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Tu clase no puede activar ni desactivar trampas.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "No puedes activar trampas estando muerto.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No puedes activar ni desactivar trampas estando muerto.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     

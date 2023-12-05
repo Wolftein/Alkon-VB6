@@ -2358,7 +2358,6 @@ Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer
 Public Ciudades(1 To NUMCIUDADES) As WorldPos
 Public ListaCiudades(1 To NUMCIUDADES) As String
-Public distanceToCities() As HomeDistance
 Public Records() As tRecord
 Public Professions() As tProfession
 Public Resources() As tResource
@@ -2733,6 +2732,8 @@ Public Type tConstantesBalance
     
     DuelProhibitedSpellsQty As Integer
     DuelProhibitedSpells() As Integer
+    
+    HomeWaitingTime As Long
 End Type
 
 Public ConstantesBalance As tConstantesBalance

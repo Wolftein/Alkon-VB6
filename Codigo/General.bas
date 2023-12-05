@@ -393,9 +393,6 @@ On Error Resume Next
     Set SonidosMapas = New SoundMapInfo
     Call SonidosMapas.LoadSoundMapInfo
     
-    ' Home distance
-    Call generateMatrix
-    
     'Init the protocol
 #If EnableSecurity Then
     Call ProtocolPackets.InitProtocol

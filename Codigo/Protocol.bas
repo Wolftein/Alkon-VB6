@@ -1043,8 +1043,7 @@ Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As I
             Case eMessages.EarnExp
             
             Case eMessages.Home
-                Call Writer.WriteInt8(CByte(Arg1))
-                Call Writer.WriteInt16(CInt(Arg2))
+                Call Writer.WriteInt16(Arg1)
                 'El cliente no conoce nada sobre nombre de mapas y hogares, por lo tanto _
                  hasta que no se pasen los dats e .INFs al cliente, esto queda así.
                 Call Writer.WriteString8(StringArg1) 'Call Writer.WriteInt8(CByte(Arg2))
@@ -1599,7 +1598,6 @@ With UserList(UserIndex)
     
     If .flags.Traveling = 1 Then
         Call EndTravel(UserIndex, True)
-        Call WriteConsoleMsg(UserIndex, "Cancelaste tu viaje", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
