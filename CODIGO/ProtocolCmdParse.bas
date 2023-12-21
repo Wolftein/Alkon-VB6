@@ -306,27 +306,7 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 Call WritePartyCreate
-                
-            Case "/COMPARTIRNPC"
-                If UserEstado = 1 Then 'Muerto
-                    With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
-                    End With
-                    Exit Sub
-                End If
-                
-                Call WriteShareNpc
-                
-            Case "/NOCOMPARTIRNPC"
-                If UserEstado = 1 Then 'Muerto
-                    With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
-                    End With
-                    Exit Sub
-                End If
-                
-                Call WriteStopSharingNpc
-                
+                  
             Case "/ENCUESTA"
                 If CantidadArgumentos = 0 Then
                     ' Version sin argumentos: Inquiry
@@ -769,13 +749,7 @@ On Error GoTo ErrHandler
                         
                         Case "CIU"
                             tmpInt = eEditOptions.eo_CiticensKilled
-                        
-                        Case "NOB"
-                            tmpInt = eEditOptions.eo_Nobleza
-                        
-                        Case "ASE"
-                            tmpInt = eEditOptions.eo_Asesino
-                        
+                               
                         Case "SEX"
                             tmpInt = eEditOptions.eo_Sex
                             
@@ -886,14 +860,6 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     Call WriteOnlineMap(PlayerData.CurrentMap.Number)
-                End If
-                
-            Case "/PERDON"
-                If notNullArguments Then
-                    Call WriteForgive(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /perdon NICKNAME.")
                 End If
                 
             Case "/ECHAR"
@@ -1092,23 +1058,7 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Escriba un mensaje.")
                 End If
-                
-            Case "/CIUMSG"
-                If notNullArguments Then
-                    Call WriteCitizenMessage(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Escriba un mensaje.")
-                End If
-            
-            Case "/CRIMSG"
-                If notNullArguments Then
-                    Call WriteCriminalMessage(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Escriba un mensaje.")
-                End If
-            
+                             
             Case "/TALKAS"
                 If notNullArguments Then
                     Call WriteTalkAsNPC(ArgumentosRaw)
@@ -1398,15 +1348,7 @@ On Error GoTo ErrHandler
         
             Case "/HABILITAR"
                 Call WriteServerOpenToUsersToggle
-            
-            Case "/CONDEN"
-                If notNullArguments Then
-                    Call WriteTurnCriminal(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /conden NICKNAME.")
-                End If
-                
+                           
             Case "/RAJAR"
                 If notNullArguments Then
                     Call WriteResetFactions(ArgumentosRaw)

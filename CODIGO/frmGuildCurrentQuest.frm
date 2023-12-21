@@ -316,15 +316,7 @@ Public Function GetQuestObjectivesText(Optional ByVal ShowEndNpcText As Boolean 
                                        & " - Obtener " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex & vbCrLf
             Next I
         End If
-        
-        If .Frags.Ciuda.Qty > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty & " / " & .Frags.Ciuda.Qty & " - Matar " & .Frags.Ciuda.Qty & " ciudadanos" & vbCrLf
-        End If
-        
-        If .Frags.criminal.Qty > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty & " / " & .Frags.criminal.Qty & " - Matar " & .Frags.criminal.Qty & " criminales" & vbCrLf
-        End If
-        
+                
         If .Frags.Neutral.Qty > 0 Then
             GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty & " / " & .Frags.Neutral.Qty & " - Matar " & .Frags.Neutral.Qty & " neutrales" & vbCrLf
         End If

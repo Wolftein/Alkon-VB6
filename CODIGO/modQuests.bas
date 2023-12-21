@@ -70,22 +70,14 @@ End Type
 
 Public Type tQuestStageProgress
     ObjsCollected As RequiredObjectList
-    
     NpcKilledQty As Integer
     NpcKilled() As Integer
-    
-    
     FragsArmyQty As Integer
-    FragsCityQty As Integer
     FragsLegionQty As Integer
     FragsNeutralQty As Integer
-    FragsCrimiQty As Integer
-    
     RequirementsCompleted As Boolean
-    
     PreCalculatedScreenTextLineQty As Integer
     PreCalculatedScreenText() As tQuestStageProgressObjectiveText
-    
     EndStageNpc As Integer
 End Type
 
@@ -461,27 +453,6 @@ Public Sub RefreshObjectives()
             If .Frags.Army.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty Then CurrentRequirementCompleted = False
         End If
         
-        If .Frags.Ciuda.Qty > 0 Then
-            FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty < .Frags.Ciuda.Qty, FontPending, FontCompleted)
-            Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty & "/" & .Frags.Ciuda.Qty & " - Ciudadanos", FontColor)
-            
-            If UpdateFormGuildQuestObjective Then
-                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.Citizen, PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty, .Frags.Ciuda.Qty)
-             End If
-             
-            If .Frags.Ciuda.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty Then CurrentRequirementCompleted = False
-        End If
-        
-        If .Frags.criminal.Qty > 0 Then
-            FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty < .Frags.criminal.Qty, FontPending, FontCompleted)
-            Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty & "/" & .Frags.criminal.Qty & " - Criminales", FontColor)
-            
-            If UpdateFormGuildQuestObjective Then
-                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.criminal, PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty, .Frags.criminal.Qty)
-            End If
-            If .Frags.criminal.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty Then CurrentRequirementCompleted = False
-        End If
-        
         If .Frags.Legion.Qty > 0 Then
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty < .Frags.Legion.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty & "/" & .Frags.Legion.Qty & " - Legionarios", FontColor)
@@ -570,8 +541,6 @@ Public Sub CleanCurrentQuestData()
         .CurrentStageProgress.NpcKilledQty = 0
         
         .CurrentStageProgress.FragsArmyQty = 0
-        .CurrentStageProgress.FragsCityQty = 0
-        .CurrentStageProgress.FragsCrimiQty = 0
         .CurrentStageProgress.FragsLegionQty = 0
         .CurrentStageProgress.FragsNeutralQty = 0
         .CurrentStageProgress.RequirementsCompleted = False

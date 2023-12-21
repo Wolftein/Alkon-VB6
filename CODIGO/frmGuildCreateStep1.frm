@@ -162,11 +162,11 @@ Private Sub LoadControlData()
     Dim GuildToCreate As tGuildInfo
     Dim RealText As String, NeutralText As String, EvilText, AlignText As String
     
-    AlignText = "La alineación del clan sera dada por la alineacion del lider al momento de ser creada, esta no podra se cambiada luego."
+    AlignText = "La alineación del clan sera dada por la alineacion del lider al momento de ser creado. Ésta no podra se cambiada luego."
     
-    RealText = "En los clanes de alineación Real solo se admiten miembros del Ejercito Real de Banderbill. Lucharan contra todos los criminales de estas tierras siempre junto al rey y bajo las órdenes del Consejo de Banderbill. Los personajes que se alejen del ejército no podrán pertenecer a un clan real."
-    NeutralText = "Los clanes neutrales son aquellos que no tienen ninguna alineación manifiesta. Solo se aceptarán personajes criminales o ciudadanos que no pertenezcan a ninguna facción."
-    EvilText = "Estos Clanes estarán formados únicamente por miembros de la Legión Oscura y bajo las órdenes del demonio y sus súbditos. Los clanes que le juren lealtad no podrán tener miembros que se alejen de sus ejércitos."
+    RealText = "En los clanes de alineación Real solo se admiten miembros del Ejercito Real de Banderbill. Lucharan contra todos los criminales de estas tierras siempre junto al Rey y bajo las órdenes del Consejo de Banderbill. Los personajes que no sean miembros del ejército no podrán pertenecer a un clan Real."
+    NeutralText = "Los clanes neutrales son aquellos que no tienen ninguna alineación manifiesta. Solo se aceptarán personajes neutrales que no pertenezcan a ninguna facción."
+    EvilText = "Estos Clanes estarán formados únicamente por miembros de la Legión Oscura y bajo las órdenes del demonio y sus súbditos. Los clanes que le juren lealtad no podrán tener miembros neutrales o de alineación Real."
     
     'set default data
     GuildCreation = GuildToCreate

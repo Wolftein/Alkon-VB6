@@ -287,6 +287,12 @@ Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 
 Public TradingUserName As String
 
+Public Enum eCharacterAlignment
+    Neutral = 1
+    FactionRoyal = 2
+    FactionLegion = 3
+End Enum
+
 'Direcciones
 Public Enum E_Heading
     NORTH = 1
@@ -429,8 +435,9 @@ Public Const FundirMetal As Integer = 88
 
 ' Determina el color del nick
 Public Enum eNickColor
-    ieCriminal = &H1
-    ieCiudadano = &H2
+    ieNeutral = &H1
+    ieCriminal = &H2
+    ieCiudadano = &H3
     ieAtacable = &H4
 End Enum
 
@@ -466,7 +473,6 @@ Public Enum eGMCommands
     ReviveChar              '/REVIVIR
     OnlineGM                '/ONLINEGM
     OnlineMap               '/ONLINEMAP
-    Forgive                 '/PERDON
     Kick                    '/ECHAR
     Execute                 '/EJECUTAR
     banChar                 '/BAN
@@ -489,8 +495,6 @@ Public Enum eGMCommands
     ForceWAVEToMap          '/FORCEWAVMAP
     RoyalArmyMessage        '/REALMSG
     ChaosLegionMessage      '/CAOSMSG
-    CitizenMessage          '/CIUMSG
-    CriminalMessage         '/CRIMSG
     TalkAsNPC               '/TALKAS
     DestroyAllItemsInArea   '/MASSDEST
     AcceptRoyalCouncilMember '/ACEPTCONSE
@@ -528,7 +532,6 @@ Public Enum eGMCommands
     ChaosArmour             '/AC1 - 4
     NavigateToggle          '/NAVE
     ServerOpenToUsersToggle '/HABILITAR
-    TurnCriminal            '/CONDEN
     ResetFactions           '/RAJAR
     RemoveCharFromGuild     '/RAJARCLAN
     ModGuildContribution    '/MODCLANCONTRI
@@ -731,17 +734,6 @@ Type NpCinV
     C7 As String
 End Type
 
-Type tReputacion 'Fama del usuario
-    NobleRep As Long
-    BurguesRep As Long
-    PlebeRep As Long
-    LadronesRep As Long
-    BandidoRep As Long
-    AsesinoRep As Long
-    
-    Promedio As Long
-End Type
-
 Type tEstadisticasUsu
     CiudadanosMatados As Long
     CriminalesMatados As Long
@@ -802,7 +794,6 @@ Public UserExp As Long
 Public IsMaxLevel As Boolean
 
 Public UserMasteryPoints As Integer
-Public UserReputacion As tReputacion
 Public UserEstadisticas As tEstadisticasUsu
 Public UserDescansar As Boolean
 
@@ -909,8 +900,6 @@ Public Enum eEditOptions
     eo_Class
     eo_Skills
     eo_SkillPointsLeft
-    eo_Nobleza
-    eo_Asesino
     eo_Sex
     eo_Raza
     eo_addGold

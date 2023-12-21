@@ -1017,20 +1017,20 @@ For I = 1 To NUMSKILLS
 Next
 
 
-Label4(1).Caption = UserReputacion.AsesinoRep
-Label4(2).Caption = UserReputacion.BandidoRep
+'Label4(1).Caption = UserReputacion.AsesinoRep
+'Label4(2).Caption = UserReputacion.BandidoRep
 'Label4(3).Caption = "Burgues: " & UserReputacion.BurguesRep
-Label4(4).Caption = UserReputacion.LadronesRep
-Label4(5).Caption = UserReputacion.NobleRep
-Label4(6).Caption = UserReputacion.PlebeRep
+'Label4(4).Caption = UserReputacion.LadronesRep
+'Label4(5).Caption = UserReputacion.NobleRep
+'Label4(6).Caption = UserReputacion.PlebeRep
 
-If UserReputacion.Promedio < 0 Then
-    Label4(7).ForeColor = vbRed
-    Label4(7).Caption = "Criminal"
-Else
-    Label4(7).ForeColor = vbBlue
-    Label4(7).Caption = "Ciudadano"
-End If
+'If UserReputacion.Promedio < 0 Then
+'    Label4(7).ForeColor = vbRed
+'    Label4(7).Caption = "Criminal"
+'Else
+'    Label4(7).ForeColor = vbBlue
+'    Label4(7).Caption = "Ciudadano"
+'End If
 
 With UserEstadisticas
     Label6(0).Caption = .CriminalesMatados

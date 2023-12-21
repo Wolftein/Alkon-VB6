@@ -1531,40 +1531,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCI_Click de frmPanelGm.frm")
 End Sub
 
-Private Sub cmdCIUMSG_Click()
-    '/CIUMSG
-On Error GoTo ErrHandler
-  
-    Dim tStr As String
-    
-    tStr = InputBox("Escriba un Mensaje.", "Mensaje por consola Ciudadanos")
-    If LenB(tStr) <> 0 Then _
-        Call WriteCitizenMessage(tStr)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCIUMSG_Click de frmPanelGm.frm")
-End Sub
-
-Private Sub cmdCONDEN_Click()
-    '/CONDEN
-On Error GoTo ErrHandler
-  
-    Dim Nick As String
-
-    Nick = cboListaUsus.text
-    
-    If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea volver criminal a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
-            Call WriteTurnCriminal(Nick)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCONDEN_Click de frmPanelGm.frm")
-End Sub
-
 Private Sub cmdConsulta_Click()
     WriteConsultation
 End Sub
@@ -2104,23 +2070,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPENAS_Click de frmPanelGm.frm")
-End Sub
-
-Private Sub cmdPERDON_Click()
-    '/PERDON
-On Error GoTo ErrHandler
-  
-    Dim Nick As String
-
-    Nick = cboListaUsus.text
-    
-    If LenB(Nick) <> 0 Then _
-        Call WriteForgive(Nick)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPERDON_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdPISO_Click()

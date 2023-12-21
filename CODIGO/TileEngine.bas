@@ -141,6 +141,8 @@ Public Type Char
     Escudo As ShieldAnimData
     UsandoArma As Boolean
     
+    Alignment As eCharacterAlignment
+    
     Fx(0 To 10) As CharFx
     LastFx As Byte
     
@@ -152,6 +154,7 @@ Public Type Char
     Atacable As Boolean
     
     Nombre As String
+    
     
     OverheadIcon As Integer
     
@@ -229,9 +232,10 @@ Public Type tFuentesJuego
     FuenteBase As tFuente
     
     'Nicks
-    NickCriminal As tFuente
-    NickCiudadano As tFuente
-    NickAtacable As tFuente
+    NickNeutral As tFuente
+    NickFactionRoyal As tFuente
+    NickFactionLegion As tFuente
+   
     NickConcilio As tFuente
     NickConsejo As tFuente
     NickDios As tFuente
@@ -1234,7 +1238,11 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
             End If
         End If
     End If
-
+    
+    If Grh.GrhIndex <= 0 Then
+        Debug.Print X, Y
+        Exit Sub
+    End If
     'Figure out what frame to draw (always 1 if not animated)
     CurrentGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
 
@@ -1902,7 +1910,7 @@ On Error GoTo ErrHandler
                     Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, , 0, , True)
                 
 
-                
+                 
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
                     If (Nombres = eNombresView.Rollover _
@@ -1913,17 +1921,10 @@ On Error GoTo ErrHandler
                         
                         If .NpcNumber = 0 Then
                             If .priv = 0 Then
-                                If .Atacable Then
-                                    fuente = FuentesJuego.NickAtacable
-                                Else
-                                    If .Criminal Then
-                                        fuente = FuentesJuego.NickCriminal
-                                    Else
-                                        fuente = FuentesJuego.NickCiudadano
-                                    End If
-                                End If
+                                ' Is a normal user
+                                fuente = GetFontByAlignment(.Alignment)
                             Else
-                                'TODO: Ver qué corno es esta fuente.
+                                ' Is a an admin
                                 fuente = GetFontByPrivs(.priv)
                             End If
                         Else
@@ -1976,17 +1977,10 @@ On Error GoTo ErrHandler
                         
                                 If .NpcNumber = 0 Then
                                     If .priv = 0 Then
-                                        If .Atacable Then
-                                            fuente = FuentesJuego.NickAtacable
-                                        Else
-                                            If .Criminal Then
-                                                fuente = FuentesJuego.NickCriminal
-                                            Else
-                                                fuente = FuentesJuego.NickCiudadano
-                                            End If
-                                        End If
+                                        ' Is a normal user
+                                        fuente = GetFontByAlignment(.Alignment)
                                     Else
-                                        'TODO: Ver qué corno es esta fuente.
+                                        ' Is a an admin
                                         fuente = GetFontByPrivs(.priv)
                                     End If
                                 Else
@@ -2187,6 +2181,26 @@ ErrHandler:
 End Sub
 
 
+Public Function GetFontByAlignment(ByVal Alignment As eCharacterAlignment) As tFuente
+On Error GoTo ErrHandler
+  
+    Select Case Alignment
+        Case eCharacterAlignment.Neutral
+            GetFontByAlignment = FuentesJuego.NickNeutral
+        Case eCharacterAlignment.FactionLegion
+            GetFontByAlignment = FuentesJuego.NickFactionLegion
+        Case eCharacterAlignment.FactionRoyal
+            GetFontByAlignment = FuentesJuego.NickFactionRoyal
+        Case Else
+            GetFontByAlignment = FuentesJuego.NickNeutral
+    End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
+End Function
+
 Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
 On Error GoTo ErrHandler
   
@@ -2225,9 +2239,11 @@ On Error GoTo ErrHandler
 
     ' RGBA TODO: NIGHTW -> RGBA(R, G, B, A)
     FuentesJuego.FuenteBase = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
-    FuentesJuego.NickCriminal = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
-    FuentesJuego.NickCiudadano = CreateFont(Font, 14, RGBA(0, 128, 255, 255))
-    FuentesJuego.NickAtacable = CreateFont(Font, 14, RGBA(179, 50, 255, 255))
+    
+    FuentesJuego.NickNeutral = CreateFont(Font, 14, RGBA(155, 155, 155, 255))
+    FuentesJuego.NickFactionRoyal = CreateFont(Font, 14, RGBA(0, 128, 255, 255))
+    FuentesJuego.NickFactionLegion = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
+    
     FuentesJuego.NickAdmins = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
     FuentesJuego.NickDios = CreateFont(Font, 14, RGBA(250, 250, 150, 255))
     FuentesJuego.NickSemidios = CreateFont(Font, 14, RGBA(30, 255, 48, 255))

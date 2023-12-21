@@ -160,7 +160,6 @@ Private Enum ServerPacketID
     ChangeNPCInventorySlot  ' NPCI
     SetUserSalePrice
     UpdateHungerAndThirst   ' EHYS
-    Fame                    ' FAMA
     MiniStats               ' MEST
     LevelUp                 ' SUNI
     AddForumMsg             ' FMSG
@@ -363,8 +362,6 @@ Private Enum ClientPacketID
     GMCommands
     InitCrafting
     Home
-    ShareNpc                '/COMPARTIR
-    StopSharingNpc
     Consultation
     moveItem
     RightClick
@@ -452,6 +449,7 @@ Public Enum FontTypeNames
     FONTTYPE_CENTINELA
     FONTTYPE_GMMSG
     FONTTYPE_GM
+    FONTTYPE_NEUTRAL
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE
     FONTTYPE_DIOS
@@ -466,7 +464,7 @@ Private Type UpgradeType
       UpgradeLevel As Byte
 End Type
 
-Public FontTypes(21) As tFont
+Public FontTypes(23) As tFont
 
 ''
 ' Initializes the fonts array
@@ -583,6 +581,13 @@ On Error GoTo ErrHandler
         .red = 30
         .green = 255
         .blue = 30
+        .bold = 1
+    End With
+    'RGBA(117, 117, 117, 255))
+    With FontTypes(FontTypeNames.FONTTYPE_NEUTRAL)
+        .red = 117
+        .green = 117
+        .blue = 117
         .bold = 1
     End With
     
@@ -857,9 +862,6 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.UpdateHungerAndThirst   ' EHYS
             Call HandleUpdateHungerAndThirst
-        
-        Case ServerPacketID.Fame                    ' FAMA
-            Call HandleFame
         
         Case ServerPacketID.MiniStats               ' MEST
             Call HandleMiniStats
@@ -2512,11 +2514,13 @@ Private Sub HandleCharacterCreate()
     Dim IsHostile As Boolean
     Dim IsMerchant As Boolean
     Dim IsSailing As Boolean
+    Dim Alignment As eCharacterAlignment
     
     Fx = Reader.ReadInt16()
     Loops = Reader.ReadInt16()
     Nombre = Reader.ReadString8()
     NickColor = Reader.ReadInt8()
+    Alignment = Reader.ReadInt8()
     privs = Reader.ReadInt8()
     
     IsHostile = Reader.ReadBool()
@@ -2565,6 +2569,7 @@ Private Sub HandleCharacterCreate()
         .IsSailing = IsSailing
         .NpcNumber = NpcNumber
         .OverheadIcon = OverheadIcon
+        .Alignment = Alignment
     End With
         
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
@@ -3759,28 +3764,6 @@ Private Sub HandleUpdateHungerAndThirst()
     
     frmMain.shpSed.Visible = (bWidth <> 88)
 
-End Sub
-
-''
-' Handles the Fame message.
-
-Private Sub HandleFame()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    With UserReputacion
-        .AsesinoRep = Reader.ReadInt32()
-        .BandidoRep = Reader.ReadInt32()
-        .BurguesRep = Reader.ReadInt32()
-        .LadronesRep = Reader.ReadInt32()
-        .NobleRep = Reader.ReadInt32()
-        .PlebeRep = Reader.ReadInt32()
-        .Promedio = Reader.ReadInt32()
-    End With
- 
 End Sub
 
 ''
@@ -8378,35 +8361,6 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "Forgive" message to the outgoing data buffer.
-'
-' @param    username The user to be forgiven.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteForgive(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "Forgive" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    UserName = complexNameToSimple(UserName, True)
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.Forgive)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForgive de Protocol.bas")
-End Sub
-
-''
 ' Writes the "Kick" message to the outgoing data buffer.
 '
 ' @param    username The user to be kicked.
@@ -9064,61 +9018,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChaosLegionMessage de Protocol.bas")
 End Sub
 
-''
-' Writes the "CitizenMessage" message to the outgoing data buffer.
-'
-' @param    message The message to send to citizens.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCitizenMessage(ByVal Message As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CitizenMessage" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.CitizenMessage)
-        
-        Call Writer.WriteString8(Message)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCitizenMessage de Protocol.bas")
-End Sub
-
-''
-' Writes the "CriminalMessage" message to the outgoing data buffer.
-'
-' @param    message The message to send to criminals.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCriminalMessage(ByVal Message As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CriminalMessage" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.CriminalMessage)
-        
-        Call Writer.WriteString8(Message)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCriminalMessage de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "TalkAsNPC" message to the outgoing data buffer.
@@ -10126,36 +10025,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteServerOpenToUsersToggle de Protocol.bas")
-End Sub
-
-''
-' Writes the "TurnCriminal" message to the outgoing data buffer.
-'
-' @param    username The name of the user to turn into criminal.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteTurnCriminal(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "TurnCriminal" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    UserName = complexNameToSimple(UserName, True)
-    
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.TurnCriminal)
-        
-        Call Writer.WriteString8(UserName)
-        
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTurnCriminal de Protocol.bas")
 End Sub
 
 ''
@@ -11188,52 +11057,6 @@ Public Sub WritePing()
 ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePing de Protocol.bas")
 
-End Sub
-
-''
-' Writes the "ShareNpc" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteShareNpc()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 15/04/2010
-'Writes the "ShareNpc" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.ShareNpc)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShareNpc de Protocol.bas")
-End Sub
-
-''
-' Writes the "StopSharingNpc" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteStopSharingNpc()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 15/04/2010
-'Writes the "StopSharingNpc" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.StopSharingNpc)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteStopSharingNpc de Protocol.bas")
 End Sub
 
 ''
@@ -13218,8 +13041,6 @@ Private Sub HandleGuildQuestUpdateStatus()
                 .FragsNeutralQty = Reader.ReadInt
                 .FragsArmyQty = Reader.ReadInt
                 .FragsLegionQty = Reader.ReadInt
-                .FragsCityQty = Reader.ReadInt
-                .FragsCrimiQty = Reader.ReadInt
                 
             Case eQuestUpdateEvent.EventQuestFinished
                 Dim Failed As Boolean
@@ -13311,9 +13132,7 @@ Private Sub HandleGuildCurrentQuestInfo()
         End If
         
         .CurrentStageProgress.FragsArmyQty = Reader.ReadInt
-        .CurrentStageProgress.FragsCityQty = Reader.ReadInt
         .CurrentStageProgress.FragsLegionQty = Reader.ReadInt
-        .CurrentStageProgress.FragsCrimiQty = Reader.ReadInt
         .CurrentStageProgress.FragsNeutralQty = Reader.ReadInt
         
         .CurrentStageProgress.RequirementsCompleted = Reader.ReadBool
