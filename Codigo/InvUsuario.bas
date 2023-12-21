@@ -1007,7 +1007,7 @@ Dim ArmourIndex As Integer
 Dim FaltaPrimeraJerarquia As Boolean
 
     If ObjData(ObjIndex).Real Then
-        If Not Criminal(UserIndex) And esArmada(UserIndex) Then
+        If UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionRoyal And esArmada(UserIndex) Then
             If ObjData(ObjIndex).Real = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 
@@ -1024,7 +1024,7 @@ Dim FaltaPrimeraJerarquia As Boolean
             FaccionPuedeUsarItem = False
         End If
     ElseIf ObjData(ObjIndex).Caos Then
-        If Criminal(UserIndex) And esCaos(UserIndex) Then
+        If UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion And esCaos(UserIndex) Then
             If ObjData(ObjIndex).Caos = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 

@@ -36,52 +36,16 @@ Option Explicit
 '?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
 
 Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 11/03/2010
-'11/03/2010: ZaMa - Ahora no te vuelve cirminal por matar un atacable
-'***************************************************
 On Error GoTo ErrHandler
   
-
     Dim VictimELV As Integer
-    Dim EraCriminal As Boolean
     
     With UserList(AttackerIndex)
         
         VictimELV = CInt(UserList(VictimIndex).Stats.ELV)
         
         Call CheckUserLevel(AttackerIndex)
-        
-        If TriggerZonaPelea(VictimIndex, AttackerIndex) <> TRIGGER6_PERMITE Then
-        
-            ' Es legal matarlo si estaba en atacable
-            If UserList(VictimIndex).flags.AtacablePor <> AttackerIndex Then
-                EraCriminal = criminal(AttackerIndex)
                 
-                With .Reputacion
-                    If Not criminal(VictimIndex) Then
-                        .AsesinoRep = .AsesinoRep + ConstantesReputacion.AsesinoCiuda
-                        If .AsesinoRep > ConstantesBalance.MaxRep Then .AsesinoRep = ConstantesBalance.MaxRep
-                        .BurguesRep = 0
-                        .NobleRep = 0
-                        .PlebeRep = 0
-                    Else
-                        .NobleRep = .NobleRep + ConstantesReputacion.Noble
-                        If .NobleRep > ConstantesBalance.MaxRep Then .NobleRep = ConstantesBalance.MaxRep
-                    End If
-                End With
-                
-                Dim EsCriminal As Boolean
-                EsCriminal = criminal(AttackerIndex)
-                
-                If EraCriminal <> EsCriminal Then
-                    Call RefreshCharStatus(AttackerIndex, True)
-                End If
-                
-            End If
-        End If
-        
         'Lo mata
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
@@ -158,107 +122,24 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-
-    Dim Ropaje As Integer
-    Dim EsFaccionario As Boolean
     Dim NewBody As Integer
     
     With UserList(UserIndex)
  
-        
         If .Invent.BarcoObjIndex = 0 Then Exit Sub
         .Char.head = 0
-        
-        Ropaje = ObjData(.Invent.BarcoObjIndex).Ropaje
-        
-        ' Criminales y caos
-        If criminal(UserIndex) Then
-            
-            EsFaccionario = esCaos(UserIndex)
-            
-            Select Case Ropaje
-                Case ConstantesGRH.Barca
-                    If EsFaccionario Then
-                        NewBody = ConstantesGRH.BarcaCaos
-                    Else
-                        NewBody = ConstantesGRH.BarcaPk
-                    End If
-                
-                Case ConstantesGRH.Galera
-                    If EsFaccionario Then
-                        NewBody = ConstantesGRH.GaleraCaos
-                    Else
-                        NewBody = ConstantesGRH.GaleraPk
-                    End If
-                    
-                Case ConstantesGRH.Galeon
-                    If EsFaccionario Then
-                        NewBody = ConstantesGRH.GaleonCaos
-                    Else
-                        NewBody = ConstantesGRH.GaleonPk
-                    End If
-            End Select
-        
-        ' Ciudas y Armadas
-        Else
-            
-            EsFaccionario = esArmada(UserIndex)
-            
-            ' Atacable
-            If .flags.AtacablePor <> 0 Then
-                
-                Select Case Ropaje
-                    Case ConstantesGRH.Barca
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.BarcaRealAtacable
-                        Else
-                            NewBody = ConstantesGRH.BarcaCiudaAtacable
-                        End If
-                    
-                    Case ConstantesGRH.Galera
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.GaleraRealAtacable
-                        Else
-                            NewBody = ConstantesGRH.GaleraCiudaAtacable
-                        End If
                         
-                    Case ConstantesGRH.Galeon
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.GaleonRealAtacable
-                        Else
-                            NewBody = ConstantesGRH.GaleonCiudaAtacable
-                        End If
-                End Select
-            
-            ' Normal
-            Else
-            
-                Select Case Ropaje
-                    Case ConstantesGRH.Barca
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.BarcaReal
-                        Else
-                            NewBody = ConstantesGRH.BarcaCiuda
-                        End If
-                    
-                    Case ConstantesGRH.Galera
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.GaleraReal
-                        Else
-                            NewBody = ConstantesGRH.GaleraCiuda
-                        End If
-                        
-                    Case ConstantesGRH.Galeon
-                        If EsFaccionario Then
-                            NewBody = ConstantesGRH.GaleonReal
-                        Else
-                            NewBody = ConstantesGRH.GaleonCiuda
-                        End If
-                End Select
-            
-            End If
-            
-        End If
+        Select Case .Faccion.Alignment
+            Case eCharacterAlignment.Neutral
+                NewBody = ObjData(.Invent.BarcoObjIndex).NumBodyNeutral
+            Case eCharacterAlignment.FactionRoyal
+                NewBody = ObjData(.Invent.BarcoObjIndex).NumBodyRoyal
+            Case eCharacterAlignment.FactionLegion
+                NewBody = ObjData(.Invent.BarcoObjIndex).NumBodyLegion
+        
+        End Select
+        
+        If NewBody = 0 Then NewBody = ConstantesGRH.Barca
         
         .Char.body = NewBody
         .Char.ShieldAnim = ConstantesGRH.NingunEscudo
@@ -329,36 +210,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetWeaponAnim de Modulo_UsUaRiOs.bas")
 End Function
 
-Public Sub EnviarFama(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim L As Long
-    
-    With UserList(UserIndex).Reputacion
-        L = (-.AsesinoRep) + _
-            (-.BandidoRep) + _
-            .BurguesRep + _
-            (-.LadronesRep) + _
-            .NobleRep + _
-            .PlebeRep
-        L = Round(L / 6)
-        
-        .Promedio = L
-    End With
-    
-    Call WriteFame(UserIndex)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarFama de Modulo_UsUaRiOs.bas")
-End Sub
 
 Public Sub EraseUserChar(ByVal UserIndex As Integer)
 '*************************************************
@@ -460,16 +311,16 @@ Public Function GetNickColor(ByVal UserIndex As Integer) As Byte
 '*************************************************
 On Error GoTo ErrHandler
   
-    
     With UserList(UserIndex)
         
-        If criminal(UserIndex) Then
-            GetNickColor = eNickColor.ieCriminal
-        Else
-            GetNickColor = eNickColor.ieCiudadano
-        End If
-        
-        If .flags.AtacablePor > 0 Then GetNickColor = GetNickColor Or eNickColor.ieAtacable
+        Select Case .Faccion.Alignment
+            Case eCharacterAlignment.Neutral
+                GetNickColor = eNickColor.ieNeutral
+            Case eCharacterAlignment.FactionRoyal
+                GetNickColor = eNickColor.ieCiudadano
+            Case eCharacterAlignment.FactionLegion
+                GetNickColor = eNickColor.ieCriminal
+        End Select
     End With
     
   
@@ -555,7 +406,7 @@ On Error GoTo ErrHandler
             Call SendData(Target, Observer, _
                 PrepareMessageCharacterCreate(.Char.body, .Char.head, .Char.heading, _
                     .Char.CharIndex, .Pos.X, .Pos.Y, .Char.WeaponAnim, .Char.ShieldAnim, _
-                    .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, Privileges, _
+                    .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, .Faccion.Alignment, Privileges, _
                     False, False, CBool(.flags.Navegando), OverHeadIcon:=.OverHeadIcon))
     End With
 
@@ -1081,8 +932,8 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
         Call WriteConsoleMsg(sendIndex, "Pj: " & .Name, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Ciudadanos matados: " & .Faccion.CiudadanosMatados & " Criminales matados: " & .Faccion.CriminalesMatados & " usuarios matados: " & .Stats.UsuariosMatados, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "NPCs muertos: " & .Stats.NPCsMuertos, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Neutrales matados: " & .Faccion.CiudadanosMatados & "| Armada matados: " & .Faccion.CiudadanosMatados & " | Caos matados: " & .Faccion.CriminalesMatados & " usuarios matados: " & .Stats.UsuariosMatados, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "NPCs matados: " & .Stats.NPCsMuertos, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Clase: " & ListaClases(.clase), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Raza: " & ListaRazas(.raza), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Pena: " & .Counters.Pena, FontTypeNames.FONTTYPE_INFO)
@@ -1105,10 +956,6 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(sendIndex, "Fue legión oscura", FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
         End If
-        
-        Call WriteConsoleMsg(sendIndex, "Asesino: " & .Reputacion.AsesinoRep, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Noble: " & .Reputacion.NobleRep, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Bandido: " & .Reputacion.BandidoRep, FontTypeNames.FONTTYPE_INFO)
         
     End With
   
@@ -1209,27 +1056,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
-Private Function EsMascotaCiudadano(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    If Npclist(NpcIndex).MaestroUser > 0 Then
-        EsMascotaCiudadano = Not criminal(Npclist(NpcIndex).MaestroUser)
-        If EsMascotaCiudadano Then
-            Call WriteConsoleMsg(Npclist(NpcIndex).MaestroUser, "¡¡" & UserList(UserIndex).Name & " esta atacando tu mascota!!", FontTypeNames.FONTTYPE_INFO)
-        End If
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsMascotaCiudadano de Modulo_UsUaRiOs.bas")
-End Function
 
 Public Sub ExitSecureCommerce(ByVal nUserIndex As Integer)
 '**********************************************
@@ -1319,46 +1145,27 @@ On Error GoTo ErrHandler
         End If
     End If
     
-    If Npclist(NpcIndex).MaestroUser > 0 Then
-        If Npclist(NpcIndex).MaestroUser <> UserIndex Then
-            Call AllMascotasAtacanUser(UserIndex, Npclist(NpcIndex).MaestroUser)
-        End If
+    ' If it's a boss NPC, it won't get into defense mode, as they have their own AI.
+    If Npclist(NpcIndex).flags.Boss = 1 Then
+        Exit Sub
     End If
     
-    If EsMascotaCiudadano(NpcIndex, UserIndex) Then
-        'El atacante no tiene el seguro puesto. Recibe penalización.
-        Call WriteConsoleMsg(UserIndex, "Has atacado la Mascota de un ciudadano. Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
-        Call VolverCriminal(UserIndex)
-        Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
-        Npclist(NpcIndex).Hostile = 1
-    Else
-        EraCriminal = criminal(UserIndex)
+    ' Admins are not attacked back by default.
+    If UserList(UserIndex).flags.AdminPerseguible = False Then
+        Exit Sub
+    End If
         
-        'Reputacion
-        If Npclist(NpcIndex).Stats.Alineacion = 0 Then
-           If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                Call VolverCriminal(UserIndex)
-           End If
-        
-        ElseIf Npclist(NpcIndex).Stats.Alineacion = 1 Then
-           UserList(UserIndex).Reputacion.PlebeRep = UserList(UserIndex).Reputacion.PlebeRep + ConstantesReputacion.AtacoNPCMalo
-           If UserList(UserIndex).Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-            UserList(UserIndex).Reputacion.PlebeRep = ConstantesBalance.MaxRep
-        End If
-        
-        If UserList(UserIndex).flags.AdminPerseguible = True Then
-            'hacemos que el npc se defienda
-            If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
-                Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
-                Npclist(NpcIndex).Hostile = 1
-            End If
-        End If
-        
-        If EraCriminal And Not criminal(UserIndex) Then
-            Call VolverCiudadano(UserIndex)
+    ' If it's a pet, send a message to the owner to let them know
+    If Npclist(NpcIndex).MaestroUser > 0 And Npclist(NpcIndex).MaestroUser <> UserIndex Then
+        If Npclist(NpcIndex).MaestroUser <> UserIndex Then
+            Call AllMascotasAtacanUser(UserIndex, Npclist(NpcIndex).MaestroUser)
+            Call WriteConsoleMsg(Npclist(NpcIndex).MaestroUser, "¡¡" & UserList(UserIndex).Name & " esta atacando tu mascota!!", FontTypeNames.FONTTYPE_INFO)
         End If
     End If
-  
+      
+    Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
+    Npclist(NpcIndex).Hostile = 1
+
   Exit Sub
   
 ErrHandler:
@@ -1745,31 +1552,28 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 On Error GoTo ErrHandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
-    With UserList(AttackerIndex)
+    If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
     
-        If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
-        
-        'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
-        Dim ValidDeath As Boolean
-        
-        If criminal(VictimIndex) Then
-            If .Faccion.CriminalesMatados < ConstantesBalance.MaxUsersMatados Then
-                .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
-            End If
-            ' Caos
-            If UserList(VictimIndex).Faccion.FuerzasCaos = 1 Then
-                If .Faccion.RecibioExpInicialCaos = 1 Then
-                    'con esto evitamos que se vuelva a reenlistar
-                    .Faccion.Reenlistadas = 200  'jaja que trucho
+    With UserList(AttackerIndex)
+      
+        Select Case UserList(VictimIndex).Faccion.Alignment
+            Case eCharacterAlignment.Neutral
+                If .Faccion.NeutralsKilled < ConstantesBalance.MaxUsersMatados Then
+                    .Faccion.NeutralsKilled = .Faccion.NeutralsKilled + 1
                 End If
-            End If
-        Else
-            If .Faccion.CiudadanosMatados < ConstantesBalance.MaxUsersMatados Then
-                .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
-            End If
-        End If
+            
+            Case eCharacterAlignment.FactionRoyal
+                If .Faccion.CiudadanosMatados < ConstantesBalance.MaxUsersMatados Then
+                    .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
+                End If
+            
+            Case eCharacterAlignment.FactionLegion
+                If .Faccion.CriminalesMatados < ConstantesBalance.MaxUsersMatados Then
+                    .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
+                End If
         
-        
+        End Select
+              
         If .Stats.UsuariosMatados < ConstantesBalance.MaxUsersMatados Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
 
@@ -1797,15 +1601,11 @@ On Error GoTo ErrHandler:
             .Stats.RankingPoints = CombatEloResult.AttackerNewPoints
             UserList(VictimIndex).Stats.RankingPoints = CombatEloResult.VictimNewPoints
             
-            'AttackerPointsWon = .Stats.RankingPoints - PreviousAttackerPoints
-            'VictimPointsLost = (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1
-            
             AttackerMessage = "Has ganado " & CombatEloResult.AttackerPointsDifference & " puntos de ranking"
             VictimMessage = "Has perdido " & (CombatEloResult.VictimPointsDifference * -1) & " puntos de ranking"
             
             Dim GuildCombatEloResult As tEloCombatResult
             Dim AttackerGuildName As String, VictimGuildName As String
-            
             
             If .Guild.IdGuild > 0 And UserList(VictimIndex).Guild.IdGuild > 0 And .Guild.IdGuild <> UserList(VictimIndex).Guild.IdGuild Then
                 ' RankingPoints calculation
@@ -1817,13 +1617,9 @@ On Error GoTo ErrHandler:
                 GuildList(.Guild.GuildIndex).RankingPoints = GuildCombatEloResult.AttackerNewPoints
                 GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints = GuildCombatEloResult.VictimNewPoints
                 
-                'AttackerGuildPointsWon = GuildList(.Guild.GuildIndex).RankingPoints - PreviousAttackerPoints
-                'VictimGuildPointsLost = (GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints - PreviousVictimPoints) * -1
-                
                 AttackerMessage = AttackerMessage & " y " & GuildCombatEloResult.AttackerPointsDifference & " puntos de ranking de clan"
                 VictimMessage = VictimMessage & " y " & (GuildCombatEloResult.VictimPointsDifference * -1) & " puntos de ranking de clan"
-                
-                
+                                
                 AttackerGuildName = GuildList(.Guild.GuildIndex).Name
                 VictimGuildName = GuildList(UserList(VictimIndex).Guild.GuildIndex).Name
                 
@@ -1848,13 +1644,11 @@ On Error GoTo ErrHandler:
             
         End If
         
-        'update guild quest status
+        ' Update guild quest status
         If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
             Call GuildQuestUpdateStatus(UserList(AttackerIndex).guild.GuildIndex, AttackerIndex, VictimIndex, eQuestRequirement.UserKill, 1, 1)
         End If
         
-        
-
     End With
     
     Exit Sub
@@ -2680,65 +2474,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserOROTxtFromChar de Modulo_UsUaRiOs.bas")
 End Sub
 
-Sub VolverCriminal(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: Unknown
-'Last Modify Date: 21/02/2010
-'Nacho: Actualiza el tag al cliente
-'21/02/2010: ZaMa - Ahora deja de ser atacable si se hace criminal.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONAPELEA Then Exit Sub
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
-            .Reputacion.BurguesRep = 0
-            .Reputacion.NobleRep = 0
-            .Reputacion.PlebeRep = 0
-            .Reputacion.BandidoRep = .Reputacion.BandidoRep + ConstantesReputacion.Asalto
-            If .Reputacion.BandidoRep > ConstantesBalance.MaxRep Then .Reputacion.BandidoRep = ConstantesBalance.MaxRep
-            If .Faccion.ArmadaReal = 1 Then Call ExpulsarFaccionReal(UserIndex)
-            
-            If .flags.AtacablePor > 0 Then .flags.AtacablePor = 0
-
-        End If
-    End With
-    
-    Call RefreshCharStatus(UserIndex, True)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub VolverCriminal de Modulo_UsUaRiOs.bas")
-End Sub
-
-Sub VolverCiudadano(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: Unknown
-'Last Modify Date: 21/06/2006
-'Nacho: Actualiza el tag al cliente.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
-        
-        .Reputacion.LadronesRep = 0
-        .Reputacion.BandidoRep = 0
-        .Reputacion.AsesinoRep = 0
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Asalto
-        If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-    End With
-    
-    Call RefreshCharStatus(UserIndex, True)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub VolverCiudadano de Modulo_UsUaRiOs.bas")
-End Sub
-
 ''
 'Checks if a given body index is a boat or not.
 '
@@ -3554,28 +3289,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CommerceAllowed de Modulo_UsUaRiOs.bas")
 End Function
 
-Public Sub EarnNobility(ByVal nUserIndex As Integer, ByVal nPoints As Integer)
-'***************************************************
-'Author: D'Artagnan
-'Last Modification: 27/12/2014
-'Update the user nobility adding the specified points.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(nUserIndex)
-        ' Add points.
-        .Reputacion.NobleRep = .Reputacion.NobleRep + nPoints
-        ' Set the maximum if reached the limit.
-        If .Reputacion.NobleRep > ConstantesBalance.MaxRep Then
-            .Reputacion.NobleRep = ConstantesBalance.MaxRep
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EarnNobility de Modulo_UsUaRiOs.bas")
-End Sub
 
 Public Function UserAreaHasWater(ByVal nUserIndex As Integer) As Boolean
     UserAreaHasWater = IsValidUserPositionArea(nUserIndex, True, False)

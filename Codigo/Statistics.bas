@@ -110,7 +110,7 @@ On Error GoTo ErrHandler
     Dim raza As Integer
     Dim Alignment As Integer
     
-    If UserList(victim).Stats.ELV > 50 Or UserList(killer).Stats.ELV > 50 Then Exit Sub
+    If UserList(victim).Stats.ELV > ConstantesBalance.MaxLvl Or UserList(killer).Stats.ELV > ConstantesBalance.MaxLvl Then Exit Sub
     
     Select Case UserList(killer).clase
         Case eClass.Assasin
@@ -155,19 +155,7 @@ On Error GoTo ErrHandler
             Exit Sub
     End Select
     
-    If criminal(killer) Then
-        If esCaos(killer) Then
-            Alignment = 2
-        Else
-            Alignment = 3
-        End If
-    Else
-        If esArmada(killer) Then
-            Alignment = 1
-        Else
-            Alignment = 4
-        End If
-    End If
+    Alignment = UserList(killer).Faccion.Alignment
     
     fragLvlRaceData(clase).matrix(UserList(killer).Stats.ELV, raza) = fragLvlRaceData(clase).matrix(UserList(killer).Stats.ELV, raza) + 1
     

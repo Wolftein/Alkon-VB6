@@ -406,10 +406,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
                 .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
             End If
         #End If
-        
-
-        
-           
+     
         ' USER_INFO
         Cmd.Parameters.Append Cmd.CreateParameter("UserID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .ID)
         Cmd.Parameters.Append Cmd.CreateParameter("UserName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, .Name)
@@ -498,8 +495,10 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("DuelsGoldWon", DataTypeEnum.adInteger, adParamInput, 1, .Stats.OroDuelos)
         
         ' USER_FACTION
+        Cmd.Parameters.Append Cmd.CreateParameter("Alignment", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.Alignment)
         Cmd.Parameters.Append Cmd.CreateParameter("IsArmy", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.ArmadaReal)
         Cmd.Parameters.Append Cmd.CreateParameter("IsChaos", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.FuerzasCaos)
+        Cmd.Parameters.Append Cmd.CreateParameter("NeutralsKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.NeutralsKilled)
         Cmd.Parameters.Append Cmd.CreateParameter("CitizensKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.CiudadanosMatados)
         Cmd.Parameters.Append Cmd.CreateParameter("CriminalsKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.CriminalesMatados)
         Cmd.Parameters.Append Cmd.CreateParameter("ChaosArmorGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecibioArmaduraCaos)
@@ -517,15 +516,6 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("NextReward", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.NextRecompensa)
         Cmd.Parameters.Append Cmd.CreateParameter("IsRoyalCouncil", DataTypeEnum.adTinyInt, adParamInput, 1, IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0"))
         Cmd.Parameters.Append Cmd.CreateParameter("IsChaosCouncil", DataTypeEnum.adTinyInt, adParamInput, 1, IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0"))
-        
-        ' USER_REPUTATION
-        Cmd.Parameters.Append Cmd.CreateParameter("AssassinReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.AsesinoRep)
-        Cmd.Parameters.Append Cmd.CreateParameter("BanditReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.BandidoRep)
-        Cmd.Parameters.Append Cmd.CreateParameter("BourgeoisReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.BurguesRep)
-        Cmd.Parameters.Append Cmd.CreateParameter("ThiefReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.LadronesRep)
-        Cmd.Parameters.Append Cmd.CreateParameter("NobleReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.NobleRep)
-        Cmd.Parameters.Append Cmd.CreateParameter("PlebReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.PlebeRep)
-       
 
     End With
 
@@ -2062,6 +2052,7 @@ On Error GoTo ErrHandler
     Sql = "SELECT " & _
                         "US.USERS_KILLED, " & _
                         "US.NPCS_KILLED, " & _
+                        "UF.NEUTRAL_KILLED, " & _
                         "UF.CITY_KILLED, " & _
                         "UF.CRI_KILLED, " & _
                         "UF.ARMY, " & _
@@ -2109,9 +2100,10 @@ On Error GoTo ErrHandler
         If Not .EOF Then
             
             Call WriteConsoleMsg(UserIndex, "Usuario: " & UserName, FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Ciudadanos matados: " & Val(.Fields("CITY_KILLED")) & _
-                " CriminalesMatados: " & Val(.Fields("CRI_KILLED")) & _
-                " usuarios matados: " & Val(.Fields("USERS_KILLED")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Neutrales Matados: " & Val(.Fields("NEUTRAL_KILLED")) & _
+                " Armada Matados" & Val(.Fields("CIU_KILLED")) & _
+                " Caos Matados: " & Val(.Fields("CRI_KILLED")) & _
+                " Total Matados: " & Val(.Fields("USERS_KILLED")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "NPCs muertos: " & Val(.Fields("NPCS_KILLED")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Clase: " & ListaClases(Val(.Fields("CLASS"))), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Raza: " & ListaRazas(Val(.Fields("RACE"))), FontTypeNames.FONTTYPE_INFO)
@@ -2186,148 +2178,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsDB de modDB_Functions.bas")
 End Sub
-
-Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserId As Long, ByRef UserName As String)
-'***************************************************
-'Author: Zama
-'Last Modification: 05/08/2014
-'05/08/2014 thesword: send current guild requests after previous requests
-'Sends given user id char data to requesting userindex.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    ' Exists?
-    If UserId = 0 Then
-        Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "USER_INFO.RACE, " & _
-            "USER_INFO.CLASS, " & _
-            "USER_INFO.GENDER, " & _
-            "USER_STATS.NIVEL, " & _
-            "USER_STATS.ORO, " & _
-            "USER_STATS.ORO_BANCO, " & _
-            "USER_REPUTATION.NOBLE, " & _
-            "USER_REPUTATION.BOURGEOIS, " & _
-            "USER_REPUTATION.RABBLE, " & _
-            "USER_REPUTATION.THIEF, " & _
-            "USER_REPUTATION.BANDIT, " & _
-            "USER_REPUTATION.ASSASIN, " & _
-            "USER_FACTION.CITY_KILLED, " & _
-            "USER_FACTION.CRI_KILLED, " & _
-            "USER_INFO.GUILD_ID, " & _
-            "USER_FACTION.ARMY, " & _
-            "USER_FACTION.CHAOS, " & _
-            "USER_FACTION.CITY_KILLED, " & _
-            "USER_FACTION.CRI_KILLED, " & _
-            "USER_STATS.PLAYER_POINTS "
-
-    Sql = Sql & _
-        "FROM " & _
-            "USER_STATS, " & _
-            "USER_FACTION, " & _
-            "USER_REPUTATION, " & _
-            "USER_INFO " & _
-        "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(UserId) & "' " & _
-            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
-    
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
-        
-    With Rs
-        If Not .EOF Then
-        
-            Dim GuildId As Long
-            GuildId = CInt(.Fields("GUILD_ID"))
-            
-            Dim lReputacion As Long
-            lReputacion = GetPromedioReputacion( _
-                CLng(.Fields("NOBLE")), _
-                CLng(.Fields("BOURGEOIS")), _
-                CLng(.Fields("RABBLE")), _
-                CLng(.Fields("THIEF")), _
-                CLng(.Fields("BANDIT")), _
-                CLng(.Fields("ASSASIN")))
-            
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharsDetailsDB de modDB_Functions.bas")
-End Sub
-
-Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As Integer, _
-    ByRef lReputacion As Long, ByRef Nivel As Integer, ByRef IsArmy As Boolean, ByRef IsChaos As Boolean) As Boolean
-'***************************************************
-'Author: ZaMa
-'Last Modification: 17/01/2011
-'Return needed info byref to determine wether a char can stay or not in a clan from db.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "USER_STATS.NIVEL, " & _
-            "USER_REPUTATION.NOBLE, " & _
-            "USER_REPUTATION.BOURGEOIS, " & _
-            "USER_REPUTATION.RABBLE, " & _
-            "USER_REPUTATION.THIEF, " & _
-            "USER_REPUTATION.BANDIT, " & _
-            "USER_REPUTATION.ASSASIN, " & _
-            "USER_FACTION.ARMY, " & _
-            "USER_FACTION.CHAOS "
-
-    Sql = Sql & _
-        "FROM " & _
-            "USER_INFO, " & _
-            "USER_STATS, " & _
-            "USER_FACTION, " & _
-            "USER_REPUTATION " & _
-        "WHERE " & _
-            "UPPER(USER_INFO.NAME) ='" & UCase$(Left$(UserName, 30)) & "' " & _
-            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
-    
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
-        
-    With Rs
-        If .EOF Then Exit Function
- 
-        lReputacion = GetPromedioReputacion( _
-            CLng(.Fields("NOBLE")), _
-            CLng(.Fields("BOURGEOIS")), _
-            CLng(.Fields("RABBLE")), _
-            CLng(.Fields("THIEF")), _
-            CLng(.Fields("BANDIT")), _
-            CLng(.Fields("ASSASIN")))
-        
-        Nivel = CInt(.Fields("NIVEL"))
-        IsArmy = CByte(.Fields("ARMY")) <> 0
-        IsChaos = CByte(.Fields("CHAOS")) <> 0
-    End With
-    
-    GetApplicantInfoDB = True
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantInfoDB de modDB_Functions.bas")
-End Function
 
 Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal UserId As Long, ByRef UserName As String)
 '***************************************************

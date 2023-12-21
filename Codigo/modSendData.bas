@@ -49,13 +49,9 @@ Public Enum SendTarget
     ToConsejoCaos
     ToRolesMasters
     ToDeadArea
-    ToCiudadanos
-    ToCriminales
     ToPartyArea
     ToReal
     ToCaos
-    ToCiudadanosYRMs
-    ToCriminalesYRMs
     ToRealYRMs
     ToCaosYRMs
     ToHigherAdmins
@@ -184,28 +180,10 @@ On Error GoTo ErrHandler
                 End If
             Next LoopC
 
-        Case SendTarget.ToCiudadanos
-            For LoopC = 1 To LastUser
-                If (UserList(LoopC).ConnIDValida) Then
-                    If Not criminal(LoopC) Then
-                        TCP.Send LoopC, IsUrgent
-                    End If
-                End If
-            Next LoopC
-
-        Case SendTarget.ToCriminales
-            For LoopC = 1 To LastUser
-                If (UserList(LoopC).ConnIDValida) Then
-                    If criminal(LoopC) Then
-                        TCP.Send LoopC, IsUrgent
-                    End If
-                End If
-            Next LoopC
-
         Case SendTarget.ToReal
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
-                    If UserList(LoopC).Faccion.ArmadaReal = 1 Then
+                    If UserList(LoopC).Faccion.ArmadaReal = 1 Or UserList(LoopC).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
                         TCP.Send LoopC, IsUrgent
                     End If
                 End If
@@ -214,25 +192,7 @@ On Error GoTo ErrHandler
         Case SendTarget.ToCaos
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
-                    If UserList(LoopC).Faccion.FuerzasCaos = 1 Then
-                        TCP.Send LoopC, IsUrgent
-                    End If
-                End If
-            Next LoopC
-
-        Case SendTarget.ToCiudadanosYRMs
-            For LoopC = 1 To LastUser
-                If (UserList(LoopC).ConnIDValida) Then
-                    If Not criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC, IsUrgent
-                    End If
-                End If
-            Next LoopC
-        
-        Case SendTarget.ToCriminalesYRMs
-            For LoopC = 1 To LastUser
-                If (UserList(LoopC).ConnIDValida) Then
-                    If criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
+                    If UserList(LoopC).Faccion.FuerzasCaos = 1 Or UserList(LoopC).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
                         TCP.Send LoopC, IsUrgent
                     End If
                 End If

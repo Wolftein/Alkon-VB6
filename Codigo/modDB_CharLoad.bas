@@ -73,9 +73,12 @@ On Error GoTo ErrHandler
             .Guild.IdGuild = CLng(Rs.Fields("GUILD_ID"))
             
             ' USER_FACTION
+           
             With .Faccion
+                .Alignment = CByte(Rs.Fields("ALIGNMENT"))
                 .ArmadaReal = CByte(Rs.Fields("ARMY"))
                 .FuerzasCaos = CByte(Rs.Fields("CHAOS"))
+                .NeutralsKilled = CLng(Rs.Fields("NEUTRAL_KILLED"))
                 .CiudadanosMatados = CLng(Rs.Fields("CITY_KILLED"))
                 .CriminalesMatados = CLng(Rs.Fields("CRI_KILLED"))
                 .RecibioArmaduraCaos = CByte(Rs.Fields("CHAOS_ARMOUR_GIVEN"))
@@ -192,17 +195,6 @@ On Error GoTo ErrHandler
                 Call UpdateCharInfo("GUILD_REJECT_DETAIL", CStr(Rs.Fields("NAME")), "")
             End If
             
-            ' Reputacion
-            With .Reputacion
-                .AsesinoRep = CLng(Rs.Fields("ASSASIN"))
-                .BandidoRep = CLng(Rs.Fields("BANDIT"))
-                .BurguesRep = CLng(Rs.Fields("BOURGEOIS"))
-                .LadronesRep = CLng(Rs.Fields("THIEF"))
-                .NobleRep = CLng(Rs.Fields("NOBLE"))
-                .PlebeRep = CLng(Rs.Fields("RABBLE"))
-                .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
-            End With
-
             'Obtiene el indice-objeto del arma
             .Invent.WeaponEqpSlot = CByte(Rs.Fields("WEAPON_SLOT"))
             

@@ -488,12 +488,6 @@ On Error GoTo ErrHandler
                 Case eQuestRequirementDb.FragNeutral
                     .CurrentFrags.Neutral.Qty = Quantity
 
-                Case eQuestRequirementDb.FragCiuda
-                    .CurrentFrags.Ciuda.Qty = Quantity
-
-                Case eQuestRequirementDb.FragCriminal
-                    .CurrentFrags.Criminal.Qty = Quantity
-
                 Case eQuestRequirementDb.FragArmada
                     .CurrentFrags.Army.Qty = Quantity
 
@@ -1178,23 +1172,6 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
                 .CurrentFrags.Neutral.Qty & "," & _
                 "NULL),"
         End If
-
-        If .CurrentFrags.Ciuda.Qty > 0 Then
-            ValuesSql = ValuesSql & "( " & _
-                GuildId & "," & _
-                eQuestRequirementDb.FragCiuda & "," & _
-                .CurrentFrags.Ciuda.Qty & "," & _
-                "NULL),"
-        End If
-        
-        If .CurrentFrags.Criminal.Qty > 0 Then
-            ValuesSql = ValuesSql & "( " & _
-                GuildId & "," & _
-                eQuestRequirementDb.FragCriminal & "," & _
-                .CurrentFrags.Criminal.Qty & "," & _
-                "NULL),"
-        End If
-        
         
         If .CurrentFrags.Army.Qty > 0 Then
             ValuesSql = ValuesSql & "( " & _

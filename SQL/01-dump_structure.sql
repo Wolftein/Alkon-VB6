@@ -318,8 +318,10 @@ DROP TABLE IF EXISTS `USER_FACTION`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `USER_FACTION` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
+  `ALIGNMENT` TINYINT(4) UNSIGNED NULL DEFAULT NULL,
   `ARMY` tinyint(4) DEFAULT NULL,
   `CHAOS` tinyint(4) DEFAULT NULL,
+  `NEUTRAL_KILLED` mediumint(9) DEFAULT NULL,
   `CITY_KILLED` mediumint(9) DEFAULT NULL,
   `CRI_KILLED` mediumint(9) DEFAULT NULL,
   `CHAOS_ARMOUR_GIVEN` tinyint(4) DEFAULT NULL,
@@ -493,24 +495,6 @@ CREATE TABLE `USER_PUNISHMENT` (
   `REASON` varchar(255) DEFAULT NULL,
   `ADMIN_NOTES` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`ID_PUNISHMENT`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `user_reputation`
---
-
-DROP TABLE IF EXISTS `USER_REPUTATION`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `USER_REPUTATION` (
-  `ID_USER` int(10) DEFAULT NULL,
-  `ASSASIN` mediumint(9) DEFAULT NULL,
-  `BANDIT` mediumint(9) DEFAULT NULL,
-  `BOURGEOIS` mediumint(9) DEFAULT NULL,
-  `THIEF` mediumint(9) DEFAULT NULL,
-  `NOBLE` mediumint(9) DEFAULT NULL,
-  `RABBLE` mediumint(9) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

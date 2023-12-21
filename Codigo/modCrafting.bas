@@ -163,13 +163,7 @@ On Error GoTo ErrHandler
             Call SubirSkill(UserIndex, eSkill.Carpinteria, True)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.TrabajoCarpintero, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
-        
-        If Not Criminal(UserIndex) Or .flags.Seguro = False Then
-            .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
-            If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-                .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-        End If
-                
+                        
         ConstruirObjeto = True
     End With
 

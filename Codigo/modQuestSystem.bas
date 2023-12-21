@@ -31,8 +31,6 @@ On Error GoTo ErrHandler
                         
                         'and then restore from old state
                         .CurrentQuest.CurrentFrags.Army = QuestOldState.CurrentFrags.Army
-                        .CurrentQuest.CurrentFrags.Ciuda = QuestOldState.CurrentFrags.Ciuda
-                        .CurrentQuest.CurrentFrags.Criminal = QuestOldState.CurrentFrags.Criminal
                         .CurrentQuest.CurrentFrags.Legion = QuestOldState.CurrentFrags.Legion
                         .CurrentQuest.CurrentFrags.Neutral = QuestOldState.CurrentFrags.Neutral
                         
@@ -213,22 +211,16 @@ On Error GoTo ErrorHandler
                        
                         
                         .Frags.Neutral.Qty = 0
-                        .Frags.Ciuda.Qty = 0
-                        .Frags.Criminal.Qty = 0
                         .Frags.Army.Qty = 0
                         .Frags.Legion.Qty = 0
                         
                         .Frags.MinLevel = 0
                         
                         Call ReadFrag(Reader.GetValue(StageHeader, "Frags"), .Frags.Neutral)
-                        
-                        Call ReadFrag(Reader.GetValue(StageHeader, "CriminalFrags"), .Frags.Criminal)
-                        
+                                            
                         Call ReadFrag(Reader.GetValue(StageHeader, "ArmyFrags"), .Frags.Army)
                         
                         Call ReadFrag(Reader.GetValue(StageHeader, "LegionFrags"), .Frags.Legion)
-                        
-                        Call ReadFrag(Reader.GetValue(StageHeader, "CiudaFrags"), .Frags.Ciuda)
                         
                         .Frags.MinLevel = CInt(Val(Reader.GetValue(StageHeader, "MinFragLevel")))
                         
@@ -360,8 +352,6 @@ On Error GoTo ErrHandler
                 End If
 
             Case eQuestRequirement.UserKill
-            
-                Dim TargetIsCriminal As Boolean
                 Dim TargetLevel As Byte
 
                 ' We can't count this death
@@ -369,7 +359,6 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
 
-                TargetIsCriminal = Criminal(TargetIndex)
                 TargetLevel = UserList(TargetIndex).Stats.ELV
 
                 If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty > 0 Then
@@ -377,28 +366,6 @@ On Error GoTo ErrHandler
                         If .CurrentFrags.Neutral.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty Then
                             .CurrentFrags.Neutral.Qty = .CurrentFrags.Neutral.Qty + 1
                             ShouldCheckStageStatus = True
-                        End If
-                    End If
-                End If
-
-                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty > 0 Then
-                    If Not TargetIsCriminal Then
-                        If CheckFragLevel(eQuestUserAlign.Ciuda, QuestId, CurrentStage, TargetLevel) Then
-                            If .CurrentFrags.Ciuda.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty Then
-                                .CurrentFrags.Ciuda.Qty = .CurrentFrags.Ciuda.Qty + 1
-                                ShouldCheckStageStatus = True
-                            End If
-                        End If
-                    End If
-                End If
-
-                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty > 0 Then
-                    If TargetIsCriminal Then
-                        If CheckFragLevel(eQuestUserAlign.Crimi, QuestId, CurrentStage, TargetLevel) Then
-                            If .CurrentFrags.Criminal.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty Then
-                                .CurrentFrags.Criminal.Qty = .CurrentFrags.Criminal.Qty + 1
-                                ShouldCheckStageStatus = True
-                            End If
                         End If
                     End If
                 End If
@@ -426,7 +393,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 If ShouldCheckStageStatus = True Then
-                    Call NotifiyGuildMembersQuestUpdateStatus_UserKill(GuildIndex, QuestId, CurrentStage, .CurrentFrags.Neutral.Qty, .CurrentFrags.Army.Qty, .CurrentFrags.Legion.Qty, .CurrentFrags.Ciuda.Qty, .CurrentFrags.Criminal.Qty)
+                    Call NotifiyGuildMembersQuestUpdateStatus_UserKill(GuildIndex, QuestId, CurrentStage, .CurrentFrags.Neutral.Qty, .CurrentFrags.Army.Qty, .CurrentFrags.Legion.Qty)
                 End If
         End Select
 
@@ -454,12 +421,8 @@ Public Function CheckFragLevel(ByVal QuestAlign As eQuestUserAlign, ByVal QuestI
     Select Case QuestAlign
         Case eQuestUserAlign.Army
             FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Army.MinLevel
-        Case eQuestUserAlign.Ciuda
-            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Ciuda.MinLevel
         Case eQuestUserAlign.Legion
             FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Legion.MinLevel
-        Case eQuestUserAlign.Crimi
-            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Criminal.MinLevel
         Case eQuestUserAlign.Neutral
             FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Neutral.MinLevel
     End Select
@@ -571,7 +534,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
 End Sub
 
-Public Sub NotifiyGuildMembersQuestUpdateStatus_UserKill(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer, ByVal CityFrags As Integer, ByVal CrimiFrags As Integer)
+Public Sub NotifiyGuildMembersQuestUpdateStatus_UserKill(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer)
     On Error GoTo ErrHandler
     
     Dim I As Integer
@@ -579,7 +542,7 @@ Public Sub NotifiyGuildMembersQuestUpdateStatus_UserKill(ByVal GuildIndex As Int
     With GuildList(GuildIndex)
         If GuildLastMemberOnline(GuildIndex) > 0 Then
             For I = 1 To GuildLastMemberOnline(GuildIndex)
-                Call WriteGuildQuestUpdateReqStatus_UserKill(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, NeutralFrags, ArmyFrags, LegionFrags, CityFrags, CrimiFrags)
+                Call WriteGuildQuestUpdateReqStatus_UserKill(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, NeutralFrags, ArmyFrags, LegionFrags)
             Next I
         End If
     End With
@@ -636,17 +599,7 @@ Public Function TryGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boole
             TryGuildQuestStageFinished = False
             Exit Function
         End If
-
-        If .CurrentFrags.Ciuda.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda.Qty Then
-            TryGuildQuestStageFinished = False
-            Exit Function
-        End If
-
-        If .CurrentFrags.Criminal.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Criminal.Qty Then
-            TryGuildQuestStageFinished = False
-            Exit Function
-        End If
-
+        
         If .CurrentFrags.Legion.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion.Qty Then
             TryGuildQuestStageFinished = False
             Exit Function
@@ -964,14 +917,10 @@ Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As I
         .StageIsCompleted = False
 
         .CurrentFrags.Army.Qty = 0
-        .CurrentFrags.Ciuda.Qty = 0
-        .CurrentFrags.Criminal.Qty = 0
         .CurrentFrags.Legion.Qty = 0
         .CurrentFrags.Neutral.Qty = 0
         
         .CurrentFrags.Army.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Army.MinLevel
-        .CurrentFrags.Ciuda.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Ciuda.MinLevel
-        .CurrentFrags.Criminal.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Criminal.MinLevel
         .CurrentFrags.Legion.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Legion.MinLevel
         .CurrentFrags.Neutral.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Neutral.MinLevel
 

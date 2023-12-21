@@ -117,7 +117,7 @@ On Error GoTo ErrHandler
 
     Dim PoderAtaqueTemp As Long
     
-    With UserList(UserIndex) 
+    With UserList(UserIndex)
         PoderAtaqueArma = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueArmas + GetSkills(UserIndex, eSkill.Armas)
     End With
   
@@ -139,7 +139,7 @@ On Error GoTo ErrHandler
     Dim PoderAtaqueTemp As Long
     Dim SkillProyectiles As Integer
     
-    With UserList(UserIndex)       
+    With UserList(UserIndex)
         PoderAtaqueProyectil = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueProyectiles + GetSkills(UserIndex, eSkill.Proyectiles)
     End With
   
@@ -701,14 +701,7 @@ On Error GoTo ErrHandler
         'Muere el usuario
         If .Stats.MinHp <= 0 Then
             Call WriteMultiMessage(UserIndex, eMessages.NPCKillUser)  'Le informamos que ha muerto ;)
-            
-            'Si lo mato un guardia
-            If criminal(UserIndex) Then
-                If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                    Call RestarCriminalidad(UserIndex)
-                End If
-            End If
-            
+         
             If Npclist(NpcIndex).MaestroUser > 0 Then
                 Call AllFollowAmo(Npclist(NpcIndex).MaestroUser)
                 
@@ -740,42 +733,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDanio de SistemaCombate.bas")
 End Sub
 
-Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim EraCriminal As Boolean
-    EraCriminal = criminal(UserIndex)
-    
-    With UserList(UserIndex).Reputacion
-        If .BandidoRep > 0 Then
-             .BandidoRep = .BandidoRep - ConstantesReputacion.Asalto
-             If .BandidoRep < 0 Then .BandidoRep = 0
-        ElseIf .LadronesRep > 0 Then
-             .LadronesRep = .LadronesRep - (ConstantesReputacion.RestarLadron)
-             If .LadronesRep < 0 Then .LadronesRep = 0
-        End If
-    
-    
-        If EraCriminal And Not criminal(UserIndex) Then
-        
-            If esCaos(UserIndex) Then Call ExpulsarFaccionCaos(UserIndex)
-            
-            Call RefreshCharStatus(UserIndex, True)
-        End If
-    
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RestarCriminalidad de SistemaCombate.bas")
-End Sub
 
 Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Optional ByVal CheckElementales As Boolean = True)
 '***************************************************
@@ -1616,19 +1573,7 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
 '***************************************************
 On Error GoTo ErrHandler
   
-
     If TriggerZonaPelea(AttackerIndex, VictimIndex) = TRIGGER6_PERMITE Then Exit Sub
-    
-    Dim EraCriminal As Boolean
-    Dim VictimaEsAtacable As Boolean
-    
-    If Not criminal(AttackerIndex) Then
-        If Not criminal(VictimIndex) Then
-            ' Si la victima no es atacable por el agresor, entonces se hace pk
-            VictimaEsAtacable = UserList(VictimIndex).flags.AtacablePor = AttackerIndex
-            If Not VictimaEsAtacable Then Call VolverCriminal(AttackerIndex)
-        End If
-    End If
     
     With UserList(VictimIndex)
         If .flags.Meditando Then
@@ -1640,33 +1585,6 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, VictimIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
         End If
     End With
-    
-    EraCriminal = criminal(AttackerIndex)
-    
-    ' Si ataco a un atacable, no suma puntos de bandido
-    If Not VictimaEsAtacable Then
-        With UserList(AttackerIndex).Reputacion
-            If Not criminal(VictimIndex) Then
-                .BandidoRep = .BandidoRep + ConstantesReputacion.Asalto
-                If .BandidoRep > ConstantesBalance.MaxRep Then .BandidoRep = ConstantesBalance.MaxRep
-                
-                .NobleRep = .NobleRep * 0.5
-                If .NobleRep < 0 Then .NobleRep = 0
-            Else
-                Call EarnNobility(AttackerIndex, ConstantesReputacion.Noble)
-            End If
-        End With
-    End If
-    
-    If criminal(AttackerIndex) Then
-        If UserList(AttackerIndex).Faccion.ArmadaReal = 1 Then _
-            Call ExpulsarFaccionReal(AttackerIndex)
-        
-        If Not EraCriminal Then Call RefreshCharStatus(AttackerIndex, True)
-        
-    ElseIf EraCriminal Then
-        Call RefreshCharStatus(AttackerIndex, True)
-    End If
     
     Call AllMascotasAtacanUser(AttackerIndex, VictimIndex)
     Call AllMascotasAtacanUser(VictimIndex, AttackerIndex)
@@ -1712,16 +1630,7 @@ ErrHandler:
 End Sub
 
 Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
-'***************************************************
-'Autor: Unknown
-'Last Modification: 02/04/2010
-'Returns true if the AttackerIndex is allowed to attack the VictimIndex.
-'24/01/2007 Pablo (ToxicWaste) - Ordeno todo y agrego situacion de Defensa en ciudad Armada y Caos.
-'24/02/2009: ZaMa - Los usuarios pueden atacarse entre si.
-'02/04/2010: ZaMa - Los armadas no pueden atacar nunca a los ciudas, salvo que esten atacables.
-'***************************************************
 On Error GoTo ErrHandler
-
     'MUY importante el orden de estos "IF"...
     
     'Estas muerto no podes atacar
@@ -1790,80 +1699,16 @@ On Error GoTo ErrHandler
             End If
     End Select
     
-    'Ataca un ciudadano?
-    If Not criminal(VictimIndex) Then
-        ' El atacante es ciuda?
-        If Not criminal(AttackerIndex) Then
-            ' El atacante es armada?
-            If esArmada(AttackerIndex) Then
-                ' La victima es armada?
-                If esArmada(VictimIndex) Then
-                    ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "Los soldados del ejército real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
-                    Exit Function
-                End If
-            End If
-            
-            ' Ciuda (o army) atacando a otro ciuda (o army)
-            If UserList(VictimIndex).flags.AtacablePor = AttackerIndex Then
-                ' Se vuelve atacable.
-                If ToogleToAtackable(AttackerIndex, VictimIndex, False) Then
-                    PuedeAtacar = True
-                    Exit Function
-                End If
-            End If
-            
-            If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
-                ' No puede
-                Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compañeros ciudadanos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
-                Exit Function
-            End If
-        End If
-    ' Ataca a un criminal
-    Else
-        'Sos un Caos atacando otro caos?
-        If esCaos(VictimIndex) Then
-            If esCaos(AttackerIndex) Then
-                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legión oscura tienen prohibido atacarse entre sí.", FontTypeNames.FONTTYPE_WARNING)
-                Exit Function
-            ElseIf criminal(AttackerIndex) Then
-                If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
-                    ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compañeros del caos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
-                    Exit Function
-                End If
-            End If
-        Else
-            If criminal(AttackerIndex) Then
-                If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
-                    ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compañeros criminales en este mapa.", FontTypeNames.FONTTYPE_WARNING)
-                    Exit Function
-                End If
-            End If
-        End If
+    If Not CanAttackOrStealByAlignment(AttackerIndex, VictimIndex) Then
+        Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a un usuario de esa alineación.", FontTypeNames.FONTTYPE_WARNING)
+        Exit Function
     End If
     
-    'Tenes puesto el seguro?
-    If Not criminal(AttackerIndex) And UserList(AttackerIndex).flags.Seguro Then
-        If Not criminal(VictimIndex) Then
-            Call WriteConsoleMsg(AttackerIndex, "No puedes atacar ciudadanos, para hacerlo debes desactivar el seguro.", FontTypeNames.FONTTYPE_WARNING)
-            PuedeAtacar = False
-            Exit Function
-        End If
-    Else
-        ' Un ciuda es atacado
-        If Not criminal(VictimIndex) Then
-            ' Por un armada sin seguro
-            If esArmada(AttackerIndex) Then
-                ' No puede
-                Call WriteConsoleMsg(AttackerIndex, "Los soldados del ejército real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
-                PuedeAtacar = False
-                Exit Function
-            End If
-        End If
+    If UserList(AttackerIndex).Faccion.Alignment = UserList(VictimIndex).Faccion.Alignment And MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
+        Call WriteConsoleMsg(AttackerIndex, "No puedes atacar usuarios de tu misma alineación en este mapa.", FontTypeNames.FONTTYPE_WARNING)
+        Exit Function
     End If
-    
+        
     'Estas en un Mapa Seguro?
     If MapInfo(UserList(VictimIndex).Pos.Map).Pk = False Then
         If esArmada(AttackerIndex) Then
@@ -1912,19 +1757,6 @@ End Function
 
 Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As Integer, _
                 Optional ByVal Paraliza As Boolean = False, Optional ByVal IsPet As Boolean = False) As Boolean
-'***************************************************
-'Autor: Unknown Author (Original version)
-'Returns True if AttackerIndex can attack the NpcIndex
-'Last Modification: 04/07/2010
-'24/01/2007 Pablo (ToxicWaste) - Orden y corrección de ataque sobre una mascota y guardias
-'14/08/2007 Pablo (ToxicWaste) - Reescribo y agrego TODOS los casos posibles cosa de usar
-'esta función para todo lo referente a ataque a un NPC. Ya sea Magia, Físico o a Distancia.
-'16/11/2009: ZaMa - Agrego validacion de pertenencia de npc.
-'02/04/2010: ZaMa - Los armadas ya no peuden atacar npcs no hotiles.
-'23/05/2010: ZaMa - El inmo/para renuevan el timer de pertenencia si el ataque fue a un npc propio.
-'04/07/2010: ZaMa - Ahora no se puede apropiar del dragon de dd.
-'***************************************************
-
 On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
@@ -1962,7 +1794,7 @@ On Error GoTo ErrHandler
         'Es una criatura No-Hostil?
         If .Hostile = 0 Then
             'Es Guardia del Caos?
-            If .NPCtype = eNPCType.GuardiasCaos Then
+            If .NPCtype = eNPCType.GuardiasCaos And esCaos(AttackerIndex) Then
                 'Lo quiere atacar un caos?
                 If esCaos(AttackerIndex) Then
                     Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias del Caos siendo de la legión oscura.", FontTypeNames.FONTTYPE_INFO)
@@ -1974,42 +1806,6 @@ On Error GoTo ErrHandler
                 If esArmada(AttackerIndex) Then
                     Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias Reales siendo del ejército real.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
-                End If
-                'Tienes el seguro puesto?
-                If Not criminal(AttackerIndex) And UserList(AttackerIndex).flags.Seguro Then
-                    Call WriteConsoleMsg(AttackerIndex, "Para poder atacar Guardias Reales debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                Else
-                    Call WriteConsoleMsg(AttackerIndex, "¡Atacaste un Guardia Real! Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
-                    Call VolverCriminal(AttackerIndex)
-                    PuedeAtacarNPC = True
-                    Exit Function
-                End If
-        
-            'No era un Guardia, asi que es una criatura No-Hostil común.
-            'Para asegurarnos que no sea una Mascota:
-            ElseIf .MaestroUser = 0 Then
-                'Si sos ciudadano tenes que quitar el seguro para atacarla.
-                If Not criminal(AttackerIndex) Then
-                    
-                    ' Si sos armada no podes atacarlo directamente
-                    If esArmada(AttackerIndex) Then
-                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ejército real no pueden atacar npcs no hostiles.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    End If
-                
-                    'Sos ciudadano, tenes el seguro puesto?
-                    If Not criminal(AttackerIndex) And UserList(AttackerIndex).flags.Seguro Then
-                        Call WriteConsoleMsg(AttackerIndex, "Para atacar a este NPC debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    Else
-                        'No tiene seguro puesto. Puede atacar pero es penalizado.
-                        Call WriteConsoleMsg(AttackerIndex, "Atacaste un NPC no-hostil. Continúa haciéndolo y te podrás convertir en criminal.", FontTypeNames.FONTTYPE_INFO)
-                        'NicoNZ: Cambio para que al atacar npcs no hostiles no bajen puntos de nobleza
-                        Call DisNobAuBan(AttackerIndex, 0, 1000)
-                        PuedeAtacarNPC = True
-                        Exit Function
-                    End If
                 End If
             End If
         End If
@@ -2028,273 +1824,16 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            ' Dueño de la mascota ciuda?
-            If Not criminal(MasterIndex) Then
-                
-                ' Atacante ciuda?
-                If Not criminal(AttackerIndex) Then
-                    
-                    ' Si esta en estado atacable puede atacar su mascota sin problemas
-                    If UserList(MasterIndex).flags.AtacablePor = AttackerIndex Then
-                        ' Toogle to atacable and restart the timer
-                        Call ToogleToAtackable(AttackerIndex, MasterIndex)
-                        PuedeAtacarNPC = True
-                        Exit Function
-                    End If
-                    
-                    'Atacante armada?
-                    If esArmada(AttackerIndex) Then
-                        'El atacante es Armada y esta intentando atacar mascota de un Ciudadano
-                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ejército real no pueden atacar mascotas de ciudadanos.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    End If
-                    
-                    'El atacante es Ciudadano y esta intentando atacar mascota de un Ciudadano.
-                    If UserList(AttackerIndex).flags.Seguro Then
-                        'El atacante tiene el seguro puesto. No puede atacar.
-                        Call WriteConsoleMsg(AttackerIndex, "Para atacar mascotas de ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    Else
-                        PuedeAtacarNPC = True
-                        Exit Function
-                    End If
-                Else
-                    'El atacante es criminal y quiere atacar un elemental ciuda, pero tiene el seguro puesto (NicoNZ)
-                    If Not UserList(AttackerIndex).flags.Seguro Then
-                        Call WriteConsoleMsg(AttackerIndex, "Para atacar mascotas de ciudadanos debes activar el seguro de status.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    End If
-                End If
-            
-            'Es mascota de un caos?
-            ElseIf esCaos(MasterIndex) Then
-                'Es Caos el Dueño.
-                If esCaos(AttackerIndex) Then
-                    'Un Caos intenta atacar una criatura de un Caos. No puede atacar.
-                    Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legión oscura no pueden atacar mascotas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                End If
-            End If
-            
-        ' No es mascota de nadie, le pertenece a alguien?
-        ElseIf .Owner > 0 Then
-        
-            Dim OwnerUserIndex As Integer
-            OwnerUserIndex = .Owner
-            
-            ' Puede atacar a su propia criatura!
-            If OwnerUserIndex = AttackerIndex Then
-                PuedeAtacarNPC = True
-                Call IntervaloPerdioNpc(OwnerUserIndex, True) ' Renuevo el timer
+            If UserList(AttackerIndex).Faccion.Alignment <> eCharacterAlignment.Neutral And (UserList(AttackerIndex).Faccion.Alignment = UserList(MasterIndex).Faccion.Alignment) Then
+                ' Members of the same faction cannot attack each other pets.
+                Call WriteConsoleMsg(AttackerIndex, "No puedes atacar una mascota de una persona de tu misma facción.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
-            
-            ' Esta compartiendo el npc con el atacante? => Puede atacar!
-            If UserList(OwnerUserIndex).flags.ShareNpcWith = AttackerIndex Then
-                PuedeAtacarNPC = True
-                Exit Function
-            End If
-            
-            ' Si son del mismo clan o party, pueden atacar (No renueva el timer)
-            If Not SameClan(OwnerUserIndex, AttackerIndex) And Not SameParty(OwnerUserIndex, AttackerIndex) Then
-            
-                ' Si se le agoto el tiempo
-                If IntervaloPerdioNpc(OwnerUserIndex) Then ' Se lo roba :P
-                    Call PerdioNpc(OwnerUserIndex)
-                    Call ApropioNpc(AttackerIndex, NpcIndex)
-                    PuedeAtacarNPC = True
-                    Exit Function
-                    
-                ' Si lanzo un hechizo de para o inmo
-                ElseIf Paraliza Then
-                
-                    ' Si ya esta paralizado o inmobilizado, no puedo inmobilizarlo de nuevo
-                    If .flags.Inmovilizado = 1 Or .flags.Paralizado = 1 Then
-                        
-                        'FALTA_CLANES: Si dejo esto asi, los pks con seguro peusto van a poder inmobilizar criaturas con dueño
-                        ' Si es pk neutral, puede hacer lo que quiera :P.
-                        If Not criminal(AttackerIndex) And Not criminal(OwnerUserIndex) Then
-                        
-                             'El atacante es Armada
-                            If esArmada(AttackerIndex) Then
-                                
-                                 'Intententa paralizar un npc de un armada?
-                                If esArmada(OwnerUserIndex) Then
-                                    'El atacante es Armada y esta intentando paralizar un npc de un armada: No puede
-                                    Call WriteConsoleMsg(AttackerIndex, "Los miembros del Ejército Real no pueden paralizar criaturas ya paralizadas pertenecientes a otros miembros del Ejército Real", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Function
-                                
-                                'El atacante es Armada y esta intentando paralizar un npc de un ciuda
-                                Else
-                                    ' Si tiene seguro no puede
-                                    If UserList(AttackerIndex).flags.Seguro Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Para paralizar criaturas ya paralizadas pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                                        Exit Function
-                                    Else
-                                        ' Si ya estaba atacable, no podrá atacar a un npc perteneciente a otro ciuda
-                                        If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                            Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por él.", FontTypeNames.FONTTYPE_INFO)
-                                            PuedeAtacarNPC = True
-                                        End If
-                                        
-                                        Exit Function
-                                        
-                                    End If
-                                End If
-                                
-                            ' El atacante es ciuda
-                            Else
-                                'El atacante tiene el seguro puesto, no puede paralizar
-                                If UserList(AttackerIndex).flags.Seguro Then
-                                    Call WriteConsoleMsg(AttackerIndex, "Para paralizar criaturas ya paralizadas pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Function
-                                    
-                                'El atacante no tiene el seguro puesto, ataca.
-                                Else
-                                    ' Si ya estaba atacable, no podrá atacar a un npc perteneciente a otro ciuda
-                                    If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por él.", FontTypeNames.FONTTYPE_INFO)
-                                        PuedeAtacarNPC = True
-                                    End If
-                                    
-                                    Exit Function
-                                End If
-                            End If
-                            
-                        ' Al menos uno de los dos es criminal
-                        Else
-                            ' Si ambos son caos
-                            If esCaos(AttackerIndex) And esCaos(OwnerUserIndex) Then
-                                'El atacante es Caos y esta intentando paralizar un npc de un Caos
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legión oscura no pueden paralizar criaturas ya paralizadas por otros legionarios.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Function
-                            End If
-                        End If
-                    
-                    ' El npc no esta inmobilizado ni paralizado
-                    Else
-                        ' Si no tiene dueño, puede apropiarselo
-                        If OwnerUserIndex = 0 Then
-                        
-                            ' Siempre que no posea uno ya (el inmo/para no cambia pertenencia de npcs).
-                            If UserList(AttackerIndex).flags.OwnedNpc = 0 Then
-                                Call ApropioNpc(AttackerIndex, NpcIndex)
-                            End If
-                            
-                        ' Si inmobiliza a su propio npc, renueva el timer
-                        ElseIf OwnerUserIndex = AttackerIndex Then
-                            Call IntervaloPerdioNpc(OwnerUserIndex, True) ' Renuevo el timer
-                        End If
-                        
-                        ' Siempre se pueden paralizar/inmobilizar npcs con o sin dueño
-                        ' que no tengan ese estado
-                        PuedeAtacarNPC = True
-                        Exit Function
 
-                    End If
-                    
-                ' No lanzó hechizos inmobilizantes
-                Else
-                    
-                    ' El npc le pertenece a un ciudadano
-                    If Not criminal(OwnerUserIndex) Then
-                        
-                        'El atacante es Armada y esta intentando atacar un npc de un Ciudadano
-                        If esArmada(AttackerIndex) Then
-                        
-                            'Intententa atacar un npc de un armada?
-                            If esArmada(OwnerUserIndex) Then
-                                'El atacante es Armada y esta intentando atacar el npc de un armada: No puede
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros del Ejército Real no pueden atacar criaturas pertenecientes a otros miembros del Ejército Real", FontTypeNames.FONTTYPE_INFO)
-                                Exit Function
-                            
-                            'El atacante es Armada y esta intentando atacar un npc de un ciuda
-                            Else
-                                
-                                ' Si tiene seguro no puede
-                                If UserList(AttackerIndex).flags.Seguro Then
-                                    Call WriteConsoleMsg(AttackerIndex, "Para atacar criaturas ya pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Function
-                                Else
-                                    ' Si ya estaba atacable, no podrá atacar a un npc perteneciente a otro ciuda
-                                    If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por él.", FontTypeNames.FONTTYPE_INFO)
-                                        PuedeAtacarNPC = True
-                                    End If
-                                    
-                                    Exit Function
-                                End If
-                            End If
-                            
-                        ' No es aramda, puede ser criminal o ciuda
-                        Else
-                            
-                            'El atacante es Ciudadano y esta intentando atacar un npc de un Ciudadano.
-                            If Not criminal(AttackerIndex) Then
-                                
-                                If UserList(AttackerIndex).flags.Seguro Then
-                                    'El atacante tiene el seguro puesto. No puede atacar.
-                                    Call WriteConsoleMsg(AttackerIndex, "Para atacar criaturas pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Function
-                                
-                                'El atacante no tiene el seguro puesto, ataca.
-                                Else
-                                    If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por él.", FontTypeNames.FONTTYPE_INFO)
-                                        PuedeAtacarNPC = True
-                                    End If
-                                    
-                                    Exit Function
-                                End If
-                                
-                            'El atacante es criminal y esta intentando atacar un npc de un Ciudadano.
-                            Else
-                                ' Es criminal atacando un npc de un ciuda, con seguro puesto.
-                                If Not UserList(AttackerIndex).flags.Seguro Then
-                                    Call WriteConsoleMsg(AttackerIndex, "Para atacar criaturas pertenecientes a ciudadanos debes activar seguro de status.", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Function
-                                End If
-                                
-                                PuedeAtacarNPC = True
-                            End If
-                        End If
-                        
-                    ' Es npc de un criminal
-                    Else
-                        If esCaos(OwnerUserIndex) Then
-                            'Es Caos el Dueño.
-                            If esCaos(AttackerIndex) Then
-                                'Un Caos intenta atacar una npc de un Caos. No puede atacar.
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la Legión Oscura no pueden atacar criaturas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
-                                Exit Function
-                            End If
-                        End If
-                    End If
-                End If
-            End If
+            Dim OwnerUserIndex As Integer
             
-        ' Si no tiene dueño el npc, se lo apropia
-        Else
-            ' Solo pueden apropiarse de npcs los caos, armadas o ciudas.
-            If Not criminal(AttackerIndex) Or esCaos(AttackerIndex) Then
-                ' No puede apropiarse de los pretos!
-                If Npclist(NpcIndex).NPCtype <> eNPCType.Pretoriano Then
-                    ' No puede apropiarse del dragon de dd!
-                    If Npclist(NpcIndex).NPCtype <> DRAGON Then
-                        ' Si es una mascota atacando, no se apropia del npc
-                        If Not IsPet Then
-                            ' No es dueño de ningun npc => Se lo apropia.
-                            If UserList(AttackerIndex).flags.OwnedNpc = 0 Then
-                                Call ApropioNpc(AttackerIndex, NpcIndex)
-                            ' Es dueño de un npc, pero no puede ser de este porque no tiene propietario.
-                            Else
-                                ' Se va a adueñar del npc (y perder el otro) solo si no inmobiliza/paraliza
-                                If Not Paraliza Then Call ApropioNpc(AttackerIndex, NpcIndex)
-                            End If
-                        End If
-                    End If
-                End If
-            End If
+          
+         
         End If
     End With
     
@@ -2870,3 +2409,17 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoStab de Trabajo.bas")
 End Sub
+
+Public Function CanAttackOrStealByAlignment(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
+    If UserList(AttackerIndex).Faccion.Alignment <= 0 Or UserList(VictimIndex).Faccion.Alignment <= 0 Then Exit Function
+    
+    CanAttackOrStealByAlignment = ConstantesBalance.AlignmentAttackActionMatrix(UserList(AttackerIndex).Faccion.Alignment, UserList(VictimIndex).Faccion.Alignment)
+End Function
+
+Public Function CanHelpByAlignment(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
+    If UserList(AttackerIndex).Faccion.Alignment <= 0 Or UserList(VictimIndex).Faccion.Alignment <= 0 Then Exit Function
+    
+    CanHelpByAlignment = ConstantesBalance.AlignmentHelpActionMatrix(UserList(AttackerIndex).Faccion.Alignment, UserList(VictimIndex).Faccion.Alignment)
+End Function
+
+

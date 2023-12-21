@@ -1025,6 +1025,10 @@ Public Type ObjData
     NumRopajeMujerDrow As Integer
     NumRopajeHombreDrow As Integer
     
+    NumBodyNeutral As Integer
+    NumBodyRoyal As Integer
+    NumBodyLegion As Integer
+    
     WeaponAnim As Integer ' Apunta a una anim de armas
     WeaponRazaEnanaAnim As Integer
     ShieldAnim As Integer ' Apunta a una anim de escudo
@@ -1185,8 +1189,6 @@ End Type
 
 Public Type tQuestFrags
     Neutral As tQuestFragAlign
-    Ciuda As tQuestFragAlign
-    Criminal As tQuestFragAlign
     Army As tQuestFragAlign
     Legion As tQuestFragAlign
     MinLevel As Integer
@@ -1242,9 +1244,7 @@ End Type
 Public GuildQuestList() As tQuest
 
 Public Enum eQuestUserAlign
-    Ciuda = 1
-    Crimi
-    Army
+    Army = 1
     Legion
     Neutral
 End Enum
@@ -1266,8 +1266,6 @@ Public Enum eQuestRequirementDb
     NpcKill = 1
     ObjCollect
     FragNeutral
-    FragCiuda
-    FragCriminal
     FragArmada
     FragLegion
 End Enum
@@ -1356,8 +1354,9 @@ End Type
 
 ' Determina el color del nick
 Public Enum eNickColor
-    ieCriminal = &H1
-    ieCiudadano = &H2
+    ieNeutral = &H1
+    ieCriminal = &H2
+    ieCiudadano = &H3
     ieAtacable = &H4
 End Enum
 
@@ -1478,17 +1477,6 @@ Public Type tQuest
     Rewards As tQuestRewards
 End Type
 #End If
-
-
-Public Type tReputacion 'Fama del usuario
-    NobleRep As Long
-    BurguesRep As Long
-    PlebeRep As Long
-    LadronesRep As Long
-    BandidoRep As Long
-    AsesinoRep As Long
-    Promedio As Long
-End Type
 
 ' Passive skill type
 Public Type tPassiveSkill
@@ -1752,10 +1740,18 @@ Public Type UserCounters
 #End If
 End Type
 
+Public Enum eCharacterAlignment
+    Neutral = 1
+    FactionRoyal = 2
+    FactionLegion = 3
+End Enum
+
 'Cosas faccionarias.
 Public Type tFacciones
+    Alignment As eCharacterAlignment
     ArmadaReal As Byte
     FuerzasCaos As Byte
+    NeutralsKilled As Long
     CriminalesMatados As Long
     CiudadanosMatados As Long
     RecompensasReal As Long
@@ -1826,7 +1822,7 @@ Public Type tUserGuild
 End Type
 
 
-
+    
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -1901,9 +1897,7 @@ Public Type User
     
     Stats As UserStats
     flags As UserFlags
-    
-    Reputacion As tReputacion
-    
+        
     Faccion As tFacciones
     
     CraftableElements As tUserCraftingRecipes
@@ -2456,7 +2450,6 @@ Public Enum eGMCommands
     ReviveChar              '/REVIVIR
     OnlineGM                '/ONLINEGM
     OnlineMap               '/ONLINEMAP
-    Forgive                 '/PERDON
     Kick                    '/ECHAR
     Execute                 '/EJECUTAR
     BanChar                 '/BAN
@@ -2479,8 +2472,6 @@ Public Enum eGMCommands
     ForceWAVEToMap          '/FORCEWAVMAP
     RoyalArmyMessage        '/REALMSG
     ChaosLegionMessage      '/CAOSMSG
-    CitizenMessage          '/CIUMSG
-    CriminalMessage         '/CRIMSG
     TalkAsNPC               '/TALKAS
     DestroyAllItemsInArea   '/MASSDEST
     AcceptRoyalCouncilMember '/ACEPTCONSE
@@ -2518,7 +2509,6 @@ Public Enum eGMCommands
     ChaosArmour             '/AC1 - 4
     NavigateToggle          '/NAVE
     ServerOpenToUsersToggle '/HABILITAR
-    TurnCriminal            '/CONDEN
     ResetFactions           '/RAJAR
     RemoveCharFromGuild     '/RAJARCLAN
     ModGuildContribution    '/MODCLANCONTRI
@@ -2734,6 +2724,11 @@ Public Type tConstantesBalance
     DuelProhibitedSpells() As Integer
     
     HomeWaitingTime As Long
+    
+    FactionMinLevel As Byte
+    
+    AlignmentAttackActionMatrix(3, 3) As Boolean
+    AlignmentHelpActionMatrix(3, 3) As Boolean
 End Type
 
 Public ConstantesBalance As tConstantesBalance

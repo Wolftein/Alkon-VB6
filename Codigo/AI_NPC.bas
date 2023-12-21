@@ -1247,9 +1247,8 @@ On Error GoTo ErrHandler
                         UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                            '¿ES CRIMINAL?
                             If Not DelCaos Then
-                                If criminal(UI) Then
+                                If UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                         Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
@@ -1264,7 +1263,7 @@ On Error GoTo ErrHandler
                                     Exit Sub
                                 End If
                             Else
-                                If Not criminal(UI) Then
+                                If UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                         Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
@@ -1688,7 +1687,7 @@ On Error GoTo ErrHandler
 
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
-                                If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
+                                If UserList(.MaestroUser).Faccion.Alignment = eCharacterAlignment.FactionRoyal And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionRoyal And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     .flags.AttackedBy = vbNullString
                                     Exit Sub
@@ -1726,7 +1725,7 @@ On Error GoTo ErrHandler
                         
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
-                                If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
+                                If UserList(.MaestroUser).Faccion.Alignment = eCharacterAlignment.FactionRoyal And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionRoyal And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.Alignment = FactionRoyal) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     .flags.AttackedBy = vbNullString
                                     Call FollowAmo(NpcIndex)
@@ -1822,13 +1821,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RestoreOldMovement de AI_NPC.bas")
 End Sub
 
-Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 12/01/2010 (ZaMa)
-'14/09/2009: ZaMa - Now npcs don't follow protected users.
-'12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs.
-'***************************************************
+Private Sub FollowRoyal(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim UserIndex As Integer
@@ -1847,7 +1840,7 @@ On Error GoTo ErrHandler
         For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
             UserIndex = Query(I).Name
 
-                    If Not criminal(UserIndex) Then
+                    If UserList(UserIndex).Faccion.Alignment = FactionRoyal Then
                     
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
@@ -1878,10 +1871,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PersigueCiudadano de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FollowRoyal de AI_NPC.bas")
 End Sub
 
-Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
+Private Sub FollowLegion(ByVal NpcIndex As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 12/01/2010 (ZaMa)
@@ -1925,7 +1918,7 @@ On Error GoTo ErrHandler
                 If Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
                     If Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
                         
-                        If criminal(UserIndex) Then
+                        If UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
                             With UserList(UserIndex)
                                  
                                  UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And .flags.NoPuedeSerAtacado
@@ -1955,28 +1948,28 @@ On Error GoTo ErrHandler
             For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
 
-                        If criminal(UserIndex) Then
-                            
-                            UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                            UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
-                            
-                            If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.invisible = 0 And _
-                               UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
-                                If .flags.LanzaSpells > 0 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
-                                End If
-                                If .flags.Inmovilizado = 1 Then Exit Sub
-                                If Npclist(NpcIndex).PathFinding = 1 Then
-                                    Call GeneralPathFinder(NpcIndex, UserIndex)
-                                    Exit Sub
-                                Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
-                                    Call MoveNPCChar(NpcIndex, tHeading)
-                                    Exit Sub
-                                End If
-                                Exit Sub
-                           End If
+                If UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
+                    
+                    UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
+                    
+                    If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.invisible = 0 And _
+                       UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
+                        If .flags.LanzaSpells > 0 Then
+                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                         End If
+                        If .flags.Inmovilizado = 1 Then Exit Sub
+                        If Npclist(NpcIndex).PathFinding = 1 Then
+                            Call GeneralPathFinder(NpcIndex, UserIndex)
+                            Exit Sub
+                        Else
+                            tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
+                            Call MoveNPCChar(NpcIndex, tHeading)
+                            Exit Sub
+                        End If
+                        Exit Sub
+                   End If
+                End If
 
             Next I
         End If
@@ -1987,7 +1980,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PersigueCriminal de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FollowLegion de AI_NPC.bas")
 End Sub
 
 Private Sub SeguirAmo(ByVal NpcIndex As Integer)
@@ -2327,14 +2320,14 @@ On Error GoTo ErrorHandler
                         Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
                     End If
                     
-                    Call PersigueCriminal(NpcIndex)
+                    Call FollowLegion(NpcIndex)
                     
                 ElseIf .NPCtype = eNPCType.GuardiasCaos Then
                     If RandomNumber(1, 12) = 3 Then
                         Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
                     End If
                     
-                    Call PersigueCiudadano(NpcIndex)
+                    Call FollowRoyal(NpcIndex)
                     
                 Else
                     If RandomNumber(1, 12) = 3 Then
@@ -2350,9 +2343,8 @@ On Error GoTo ErrorHandler
             Case TipoAI.NPCDEFENSA
                 Call SeguirAgresor(NpcIndex)
             
-            'Persigue criminales
             Case TipoAI.GuardiasAtacanCriminales
-                Call PersigueCriminal(NpcIndex)
+                Call FollowLegion(NpcIndex)
             
             Case TipoAI.SigueAmo
                 If .flags.Inmovilizado = 1 Then Exit Sub

@@ -108,23 +108,10 @@ ErrHandler:
 End Sub
 
 Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
-'********************************************************
-'Author: Unknown
-'Llamado cuando la vida de un NPC llega a cero.
-'Last Modify Date: 27/12/2014
-'22/06/06: (Nacho) Chequeamos si es pretoriano
-'24/01/2007: Pablo (ToxicWaste): Agrego para actualización de tag si cambia de status.
-'22/05/2010: ZaMa - Los caos ya no suben nobleza ni plebe al atacar npcs.
-'23/05/2010: ZaMa - El usuario pierde la pertenencia del npc.
-'13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
-'27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
-'13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
-'********************************************************
 On Error GoTo ErrHandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
-    Dim EraCriminal As Boolean
     Dim nExperience As Long
     Dim I As Byte
    
@@ -237,67 +224,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             If .Stats.NPCsMuertos < 9999999 Then _
                 .Stats.NPCsMuertos = .Stats.NPCsMuertos + 1
-            
-            EraCriminal = criminal(UserIndex)
-            
-            If MiNPC.Stats.Alineacion = 0 Then
-            
-                If MiNPC.Numero = Guardias Then
-                    .Reputacion.NobleRep = 0
-                    .Reputacion.PlebeRep = 0
-                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + ConstantesReputacion.AsesinoGuardiaBueno
-                    If .Reputacion.AsesinoRep > ConstantesBalance.MaxRep Then _
-                        .Reputacion.AsesinoRep = ConstantesBalance.MaxRep
-                End If
-                
-                If MiNPC.MaestroUser = 0 Then
-                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + ConstantesReputacion.Asesino
-                    If .Reputacion.AsesinoRep > ConstantesBalance.MaxRep Then _
-                        .Reputacion.AsesinoRep = ConstantesBalance.MaxRep
-                End If
-                
-            ElseIf Not esCaos(UserIndex) Then
-                If MiNPC.Stats.Alineacion = 1 Then
-                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Cazador
-                    If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-                        .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-                        
-                ElseIf MiNPC.Stats.Alineacion = 2 Then
-                    If EraCriminal Then
-                        If Not .flags.Seguro Then
-                            Call EarnNobility(UserIndex, ConstantesReputacion.AsesinoNPCMalo)
-                        Else
-                        End If
-                    Else
-                        Call EarnNobility(UserIndex, ConstantesReputacion.AsesinoNPCMalo)
-                    End If
-                        
-                ElseIf MiNPC.Stats.Alineacion = 4 Then
-                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Cazador
-                    If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-                        .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-                        
-                End If
-            End If
-            
-            Dim EsCriminal As Boolean
-            EsCriminal = criminal(UserIndex)
-            
-            ' Cambio de alienacion?
-            If EraCriminal <> EsCriminal Then
-                
-                ' Se volvio pk?
-                If EsCriminal Then
-                    If esArmada(UserIndex) Then Call ExpulsarFaccionReal(UserIndex)
-                
-                ' Se volvio ciuda
-                Else
-                    If esCaos(UserIndex) Then Call ExpulsarFaccionCaos(UserIndex)
-                End If
-                
-                Call RefreshCharStatus(UserIndex, True)
-            End If
-                        
+                                  
             Call CheckUserLevel(UserIndex)
             
             If NpcIndex = .flags.ParalizedByNpcIndex Then
@@ -946,9 +873,9 @@ On Error GoTo ErrHandler
                     Name = Name & " <" & .Tag & ">"
                 End If
             End If
-            
+                        
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
+                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, eCharacterAlignment.Neutral, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
         End With
     Else
         Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, Npclist(NpcIndex).SizeWidth, Npclist(NpcIndex).SizeHeight)

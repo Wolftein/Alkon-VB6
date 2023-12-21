@@ -207,9 +207,6 @@ On Error GoTo ErrHandler
                                 'Muere
                                 If UserList(UI).Stats.MinHp < 1 Then
                                     UserList(UI).Stats.MinHp = 0
-                                    If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                                        RestarCriminalidad (UI)
-                                    End If
                                     
                                     Dim MasterIndex As Integer
                                     MasterIndex = Npclist(NpcIndex).MaestroUser
@@ -338,10 +335,6 @@ On Error GoTo ErrHandler
                         'Muere
                         If UserList(UserTarget(I)).Stats.MinHp < 1 Then
                             UserList(UserTarget(I)).Stats.MinHp = 0
-                            If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                                RestarCriminalidad (UserTarget(I))
-                            End If
-            
                             Call UserDie(UserTarget(I))
                         End If
                     End If
@@ -1817,33 +1810,9 @@ With UserList(UserIndex)
                 End If
             End If
         End If
-        
-        'No usar resu en desafios si no lo permite
-        'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
-        '    If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
-        '        Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
-        '        HechizoCasteado = False
-        '        Exit Sub
-        '    End If
-        'End If
-        
+         
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
-
-        Dim EraCriminal As Boolean
-        EraCriminal = criminal(UserIndex)
-        
-        If Not criminal(TargetIndex) Then
-            If TargetIndex <> UserIndex And Not .flags.Seguro Then
-                Call EarnNobility(UserIndex, 500)
-                Call WriteConsoleMsg(UserIndex, "¡Los Dioses te sonríen, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
-            End If
-        End If
-        
-        If EraCriminal And Not criminal(UserIndex) Then
-            Call RefreshCharStatus(UserIndex, True)
-        End If
-        
         
         'Agregado para quitar la penalización de vida en el ring y cambio de ecuacion. (NicoNZ)
         If (TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE) Then
@@ -2710,66 +2679,12 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
             Exit Function
         End If
      
-        ' Victima criminal?
-        If criminal(TargetIndex) Then
-        
-            ' Casteador Ciuda?
-            If Not criminal(CasterIndex) Then
-            
-                ' Armadas no pueden ayudar
-                If esArmada(CasterIndex) Then
-                    Call WriteConsoleMsg(CasterIndex, "Los miembros del ejército real no pueden ayudar a los criminales.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                End If
-                
-                ' Si el ciuda tiene el seguro puesto no puede ayudar
-                If .flags.Seguro Then
-                    Call WriteConsoleMsg(CasterIndex, "Para ayudar criminales debes sacarte el seguro ya que te volverás criminal como ellos.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                Else
-                    ' Penalizacion
-                    If DoCriminal Then
-                        Call VolverCriminal(CasterIndex)
-                    Else
-                        Call DisNobAuBan(CasterIndex, .Reputacion.NobleRep * 0.5, 10000)
-                    End If
-                End If
-            End If
-            
-        ' Victima ciuda o army
-        Else
-            ' Casteador es caos? => No Pueden ayudar ciudas
-            If esCaos(CasterIndex) Then
-                Call WriteConsoleMsg(CasterIndex, "Los miembros de la legión oscura no pueden ayudar a los ciudadanos.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-                
-            ' Casteador ciuda/army?
-            ElseIf Not criminal(CasterIndex) Then
-                
-                ' Esta en estado atacable?
-                If UserList(TargetIndex).flags.AtacablePor > 0 Then
-                    
-                    ' No esta atacable por el casteador?
-                    If UserList(TargetIndex).flags.AtacablePor <> CasterIndex Then
-                    
-                        ' Si es armada no puede ayudar
-                        If esArmada(CasterIndex) Then
-                            Call WriteConsoleMsg(CasterIndex, "Los miembros del ejército real no pueden ayudar a ciudadanos en estado atacable.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Function
-                        End If
-    
-                        ' Seguro puesto?
-                        If .flags.Seguro Then
-                            Call WriteConsoleMsg(CasterIndex, "Para ayudar ciudadanos en estado atacable debes sacarte el seguro, pero te puedes volver criminal.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Function
-                        Else
-                            Call DisNobAuBan(CasterIndex, .Reputacion.NobleRep * 0.5, 10000)
-                        End If
-                    End If
-                End If
-    
-            End If
+        If Not CanHelpByAlignment(CasterIndex, TargetIndex) Then
+            Call WriteConsoleMsg(CasterIndex, "No puedes ayudar a usuarios de esa alineación.", FontTypeNames.FONTTYPE_INFO)
+            CanSupportUser = False
+            Exit Function
         End If
+        
     End With
     
     CanSupportUser = True
@@ -2860,57 +2775,14 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
             CanSupportNpc = True
             Exit Function
         End If
-     
-        ' Victima criminal?
-        If criminal(OwnerIndex) Then
-            ' Victima caos?
-            If esCaos(OwnerIndex) Then
-                ' Atacante caos?
-                If esCaos(CasterIndex) Then
-                    ' No podes ayudar a un npc de un caos si sos caos
-                    Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que están luchando contra un miembro de tu facción.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                End If
-            End If
         
-            ' Uno es caos y el otro no, o la victima es pk, entonces puede ayudar al npc
-            CanSupportNpc = True
+        ' If the character is not neutral, it can't help NPCs fighting against people from the same faction.
+        ' If it's neutral, it can do whatever they want
+        If .Faccion.Alignment <> eCharacterAlignment.Neutral And .Faccion.Alignment = UserList(OwnerIndex).Faccion.Alignment Then
+            Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que están luchando contra un miembro de tu facción.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
-                
-        ' Victima ciuda
-        Else
-            ' Atacante ciuda?
-            If Not criminal(CasterIndex) Then
-                ' Atacante armada?
-                If esArmada(CasterIndex) Then
-                    ' Victima armada?
-                    If esArmada(OwnerIndex) Then
-                        ' No podes ayudar a un npc de un armada si sos armada
-                        Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que están luchando contra un miembro de tu facción.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    End If
-                End If
-                
-                ' Uno es armada y el otro ciuda, o los dos ciudas, puede atacar si no tiene seguro
-                If .flags.Seguro Then
-                    Call WriteConsoleMsg(CasterIndex, "Para ayudar a criaturas que luchan contra ciudadanos debes sacarte el seguro.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                    
-                ' ayudo al npc sin seguro, se convierte en atacable
-                Else
-                    Call ToogleToAtackable(CasterIndex, OwnerIndex, True)
-                    CanSupportNpc = True
-                    Exit Function
-                End If
-                
-            End If
-            
-            ' Atacante criminal y victima ciuda, entonces puede ayudar al npc
-            CanSupportNpc = True
-            Exit Function
-            
         End If
-    
+
     End With
     
     CanSupportNpc = True
@@ -3007,55 +2879,6 @@ End With
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DesplazarHechizo de modHechizos.bas")
-End Sub
-
-Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts As Long)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    'disminuye la nobleza NoblePts puntos y aumenta el bandido BandidoPts puntos
-    Dim EraCriminal As Boolean
-    EraCriminal = criminal(UserIndex)
-    
-    With UserList(UserIndex)
-        'Si estamos en la arena no hacemos nada
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
-            'pierdo nobleza...
-            .Reputacion.NobleRep = .Reputacion.NobleRep - NoblePts
-            If .Reputacion.NobleRep < 0 Then
-                .Reputacion.NobleRep = 0
-            End If
-            
-            'gano bandido...
-            .Reputacion.BandidoRep = .Reputacion.BandidoRep + BandidoPts
-            If .Reputacion.BandidoRep > ConstantesBalance.MaxRep Then _
-                .Reputacion.BandidoRep = ConstantesBalance.MaxRep
-            Call WriteMultiMessage(UserIndex, eMessages.NobilityLost) 'Call WriteNobilityLost(UserIndex)
-            
-            If criminal(UserIndex) Then
-                If .Faccion.ArmadaReal = 1 Then
-                    Call ExpulsarFaccionReal(UserIndex)
-                    Call RefreshCharStatus(UserIndex, True)
-                End If
-            End If
-        End If
-        
-        If Not EraCriminal And criminal(UserIndex) Then
-            Call RefreshCharStatus(UserIndex, True)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisNobAuBan de modHechizos.bas")
 End Sub
 
 Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, _

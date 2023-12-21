@@ -441,19 +441,12 @@ With UserList(UserIndex)
     .flags.Muerto = 0
     .flags.Escondido = 0
     
-    .Reputacion.AsesinoRep = 0
-    .Reputacion.BandidoRep = 0
-    .Reputacion.BurguesRep = 0
-    .Reputacion.LadronesRep = 0
-    .Reputacion.NobleRep = 1000
-    .Reputacion.PlebeRep = 30
-    
-    .Reputacion.Promedio = 30 / 6
-    
     .Name = Name
     .clase = UserClase
     .raza = UserRaza
     .Genero = UserSexo
+    .Faccion.Alignment = eCharacterAlignment.Neutral
+    
     .Email = vbNullString
     .Hogar = Hogar
     .AccountId = nAccountID
@@ -809,7 +802,7 @@ With UserList(UserIndex)
     .flags.TargetObj = 0
     .flags.TargetUser = 0
     .Char.FX = 0
-    
+       
     .OverHeadIcon = 0 ' 0 Means NO ICON
         
     'Controlamos no pasar el maximo de usuarios
@@ -818,7 +811,7 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    'ñEste IP ya esta conectado?
+    'Este IP ya esta conectado?
     If AllowMultiLogins = 0 Then
         If CheckForSameIP(UserIndex, .IP) = True Then
             Call DisconnectWithMessage(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
@@ -843,7 +836,7 @@ With UserList(UserIndex)
     
     'Reseteamos los privilegios
     .flags.Privilegios = 0
-    
+        
     'Vemos que clase de user es (se lo usa para setear los privilegios al loguear el PJ)
     If EsAdmin(Name) Then
         .flags.Privilegios = .flags.Privilegios Or PlayerType.Admin
@@ -1272,6 +1265,7 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex).Faccion
         .ArmadaReal = 0
+        .NeutralsKilled = 0
         .CiudadanosMatados = 0
         .CriminalesMatados = 0
         .FuerzasCaos = 0
@@ -1481,33 +1475,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
 End Sub
-
-Sub ResetReputacion(ByVal UserIndex As Integer)
-'*************************************************
-'Author: Unknown
-'Last modified: 03/15/2006
-'Resetea todos los valores generales y las stats
-'03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
-'*************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex).Reputacion
-        .AsesinoRep = 0
-        .BandidoRep = 0
-        .BurguesRep = 0
-        .LadronesRep = 0
-        .NobleRep = 0
-        .PlebeRep = 0
-        .NobleRep = 0
-        .Promedio = 0
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetReputacion de TCP.bas")
-End Sub
-
 
 Sub ResetUserFlags(ByVal UserIndex As Integer)
 '*************************************************
@@ -1760,7 +1727,6 @@ Call ResetContadores(UserIndex)
 Call ResetCharInfo(UserIndex)
 Call ResetBasicUserInfo(UserIndex)
 Call ResetGuildInfo(UserIndex)
-Call ResetReputacion(UserIndex)
 Call ResetUserFlags(UserIndex)
 Call LimpiarInventario(UserIndex)
 Call ResetUserSpells(UserIndex)

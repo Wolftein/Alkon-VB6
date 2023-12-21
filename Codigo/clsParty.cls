@@ -443,71 +443,58 @@ ErrHandler:
 End Function
 
 Public Function PuedeEntrar(ByVal UserIndex As Integer, ByRef razon As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: 09/29/07
-'Last Modification By: Lucas Tavolaro Ortiz (Tavo)
-' - 09/29/07 There is no level prohibition
-'***************************************************
-'DEFINE LAS REGLAS DEL JUEGO PARA DEJAR ENTRAR A MIEMBROS
 On Error GoTo ErrHandler
   
-Dim esArmada As Boolean
-Dim esCaos As Boolean
-Dim MyLevel As Integer
-Dim I As Integer
-Dim rv As Boolean
-Dim UI As Integer
+    Dim esArmada As Boolean
+    Dim esCaos As Boolean
+    Dim MyLevel As Integer
+    Dim I As Integer
+    Dim rv As Boolean
+    Dim UI As Integer
+    
+    rv = True
+    esArmada = (UserList(UserIndex).Faccion.ArmadaReal = 1 Or (esArmada And UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionRoyal))
+    esCaos = (UserList(UserIndex).Faccion.FuerzasCaos = 1 Or (esArmada And UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion))
+    MyLevel = UserList(UserIndex).Stats.ELV
+    
+    rv = Distancia(UserList(p_members(1).UserIndex).Pos, UserList(UserIndex).Pos) <= MAXDISTANCIAINGRESOPARTY
 
-rv = True
-esArmada = (UserList(UserIndex).Faccion.ArmadaReal = 1)
-esCaos = (UserList(UserIndex).Faccion.FuerzasCaos = 1)
-MyLevel = UserList(UserIndex).Stats.ELV
-
-rv = Distancia(UserList(p_members(1).UserIndex).Pos, UserList(UserIndex).Pos) <= MAXDISTANCIAINGRESOPARTY
-If rv Then
-    rv = (p_members(Constantes.MaxPartyMembers).UserIndex = 0)
-    If rv Then
-        For I = 1 To Constantes.MaxPartyMembers
-            UI = p_members(I).UserIndex
-            'pongo los casos que evitarian que pueda entrar
-            'aspirante armada en party crimi
-            If UI > 0 Then
-                If esArmada And criminal(UI) Then
-                    razon = "Los miembros del ejército real no entran a una party con criminales."
-                    rv = False
-                End If
-                'aspirante caos en party ciuda
-                If esCaos And Not criminal(UI) Then
-                    razon = "Los miembros de la legión oscura no entran a una party con ciudadanos."
-                    rv = False
-                End If
-                'aspirante crimi en party armada
-                If UserList(UI).Faccion.ArmadaReal = 1 And criminal(UserIndex) Then
-                    razon = "Los criminales no entran a parties con miembros del ejército real."
-                    rv = False
-                End If
-                'aspirante ciuda en party caos
-                If UserList(UI).Faccion.FuerzasCaos = 1 And Not criminal(UserIndex) Then
-                    razon = "Los ciudadanos no entran a parties con miembros de la legión oscura."
-                    rv = False
-                End If
-            
-                If Not rv Then Exit For 'violate una programacion estructurada
-            End If
-        Next I
-    Else
-        razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
+    ' Too far away from the target.
+    If Not rv Then
+        razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
+        PuedeEntrar = False
+        Exit Function
     End If
-Else
-    '¿Con o sin nombre?
-    razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
-End If
+    
+    rv = (p_members(Constantes.MaxPartyMembers).UserIndex = 0)
+    
+    If Not rv Then
+        razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
+        PuedeEntrar = False
+        Exit Function
+    End If
+    
+    For I = 1 To Constantes.MaxPartyMembers
+        UI = p_members(I).UserIndex
+        If UI > 0 Then
+            If esArmada And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
+                razon = "Los miembros del Ejército Real no pueden entrar a una party con miembros de la Legión Oscura."
+                rv = False
+                Exit Function
+            End If
+            If esCaos And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
+                razon = "Los miembros de la Legión Oscura no pueden entrar a una party con miembros del Ejército Real."
+                rv = False
+                Exit Function
+            End If
+                    
+        End If
+    Next I
 
-PuedeEntrar = rv
+    PuedeEntrar = rv
 
   
-  Exit Function
+    Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeEntrar de clsParty.cls")

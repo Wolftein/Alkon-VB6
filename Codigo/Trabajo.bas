@@ -994,12 +994,6 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Pesca, False)
     End If
     
-    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
-        If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-            .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-    End If
-    
 End With
 
 Exit Sub
@@ -1099,10 +1093,6 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        If Not Criminal(UserIndex) Or .flags.Seguro = False Then
-            .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
-            If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-        End If
     End With
     
     Exit Sub
@@ -1145,29 +1135,13 @@ On Error GoTo ErrHandler
     
     With UserList(LadrOnIndex)
     
-        If Not Criminal(LadrOnIndex) And .flags.Seguro Then
-            If Not Criminal(VictimaIndex) Then
-                Call WriteConsoleMsg(LadrOnIndex, "Debes quitarte el seguro para robarle a un ciudadano.", FontTypeNames.FONTTYPE_FIGHT)
-                Exit Sub
-            End If
-        Else
-            If .Faccion.ArmadaReal = 1 Then
-                If Not Criminal(VictimaIndex) Then
-                    Call WriteConsoleMsg(LadrOnIndex, "Los miembros del ejército real no tienen permitido robarle a ciudadanos.", FontTypeNames.FONTTYPE_FIGHT)
-                    Exit Sub
-                End If
-            End If
-        End If
-        
-        ' Caos robando a caos?
-        If UserList(VictimaIndex).Faccion.FuerzasCaos = 1 And .Faccion.FuerzasCaos = 1 Then
-            Call WriteConsoleMsg(LadrOnIndex, "No puedes robar a otros miembros de la legión oscura.", FontTypeNames.FONTTYPE_FIGHT)
+        If Not CanAttackOrStealByAlignment(LadrOnIndex, VictimaIndex) Then
+            Call WriteConsoleMsg(LadrOnIndex, "No puedes robarle a alguien de esa alineación.", FontTypeNames.FONTTYPE_FIGHT)
             Exit Sub
         End If
         
         If TriggerZonaPelea(LadrOnIndex, VictimaIndex) <> TRIGGER6_AUSENTE Then Exit Sub
     
-        
         ' Tiene energia?
         If .Stats.MinSta < 15 Then
             If .Genero = eGenero.Hombre Then
@@ -1241,19 +1215,7 @@ On Error GoTo ErrHandler
             End If
             
             Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
-        
-            If Not Criminal(LadrOnIndex) Then
-                If Not Criminal(VictimaIndex) Then
-                    Call VolverCriminal(LadrOnIndex)
-                End If
-            End If
-            
-            ' Se pudo haber convertido si robo a un ciuda
-            If Criminal(LadrOnIndex) Then
-                .Reputacion.LadronesRep = .Reputacion.LadronesRep + ConstantesReputacion.Ladron
-                If .Reputacion.LadronesRep > ConstantesBalance.MaxRep Then _
-                    .Reputacion.LadronesRep = ConstantesBalance.MaxRep
-            End If
+
         End If
     End With
 
@@ -1622,13 +1584,7 @@ With UserList(UserIndex)
         '[/CDT]
         Call SubirSkill(UserIndex, SkillNumber, False, Professions(ProfessionIndex).SkillExpFailure)
     End If
-    
-    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
-        If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-            .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-    End If
-    
+        
 End With
 
 Exit Sub
@@ -1698,12 +1654,6 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Mineria, False)
     End If
     
-    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
-        If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
-            .Reputacion.PlebeRep = ConstantesBalance.MaxRep
-    End If
-
 End With
 
 Exit Sub
@@ -1764,7 +1714,7 @@ On Error GoTo ErrHandler
                .Stats.MinMAN = .Stats.MaxMan
            
            If Not .flags.UltimoMensaje = 22 Then
-               Call WriteConsoleMsg(UserIndex, "¡Has recuperado " & Cant & " puntos de maná!", FontTypeNames.FONTTYPE_INFO)
+               Call WriteConsoleMsg(UserIndex, "¡Has recuperado " & cant & " puntos de maná!", FontTypeNames.FONTTYPE_INFO)
                .flags.UltimoMensaje = 22
            End If
            

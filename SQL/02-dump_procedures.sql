@@ -132,14 +132,10 @@ MainLabel:BEGIN
 		UATTR.INTELLIGENCE,
 		UATTR.CHARISM,
 		UATTR.HEALTH,
-		UREP.ASSASIN,
-		UREP.BANDIT,
-		UREP.BOURGEOIS,
-		UREP.THIEF,
-		UREP.NOBLE,
-		UREP.RABBLE,
+		UFACT.ALIGNMENT,
 		UFACT.ARMY,
 		UFACT.CHAOS,
+		UFACT.NEUTRAL_KILLED,
 		UFACT.CITY_KILLED,
 		UFACT.CRI_KILLED,
 		UFACT.CHAOS_ARMOUR_GIVEN,
@@ -167,8 +163,6 @@ MainLabel:BEGIN
 				ON UINF.ID_USER = UFLAG.ID_USER
 			INNER JOIN USER_ATTRIBUTES UATTR
 				ON UINF.ID_USER = UATTR.ID_USER
-			INNER JOIN USER_REPUTATION UREP
-				ON UINF.ID_USER = UREP.ID_USER
 			INNER JOIN USER_FACTION UFACT
 				ON UINF.ID_USER = UFACT.ID_USER
 --			LEFT JOIN USER_PUNISHMENT UPUNI
@@ -384,18 +378,16 @@ CREATE OR REPLACE procedure `sp_SaveCharacterHeader`(IN UserID int, IN UserName 
                                                         IN ExpNextLevel bigint, IN UsersKilled mediumint,
                                                         IN NpcsKilled mediumint, IN RankingPoints int,
                                                         IN MasteryPoints int, IN DuelsWon mediumint,
-                                                        IN DuelsLost mediumint, IN DuelsGoldWon int, IN IsArmy tinyint,
-                                                        IN IsChaos tinyint, IN CitizensKilled mediumint,
+                                                        IN DuelsLost mediumint, IN DuelsGoldWon int, 
+														IN Alignment tinyint, IN IsArmy tinyint,
+                                                        IN IsChaos tinyint, IN NeutralsKilled mediumint, IN CitizensKilled mediumint,
                                                         IN CriminalsKilled mediumint, IN ChaosArmorGiven tinyint,
                                                         IN ArmyArmorGiven tinyint, IN ChaosExpGiven tinyint,
                                                         IN ArmyExpGiven tinyint, IN ChaosRewardGiven tinyint,
                                                         IN ArmyRewardGiven tinyint, IN NumSigns int,
                                                         IN SigningLevel tinyint, IN SigningDate datetime,
                                                         IN SigningKilled mediumint, IN NextReward int,
-                                                        IN IsRoyalCouncil tinyint, IN IsChaosCouncil tinyint,
-                                                        IN AssassinReputation int, IN BanditReputation int,
-                                                        IN BourgeoisReputation int, IN ThiefReputation int,
-                                                        IN NobleReputation int, IN PlebReputation int)
+                                                        IN IsRoyalCouncil tinyint, IN IsChaosCouncil tinyint)
 MainLabel:BEGIN
 
 
@@ -463,13 +455,15 @@ DECLARE NewCharacterId INT;
                                 DuelsLost,
                                 DuelsGoldWon);
                                 
-		INSERT INTO USER_FACTION (`ID_USER`,`ARMY`,`CHAOS`,`CITY_KILLED`,`CRI_KILLED`,`CHAOS_ARMOUR_GIVEN`,`ARMY_ARMOUR_GIVEN`,
+		INSERT INTO user_faction (`ID_USER`,`ALIGNMENT`,`ARMY`,`CHAOS`,`NEUTRAL_KILLED`,`CITY_KILLED`,`CRI_KILLED`,`CHAOS_ARMOUR_GIVEN`,`ARMY_ARMOUR_GIVEN`,
 									`CHAOS_EXP_GIVEN`,`ARMY_EXP_GIVEN`,`CHAOS_REWARD_GIVEN`,`ARMY_REWARD_GIVEN`,
 									`NUM_SIGNS`,`SIGNING_LEVEL`,`SIGNING_DATE`,`SIGNING_KILLED`,`NEXT_REWARD`,
 									`ROYAL_COUNCIL`,`CHAOS_COUNCIL`)
 						VALUES		(NewCharacterId,
-									IsArmy,
+												Alignment,
+												IsArmy,
                                     IsChaos,
+									NeutralsKilled,
                                     CitizensKilled,
                                     CriminalsKilled,
                                     ChaosArmorGiven,
@@ -485,24 +479,6 @@ DECLARE NewCharacterId INT;
                                     NextReward,
                                     IsRoyalCouncil,
                                     IsChaosCouncil);
-                                    
-                                    
-		INSERT INTO `user_reputation`(
-					`ID_USER`,
-					`ASSASIN`,
-					`BANDIT`,
-					`BOURGEOIS`,
-					`THIEF`,
-					`NOBLE`,
-					`RABBLE`)
-		VALUES(
-					NewCharacterId,
-					AssassinReputation,
-					BanditReputation,
-					BourgeoisReputation,
-					ThiefReputation,
-					NobleReputation,
-					PlebReputation);
 
 	ELSE
 		-- Update of an existing character
@@ -584,8 +560,10 @@ DECLARE NewCharacterId INT;
 
 		UPDATE `user_faction`
 		SET
+			`ALIGNMENT` = Alignment,
 			`ARMY` = IsArmy,
 			`CHAOS` = IsChaos,
+			`NEUTRAL_KILLED` = NeutralsKilled,
 			`CITY_KILLED` = CitizensKilled,
 			`CRI_KILLED` = CriminalsKilled,
 			`CHAOS_ARMOUR_GIVEN` = ChaosArmorGiven,
@@ -603,16 +581,6 @@ DECLARE NewCharacterId INT;
 			`CHAOS_COUNCIL` = IsChaosCouncil
 		WHERE `ID_USER` = UserID;
         
-        UPDATE `user_reputation`
-		SET
-			`ASSASIN` = AssassinReputation,
-			`BANDIT` = BanditReputation,
-			`BOURGEOIS` = BourgeoisReputation,
-			`THIEF` = ThiefReputation,
-			`NOBLE` = NobleReputation,
-			`RABBLE` = PlebReputation
-		WHERE ID_USER = UserID;
-
 		SET NewCharacterId := UserID;
 	END IF;
     

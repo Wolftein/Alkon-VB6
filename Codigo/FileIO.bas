@@ -862,6 +862,7 @@ On Error GoTo ErrHandler
         .ModTrainingExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModTrainingExpMultiplier"))
         
         .HomeWaitingTime = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "HomeWaitingTime"))
+        .FactionMinLevel = CByte(Val(GetVar(DatPath & "Balance.dat", "GENERAL", "FactionMinLevel")))
         
         ' Set the default values.
         If .ModExpMultiplier <= 0 Then .ModExpMultiplier = 1
@@ -887,7 +888,33 @@ On Error GoTo ErrHandler
         Else
             .DuelProhibitedSpellsQty = 0
         End If
-
+        
+        ' Alignment matrix
+        ' This matrix determines what kind of actions one alignment can execute against another. For example, can a Neutral player attack/rob a Royal character?
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionLegion)))
+   
     End With
     
     'Modificadores de Raza
@@ -926,7 +953,7 @@ On Error GoTo ErrHandler
     For I = 1 To 50
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
-    
+
 
   
   Exit Sub
@@ -1458,6 +1485,11 @@ On Error GoTo ErrHandler
             
             .Ropaje = Val(Leer.GetValue("OBJ" & Object, "NumRopaje"))
             
+            .NumBodyNeutral = Val(Leer.GetValue("OBJ" & Object, "NumBodyNeutral"))
+            .NumBodyRoyal = Val(Leer.GetValue("OBJ" & Object, "NumBodyRoyal"))
+            .NumBodyLegion = Val(Leer.GetValue("OBJ" & Object, "NumBodyLegion"))
+            
+            
             .NumRopajeGenerico = Val(Leer.GetValue("OBJ" & Object, "NumRopajeGenerico"))
             .NumRopajeMujerAlto = Val(Leer.GetValue("OBJ" & Object, "NumRopajeMujerAlto"))
             .NumRopajeHombreAlto = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreAlto"))
@@ -1465,7 +1497,7 @@ On Error GoTo ErrHandler
             .NumRopajeHombreBajo = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreBajo"))
             .NumRopajeMujerDrow = Val(Leer.GetValue("OBJ" & Object, "NumRopajeMujerDrow"))
             .NumRopajeHombreDrow = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreDrow"))
-
+            
             
             .HechizoIndex = Val(Leer.GetValue("OBJ" & Object, "HechizoIndex"))
             
@@ -2513,35 +2545,6 @@ writeprivateprofilestring Main, Var, Value, File
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
 End Sub
-
-Function Criminal(ByVal UserIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim L As Long
-    
-    With UserList(UserIndex).Reputacion
-        L = (-.AsesinoRep) + _
-            (-.BandidoRep) + _
-            .BurguesRep + _
-            (-.LadronesRep) + _
-            .NobleRep + _
-            .PlebeRep
-        L = L / 6
-        Criminal = (L < 0)
-    End With
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Criminal de FileIO.bas")
-End Function
 
 Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
 '***************************************************

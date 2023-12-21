@@ -1374,9 +1374,9 @@ With UserList(UserIndex)
                             Stat = " <NEWBIE>"
                         End If
                         
-                        If .Faccion.ArmadaReal = 1 Then
+                        If .Faccion.ArmadaReal = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
                             Stat = Stat & " <Ejército Real> " & "<" & TituloReal(TempCharIndex) & ">"
-                        ElseIf .Faccion.FuerzasCaos = 1 Then
+                        ElseIf .Faccion.FuerzasCaos = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionLegion Then
                             Stat = Stat & " <Legión Oscura> " & "<" & TituloCaos(TempCharIndex) & ">"
                         End If
                         
@@ -1390,7 +1390,8 @@ With UserList(UserIndex)
                             Stat = "Ves a " & .secName & Stat
                         End If
                         
-                                        
+                        ft = FontTypeNames.FONTTYPE_NEUTRAL
+                        
                         If .flags.Privilegios And PlayerType.RoyalCouncil Then
                             Stat = Stat & " [CONSEJO DE BANDERBILL]"
                             ft = FontTypeNames.FONTTYPE_CONSEJOVesA
@@ -1416,13 +1417,13 @@ With UserList(UserIndex)
                                     ft = FontTypeNames.FONTTYPE_EJECUCION
                                 End If
                                 
-                            ElseIf criminal(TempCharIndex) Then
-                                If .Faccion.FuerzasCaos = 0 Then _
-                                    Stat = Stat & " <CRIMINAL>"
+                            ElseIf .Faccion.Alignment = FactionLegion Then
+                                'If .Faccion.FuerzasCaos = 0 Then _
+                                '    Stat = Stat & " <CRIMINAL>"
                                 ft = FontTypeNames.FONTTYPE_FIGHT
-                            Else
-                                If .Faccion.ArmadaReal = 0 Then _
-                                    Stat = Stat & " <CIUDADANO>"
+                            ElseIf .Faccion.Alignment = FactionRoyal Then
+                                'If .Faccion.ArmadaReal = 0 Then _
+                                '    Stat = Stat & " <CIUDADANO>"
                                 ft = FontTypeNames.FONTTYPE_CITIZEN
                             End If
                         End If
@@ -1519,35 +1520,21 @@ With UserList(UserIndex)
                     If Npclist(TempCharIndex).NPCtype = eNPCType.Noble Then
                         If Npclist(TempCharIndex).flags.Faccion = 0 Then 'Es el Rey.
                             'Si es de la Legión Oscura mostramos el mensaje correspondiente y lo ejecutamos, sólo si es un usuario común:
-                            If UserList(UserIndex).Faccion.FuerzasCaos = 1 Then
+                            If UserList(UserIndex).Faccion.FuerzasCaos = 1 Or UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
                                 Stat = MENSAJE_REY_CAOS
                                 If .Privilegios And PlayerType.User Then
                                     If .Muerto = 0 Then Call UserDie(UserIndex)
                                 End If
-                            ElseIf criminal(UserIndex) Then
-                            'Nos fijamos si es criminal enlistable o no enlistable:
-                                If UserList(UserIndex).Faccion.CiudadanosMatados > 0 Or _
-                                UserList(UserIndex).Faccion.Reenlistadas > 4 Then 'Es criminal no enlistable.
-                                    Stat = MENSAJE_REY_CRIMINAL_NOENLISTABLE
-                                Else 'Es criminal enlistable.
-                                    Stat = MENSAJE_REY_CRIMINAL_ENLISTABLE
-                                End If
                             End If
                         Else 'Es el demonio
                             'Si es de la Armada Real mostramos el mensaje correspondiente y lo ejecutamos. sólo si es un usuario común:
-                            If UserList(UserIndex).Faccion.ArmadaReal = 1 Then
+                            
+                            If UserList(UserIndex).Faccion.ArmadaReal = 1 Or UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
                                 Stat = MENSAJE_DEMONIO_REAL
                                 If .Privilegios And PlayerType.User Then
                                     If .Muerto = 0 Then Call UserDie(UserIndex)
                                 End If
-                            ElseIf Not criminal(UserIndex) Then
-                            'Nos fijamos si es ciudadano enlistable o no enlistable:
-                                If UserList(UserIndex).Faccion.RecibioExpInicialReal = 1 Or _
-                                UserList(UserIndex).Faccion.Reenlistadas > 4 Then 'Es ciudadano no enlistable.
-                                    Stat = MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE
-                                Else 'Es ciudadano enlistable.
-                                    Stat = MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE
-                                End If
+                           
                             End If
                         End If
                     End If

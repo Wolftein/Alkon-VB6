@@ -120,7 +120,6 @@ Private Enum ServerPacketID
     ChangeNPCInventorySlot  ' NPCI
     SetUserSalePrice
     UpdateHungerAndThirst   ' EHYS
-    Fame                    ' FAMA
     MiniStats               ' MEST
     LevelUp                 ' SUNI
     AddForumMsg             ' FMSG
@@ -320,8 +319,6 @@ Private Enum ClientPacketID
     GMCommands
     InitCrafting
     Home
-    ShareNpc                '/COMPARTIR
-    StopSharingNpc
     Consultation
     moveItem
     RightClick
@@ -413,6 +410,7 @@ Public Enum FontTypeNames
     FONTTYPE_CENTINELA
     FONTTYPE_GMMSG
     FONTTYPE_GM
+    FONTTYPE_NEUTRAL
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE
     FONTTYPE_DIOS
@@ -430,8 +428,6 @@ Public Enum eEditOptions
     eo_Class
     eo_Skills
     eo_SkillPointsLeft
-    eo_Nobleza
-    eo_Asesino
     eo_Sex
     eo_Raza
     eo_addGold
@@ -800,12 +796,6 @@ On Error Resume Next
         Case ClientPacketID.Home
             Call HandleHome(UserIndex)
             
-        Case ClientPacketID.ShareNpc
-            Call HandleShareNpc(UserIndex)
-            
-        Case ClientPacketID.StopSharingNpc
-            Call HandleStopSharingNpc(UserIndex)
-            
         Case ClientPacketID.Consultation
             Call HandleConsultation(UserIndex)
         
@@ -1165,9 +1155,6 @@ With UserList(UserIndex)
         Case eGMCommands.OnlineMap               '/ONLINEMAP
             Call HandleOnlineMap(UserIndex)
         
-        Case eGMCommands.Forgive                 '/PERDON
-            Call HandleForgive(UserIndex)
-        
         Case eGMCommands.Kick                    '/ECHAR
             Call HandleKick(UserIndex)
         
@@ -1233,12 +1220,6 @@ With UserList(UserIndex)
         
         Case eGMCommands.ChaosLegionMessage      '/CAOSMSG
             Call HandleChaosLegionMessage(UserIndex)
-        
-        Case eGMCommands.CitizenMessage          '/CIUMSG
-            Call HandleCitizenMessage(UserIndex)
-        
-        Case eGMCommands.CriminalMessage         '/CRIMSG
-            Call HandleCriminalMessage(UserIndex)
         
         Case eGMCommands.TalkAsNPC               '/TALKAS
             Call HandleTalkAsNPC(UserIndex)
@@ -1344,9 +1325,6 @@ With UserList(UserIndex)
         
         Case eGMCommands.ServerOpenToUsersToggle '/HABILITAR
             Call HandleServerOpenToUsersToggle(UserIndex)
-        
-        Case eGMCommands.TurnCriminal            '/CONDEN
-            Call HandleTurnCriminal(UserIndex)
         
         Case eGMCommands.ResetFactions           '/RAJAR
             Call HandleResetFactions(UserIndex)
@@ -2408,7 +2386,6 @@ Private Sub HandleRequestStadictics(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     Call WriteMiniStats(UserIndex)
-    Call EnviarFama(UserIndex)
     Call WriteAttributes(UserIndex)
     Call WriteSendSkills(UserIndex)
   
@@ -5176,120 +5153,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
 End Sub
 
-
-''
-' Handles the "ShareNpc" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleShareNpc(ByVal UserIndex As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 15/04/2010
-'Shares owned npcs with other user
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim TargetUserIndex As Integer
-    Dim SharingUserIndex As Integer
-    
-    With UserList(UserIndex)
-
-        ' Didn't target any user
-        TargetUserIndex = .flags.TargetUser
-        If TargetUserIndex = 0 Then Exit Sub
-        
-        ' Can't share with admins
-        If EsGm(TargetUserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes compartir npcs con administradores!!", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        ' Pk or Caos?
-        If Criminal(UserIndex) Then
-            ' Caos can only share with other caos
-            If esCaos(UserIndex) Then
-                If Not esCaos(TargetUserIndex) Then
-                    Call WriteConsoleMsg(UserIndex, "Solo puedes compartir npcs con miembros de tu misma facción!!", FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
-                End If
-                
-            ' Pks don't need to share with anyone
-            Else
-                Exit Sub
-            End If
-        
-        ' Ciuda or Army?
-        Else
-            ' Can't share
-            If Criminal(TargetUserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "No puedes compartir npcs con criminales!!", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
-        End If
-        
-        ' Already sharing with target
-        SharingUserIndex = .flags.ShareNpcWith
-        If SharingUserIndex = TargetUserIndex Then Exit Sub
-        
-        ' Aviso al usuario anterior que dejo de compartir
-        If SharingUserIndex <> 0 Then
-            Call WriteConsoleMsg(SharingUserIndex, .Name & " ha dejado de compartir sus npcs contigo.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Has dejado de compartir tus npcs con " & UserList(SharingUserIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-        End If
-        
-        .flags.ShareNpcWith = TargetUserIndex
-        
-        Call WriteConsoleMsg(TargetUserIndex, .Name & " ahora comparte sus npcs contigo.", FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(UserIndex, "Ahora compartes tus npcs con " & UserList(TargetUserIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-        
-    End With
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShareNpc de Protocol.bas")
-End Sub
-
-''
-' Handles the "StopSharingNpc" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleStopSharingNpc(ByVal UserIndex As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 15/04/2010
-'Stop Sharing owned npcs with other user
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim SharingUserIndex As Integer
-    
-    With UserList(UserIndex)
-
-        SharingUserIndex = .flags.ShareNpcWith
-        
-        If SharingUserIndex <> 0 Then
-            
-            ' Aviso al que compartia y al que le compartia.
-            Call WriteConsoleMsg(SharingUserIndex, .Name & " ha dejado de compartir sus npcs contigo.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Has dejado de compartir tus npcs con " & UserList(SharingUserIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-            .flags.ShareNpcWith = 0
-        End If
-        
-    End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStopSharingNpc de Protocol.bas")
-End Sub
-
 ''
 ' Handles the "Inquiry" message.
 '
@@ -5858,8 +5721,31 @@ On Error GoTo ErrHandler
             End If
         End If
                
+        ' Run some validations
+        If .Faccion.Alignment = eCharacterAlignment.Neutral Then
+            Call WriteConsoleMsg(UserIndex, "¡No perteneces a ninguna facción!", FontTypeNames.FONTTYPE_FIGHT)
+            Exit Sub
+        End If
+        
+        If (TalkToDemon And .Faccion.Alignment <> eCharacterAlignment.FactionLegion) Or (TalkToKing And .Faccion.Alignment <> eCharacterAlignment.FactionRoyal) Then
+            Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facción. Si deseas unirte, di /ENLISTAR", _
+                                   Npclist(NpcIndex).Char.CharIndex, vbWhite)
+            Exit Sub
+        End If
+        
+        If TalkToDemon And .Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
+            Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+            Exit Sub
+        End If
+        
+        If TalkToKing And .Faccion.Alignment = eCharacterAlignment.FactionLegion Then
+            Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+            Exit Sub
+        End If
+        
+               
         'Quit the Royal Army?
-        If .Faccion.ArmadaReal = 1 Then
+        If .Faccion.ArmadaReal = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
             ' Si le pidio al demonio salir de la armada, este le responde.
             If TalkToDemon Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", _
@@ -5877,7 +5763,7 @@ On Error GoTo ErrHandler
             End If
         
         'Quit the Chaos Legion?
-        ElseIf .Faccion.FuerzasCaos = 1 Then
+        ElseIf .Faccion.FuerzasCaos = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionLegion Then
             ' Si le pidio al rey salir del caos, le responde.
             If TalkToKing Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", _
@@ -5892,22 +5778,6 @@ On Error GoTo ErrHandler
                 Call ExpulsarFaccionCaos(UserIndex, False)
                 Call RefreshCharStatus(UserIndex, True)
             End If
-        ' No es faccionario
-        Else
-        
-            ' Si le hablaba al rey o demonio, le repsonden ellos
-            'Corregido, solo si son en efecto el rey o el demonio, no cualquier NPC (C4b3z0n)
-            If (TalkToDemon And Criminal(UserIndex)) Or (TalkToKing And Not Criminal(UserIndex)) Then 'Si se pueden unir a la facción (status), son invitados
-                Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facción. Si deseas unirte, di /ENLISTAR", _
-                                       Npclist(NpcIndex).Char.CharIndex, vbWhite)
-            ElseIf (TalkToDemon And Not Criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
-            ElseIf (TalkToKing And Criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
-            Else
-                Call WriteConsoleMsg(UserIndex, "¡No perteneces a ninguna facción!", FontTypeNames.FONTTYPE_FIGHT)
-            End If
-        
         End If
         
     End With
@@ -7531,34 +7401,6 @@ On Error GoTo ErrHandler
                         ' Log it
                         CommandString = CommandString & "SKILLSLIBRES "
                     
-                    Case eEditOptions.eo_Nobleza
-                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
-                        
-                        If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_REPUTATION", "NOBLE", UserId, CStr(Var))
-
-                            Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
-                        Else ' Online
-                            UserList(tUser).Reputacion.NobleRep = Var
-                        End If
-                    
-                        ' Log it
-                        CommandString = CommandString & "NOB "
-                        
-                    Case eEditOptions.eo_Asesino
-                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
-                        
-                        If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_REPUTATION", "ASSASIN", UserId, CStr(Var))
-
-                            Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
-                        Else ' Online
-                            UserList(tUser).Reputacion.AsesinoRep = Var
-                        End If
-                        
-                        ' Log it
-                        CommandString = CommandString & "ASE "
-                    
                     Case eEditOptions.eo_Sex
                         Dim Sex As Byte
                         
@@ -8237,50 +8079,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineMap de Protocol.bas")
 End Sub
 
-''
-' Handles the "Forgive" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleForgive(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Nicolas Matias Gonzalez (NIGO)
-'Last Modification: 07/06/2010
-'07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
-'***************************************************
-
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-
-        Dim UserName As String
-        Dim tUser As Integer
-        
-        UserName = Reader.ReadString8()
-
-        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            tUser = NameIndex(UserName)
-            
-            If tUser > 0 Then
-                If EsNewbie(tUser) Then
-                    Call VolverCiudadano(tUser)
-                Else
-                    Call LogGM(.Name, "Intento perdonar un personaje de nivel avanzado.")
-                    
-                    If Not (EsDios(UserName) Or EsAdmin(UserName)) Then
-                        Call WriteConsoleMsg(UserIndex, "Sólo se permite perdonar newbies.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                End If
-            End If
-        End If
-        
-    End With
-
-    Exit Sub
-
-ErrHandler:
-
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForgive de Protocol.bas")
-End Sub
 
 ''
 ' Handles the "Kick" message.
@@ -9551,70 +9349,6 @@ On Error GoTo ErrHandler
 ErrHandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChaosLegionMessage de Protocol.bas")
-End Sub
-
-''
-' Handles the "CitizenMessage" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Nicolas Matias Gonzalez (NIGO)
-'Last Modification: 12/29/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-
-        Dim Message As String
-        Message = Reader.ReadString8()
-
-        'Solo dioses, admins, semis y RMS
-        If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
-        End If
-
-    End With
-
-    Exit Sub
-
-ErrHandler:
-
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCitizenMessage de Protocol.bas")
-End Sub
-
-''
-' Handles the "CriminalMessage" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Nicolas Matias Gonzalez (NIGO)
-'Last Modification: 12/29/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-
-        Dim Message As String
-        Message = Reader.ReadString8()
-
-        'Solo dioses, admins y RMS
-        If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
-        End If
-    
-    End With
-
-    Exit Sub
-
-ErrHandler:
-
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCriminalMessage de Protocol.bas")
 End Sub
 
 ''
@@ -12202,41 +11936,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
 End Sub
 
-''
-' Handle the "TurnCriminal" message
-'
-' @param userIndex The index of the user sending the message
-
-Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/26/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-
-        Dim UserName As String
-        Dim tUser As Integer
-        
-        UserName = Reader.ReadString8()
-        
-        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call LogGM(.Name, "/CONDEN " & UserName)
-            
-            tUser = NameIndex(UserName)
-            If tUser > 0 Then _
-                Call VolverCriminal(tUser)
-        End If
-    End With
-
-    Exit Sub
-
-ErrHandler:
-
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTurnCriminal de Protocol.bas")
-End Sub
 
 ''
 ' Handle the "ResetFactions" message
@@ -13366,7 +13065,7 @@ End Sub
 
 Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, ByVal Alignment As eCharacterAlignment, _
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
                                 Optional ByVal OverHeadIcon As Integer = 0)
 '***************************************************
@@ -13379,7 +13078,7 @@ Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Intege
     Call SendData(ToUser, UserIndex, _
         PrepareMessageCharacterCreate( _
             body, head, heading, CharIndex, X, Y, Weapon, shield, FX, FXLoops, _
-            helmet, Name, NickColor, Privileges, bHostile, bMerchant, isSailing, NpcNumber, OverHeadIcon _
+            helmet, Name, NickColor, Alignment, Privileges, bHostile, bMerchant, isSailing, NpcNumber, OverHeadIcon _
         ) _
     )
 
@@ -14051,33 +13750,6 @@ Public Sub WriteUpdateHungerAndThirst(ByVal UserIndex As Integer)
     
 End Sub
 
-''
-' Writes the "Fame" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteFame(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "Fame" message to the given user's outgoing data buffer
-'***************************************************
-
-    
-        Call Writer.WriteInt8(ServerPacketID.Fame)
-        
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.AsesinoRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.BandidoRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.BurguesRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.LadronesRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.NobleRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.PlebeRep)
-        Call Writer.WriteInt32(UserList(UserIndex).Reputacion.Promedio)
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
 
 ''
 ' Writes the "MiniStats" message to the given user's outgoing data buffer.
@@ -15327,7 +14999,7 @@ End Function
 
 Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, ByVal Alignment As eCharacterAlignment, _
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
                                 Optional ByVal OverHeadIcon As Integer = 0) As String
 '***************************************************
@@ -15353,6 +15025,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(FXLoops)
         Call Writer.WriteString8(Name)
         Call Writer.WriteInt8(NickColor)
+        Call Writer.WriteInt8(Alignment)
         Call Writer.WriteInt8(Privileges)
         Call Writer.WriteBool(bHostile)
         Call Writer.WriteBool(bMerchant)
@@ -20018,14 +19691,8 @@ On Error GoTo ErrHandler
         ' Army frags requirements.
         Call Writer.WriteInt(.CurrentFrags.Army.Qty)
         
-        ' City frags requirements.
-        Call Writer.WriteInt(.CurrentFrags.Ciuda.Qty)
-        
         ' Legion frags requirements.
         Call Writer.WriteInt(.CurrentFrags.Legion.Qty)
-        
-        ' Crimi frags requirements.
-        Call Writer.WriteInt(.CurrentFrags.Criminal.Qty)
         
         ' Neutral frags requirements.
         Call Writer.WriteInt(.CurrentFrags.Neutral.Qty)
@@ -20077,7 +19744,7 @@ ErrHandler:
 End Sub
     
 
-Public Sub WriteGuildQuestUpdateReqStatus_UserKill(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer, ByVal CityFrags As Integer, ByVal CrimiFrags As Integer)
+Public Sub WriteGuildQuestUpdateReqStatus_UserKill(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer)
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
@@ -20087,8 +19754,6 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt(NeutralFrags)
     Call Writer.WriteInt(ArmyFrags)
     Call Writer.WriteInt(LegionFrags)
-    Call Writer.WriteInt(CityFrags)
-    Call Writer.WriteInt(CrimiFrags)
    
     Call SendData(ToUser, UserIndex, vbNullString)
     Exit Sub
