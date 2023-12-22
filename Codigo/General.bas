@@ -2761,6 +2761,8 @@ Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As In
             Exit Function
         End If
         
+        If .MinimumLevel > UserList(UserIndex).Stats.ELV Then Exit Function
+        
         If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
         If Not SexoPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
         If .ObjType = otArmadura Then: If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then Exit Function

@@ -1223,6 +1223,8 @@ On Error GoTo ErrHandler
             .CanBeTransparent = Val(Leer.GetValue("OBJ" & Object, "CanBeTransparent"))
             .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
             
+            .MinimumLevel = Val(Leer.GetValue("OBJ" & Object, "MinimumLevel"))
+            
             If .Luminous Then
                 .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
                 .LightOffsetY = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetY")))

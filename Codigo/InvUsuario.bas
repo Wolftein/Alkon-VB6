@@ -1093,6 +1093,11 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Sólo los Game Masters pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
+        
+        If Obj.MinimumLevel > .Stats.ELV Then
+            Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
                 
         Select Case Obj.ObjType
             Case eOBJType.otWeapon, eOBJType.otTool
@@ -1536,6 +1541,11 @@ On Error GoTo ErrHandler
             End If
         Else
             If Not IntervaloPermiteUsar(UserIndex) Then Exit Sub
+        End If
+        
+        If Obj.MinimumLevel > .Stats.ELV Then
+            Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
         
         ObjIndex = .Invent.Object(Slot).ObjIndex

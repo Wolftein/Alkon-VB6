@@ -1148,6 +1148,7 @@ Public Type ObjData
     SizeHeight As Byte  ' Entity size
     
     AllowResting As Boolean
+    MinimumLevel As Byte
 End Type
 
 Public Type Obj
