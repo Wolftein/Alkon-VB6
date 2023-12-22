@@ -888,6 +888,9 @@ With UserList(UserIndex)
         Call DisconnectWithMessage(UserIndex, "La clase seleccionada no se encuentra disponible en este momento.")
         Exit Function
     End If
+    
+    ' Recalculate user attributes
+    Call RecalculateUserAttributes(UserIndex)
 
     ' HP and Mana needs to be recalculated after logging in
     .Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
@@ -895,9 +898,6 @@ With UserList(UserIndex)
     
     .Stats.MaxMan = RecalculateCharacterMaxMana(UserIndex)
     If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
-    
-    ' Recalculate user attributes
-    Call RecalculateUserAttributes(UserIndex)
     
     ' Recalculate Passive skills
     Call SetUserPassiveDefaults(UserIndex)

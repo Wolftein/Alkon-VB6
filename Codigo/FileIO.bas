@@ -917,6 +917,29 @@ On Error GoTo ErrHandler
    
     End With
     
+            
+            
+    
+    ReDim Preserve ConstantesMeditations(3, ConstantesBalance.MaxLvl) As Long
+    Dim PreviousValue As Long, DefaultMeditation As Long
+    DefaultMeditation = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "MeditationDefault"))
+    For I = 1 To ConstantesBalance.MaxLvl
+        ConstantesMeditations(eCharacterAlignment.Neutral, I) = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "Meditation_" & eCharacterAlignment.Neutral & "_" & I))
+        If ConstantesMeditations(eCharacterAlignment.Neutral, I) = 0 And I > 1 Then
+            ConstantesMeditations(eCharacterAlignment.Neutral, I) = ConstantesMeditations(eCharacterAlignment.Neutral, I - 1)
+        End If
+        
+        ConstantesMeditations(eCharacterAlignment.FactionRoyal, I) = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "Meditation_" & eCharacterAlignment.FactionRoyal & "_" & I))
+        If ConstantesMeditations(eCharacterAlignment.FactionRoyal, I) = 0 And I > 1 Then
+            ConstantesMeditations(eCharacterAlignment.FactionRoyal, I) = ConstantesMeditations(eCharacterAlignment.FactionRoyal, I - 1)
+        End If
+        
+        ConstantesMeditations(eCharacterAlignment.FactionLegion, I) = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "Meditation_" & eCharacterAlignment.FactionLegion & "_" & I))
+        If ConstantesMeditations(eCharacterAlignment.FactionLegion, I) = 0 And I > 1 Then
+            ConstantesMeditations(eCharacterAlignment.FactionLegion, I) = ConstantesMeditations(eCharacterAlignment.FactionLegion, I - 1)
+        End If
+    Next I
+    
     'Modificadores de Raza
     For I = 1 To NUMRAZAS
         With ModRaza(I)

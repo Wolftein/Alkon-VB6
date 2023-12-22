@@ -286,6 +286,11 @@ On Error Resume Next
     Call LoadConstants
     DoEvents
     
+    ' Balance.dat
+    frmCargando.Label1(2).Caption = "Cargando Balance.Dat"
+    Call LoadBalance
+    DoEvents
+    
     ' DB
     frmCargando.Label1(2).Caption = "Conectando a db..."
     If Not ConnectDB Then End
@@ -308,10 +313,6 @@ On Error Resume Next
         ' Masteries
     frmCargando.Label1(2).Caption = "Cargando Masteries.dat"
     Call LoadMasteries
-    
-    ' Balance.dat
-    frmCargando.Label1(2).Caption = "Cargando Balance.Dat"
-    Call LoadBalance
     
     ' Classes.dat
     frmCargando.Label1(2).Caption = "Cargando Classes.dat"
@@ -605,15 +606,11 @@ On Error Resume Next
         .CraftingStoreMap = Val(Leer.GetValue("Misc", "CraftingStoreMap"))
         .CraftingStoreOverheadIcon = Val(Leer.GetValue("Misc", "CraftingStoreOverheadIcon"))
     End With
-    
+        
     With ConstantesFX
         .FxSangre = Val(Leer.GetValue("FX", "Sangre"))
         .FxWarp = Val(Leer.GetValue("FX", "Warp"))
-        .FxMeditarChico = Val(Leer.GetValue("FX", "MeditarChico"))
-        .FxMeditarMediano = Val(Leer.GetValue("FX", "MeditarMediano"))
         .FxMeditarGrande = Val(Leer.GetValue("FX", "MeditarGrande"))
-        .FxMeditarXGrande = Val(Leer.GetValue("FX", "MeditarXGrande"))
-        .FxMeditarXXGrande = Val(Leer.GetValue("FX", "MeditarXXGrande"))
     End With
     
     With ConstantesGRH

@@ -2737,13 +2737,10 @@ Public ConstantesBalance As tConstantesBalance
 Public Type tConstantesFX
     FxSangre As Byte
     FxWarp As Byte
-    FxMeditarChico As Byte
-    FxMeditarMediano As Byte
     FxMeditarGrande As Byte
-    FxMeditarXGrande As Byte
-    FxMeditarXXGrande As Byte
 End Type
 
+Public ConstantesMeditations() As Long
 Public ConstantesFX As tConstantesFX
 
 Public Type tConstantesGRH

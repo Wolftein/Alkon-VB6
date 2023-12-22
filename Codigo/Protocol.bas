@@ -4492,21 +4492,7 @@ On Error GoTo ErrHandler
             
             'Show proper FX according to level if not dark zone
             If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
-                If .Stats.ELV < 15 Then
-                    .Char.FX = ConstantesFX.FxMeditarChico
-            
-                ElseIf .Stats.ELV < 25 Then
-                    .Char.FX = ConstantesFX.FxMeditarMediano
-            
-                ElseIf .Stats.ELV < 35 Then
-                    .Char.FX = ConstantesFX.FxMeditarGrande
-            
-                ElseIf .Stats.ELV < 45 Then
-                    .Char.FX = ConstantesFX.FxMeditarXGrande
-            
-                Else
-                    .Char.FX = ConstantesFX.FxMeditarXXGrande
-                End If
+                .Char.FX = ConstantesMeditations(.Faccion.Alignment, .Stats.ELV)
             End If
             
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS, , 0))
