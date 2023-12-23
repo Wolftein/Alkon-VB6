@@ -2751,6 +2751,11 @@ End Function
 
 Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
     
+    If ObjIndex <= 0 Then
+        checkCanUseItem = True
+        Exit Function
+    End If
+    
     With ObjData(ObjIndex)
         If Not .ObjType = otAnillo And .ObjType = otArmadura And .ObjType = otBarcos And .ObjType = otCASCO _
                                         And .ObjType = otESCUDO And .ObjType = otFlechas And .ObjType = otWeapon Then

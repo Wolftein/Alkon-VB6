@@ -3992,7 +3992,18 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
             End If
+            
+            'Don't allow to sell boats if they are equipped (you can't take them off in the water and causes trouble)
+            If .flags.Navegando = 1 And .Invent.BarcoSlot = Slot Then
+                Call WriteCommerceChat(UserIndex, "No puedes vender tu barco mientras lo estés usando.", FontTypeNames.FONTTYPE_TALK)
+                Exit Sub
+            End If
 
+            If .Invent.MochilaEqpSlot > 0 And .Invent.MochilaEqpSlot = Slot Then
+                Call WriteCommerceChat(UserIndex, "No puedes vender tu mochila mientras la estés usando.", FontTypeNames.FONTTYPE_TALK)
+                Exit Sub
+            End If
+            
             ' Can't offer more than he has
             If Not HasEnoughItems(UserIndex, ObjIndex, _
                 TotalOfferItems(ObjIndex, UserIndex) + Amount) Then
@@ -4008,33 +4019,21 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
                 End If
             End If
             
-            
-            If ObjData(ObjIndex).ObjType = otQuest Then
-                Call WriteCancelOfferItem(UserIndex, OfferSlot)
-                Exit Sub
-            End If
-
-            If ItemNewbie(ObjIndex) Then
-                Call WriteCancelOfferItem(UserIndex, OfferSlot)
-                Exit Sub
-            End If
-
-            'Don't allow to sell boats if they are equipped (you can't take them off in the water and causes trouble)
-            If .flags.Navegando = 1 Then
-                If .Invent.BarcoSlot = Slot Then
-                    Call WriteCommerceChat(UserIndex, "No puedes vender tu barco mientras lo estés usando.", FontTypeNames.FONTTYPE_TALK)
+            If ObjIndex > 0 Then
+                If ObjData(ObjIndex).ObjType = otQuest Then
+                    Call WriteCancelOfferItem(UserIndex, OfferSlot)
                     Exit Sub
                 End If
-            End If
-
-            If .Invent.MochilaEqpSlot > 0 Then
-                If .Invent.MochilaEqpSlot = Slot Then
-                    Call WriteCommerceChat(UserIndex, "No puedes vender tu mochila mientras la estés usando.", FontTypeNames.FONTTYPE_TALK)
+                 
+                If ItemNewbie(ObjIndex) Then
+                    Call WriteCancelOfferItem(UserIndex, OfferSlot)
                     Exit Sub
                 End If
+    
+                Call WriteCommerceChat(UserIndex, "¡Agregaste " & Amount & " " & ObjData(ObjIndex).Name & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+                
             End If
-            
-            Call WriteCommerceChat(UserIndex, "¡Agregaste " & Amount & " " & ObjData(ObjIndex).Name & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+           
 
         End If
 
