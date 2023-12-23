@@ -933,7 +933,7 @@ On Error Resume Next
         .tLluvia.Enabled = True
         .tPiqueteC.Enabled = True
         .GameTimer.Enabled = True
-        .tLluviaEvent.Enabled = True
+        .tLluviaEvent.Enabled = False
         .FX.Enabled = True
         .Auditoria.Enabled = True
         .KillLog.Enabled = True
