@@ -4126,18 +4126,26 @@ Private Sub HandleChangeUserTradeSlot()
     Else
         Set tempInventory = InvOfferComUsu(1)
     End If
-
-    With GameMetadata.Objs(ObjIndex)
-        Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
-            .GrhIndex, _
-            .OBJType, _
-            .MaxHit, _
-            .MinHit, _
-            .MaxDef, _
-            .MinDef, _
-            0, _
-            .Name, 0, CanUse)
-    End With
+    
+    ' The user removed the last item from this slot, so the ObjIndex will be 0
+    If ObjIndex <= 0 Then
+        If tempInventory.SelectedItem = OfferSlot Then
+            tempInventory.DeselectItem
+        End If
+        Call tempInventory.SetItem(OfferSlot, ObjIndex, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
+    Else
+        With GameMetadata.Objs(ObjIndex)
+            Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
+                .GrhIndex, _
+                .OBJType, _
+                .MaxHit, _
+                .MinHit, _
+                .MaxDef, _
+                .MinDef, _
+                0, _
+                .Name, 0, CanUse)
+        End With
+    End If
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
 

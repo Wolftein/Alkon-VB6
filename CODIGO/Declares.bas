@@ -307,7 +307,7 @@ Public Const MAX_INVENTORY_SLOTS As Byte = 30
 Public Const MAX_NPC_INVENTORY_SLOTS As Byte = 20
 Public Const MAXHECHI As Byte = 35
 
-Public Const INV_OFFER_SLOTS As Byte = 20
+Public Const INV_OFFER_SLOTS As Byte = 25
 Public Const INV_GOLD_SLOTS As Byte = 1
 
 Public Const MAXSKILLPOINTS As Byte = 100
