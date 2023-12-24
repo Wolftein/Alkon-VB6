@@ -438,6 +438,8 @@ On Error GoTo ErrHandler
 
     Dim Danio As Long
     Dim DanioBase As Long
+    Dim FinalDefense As Long
+    Dim Perforation As Integer
     Dim PI As Integer
     Dim MembersOnline() As Integer
     ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
@@ -447,18 +449,31 @@ On Error GoTo ErrHandler
     Dim BoatIndex As Integer
     
     DanioBase = CalculateDamage(UserIndex, NpcIndex, IsFirstHitFromArea)
+       
+    With UserList(UserIndex)
+        'esta navegando? si es asi le sumamos el Danio del barco
+        If .flags.Navegando = 1 Then
         
-    'esta navegando? si es asi le sumamos el Danio del barco
-    If UserList(UserIndex).flags.Navegando = 1 Then
-    
-        BoatIndex = UserList(UserIndex).Invent.BarcoObjIndex
-        If BoatIndex > 0 Then
-            DanioBase = DanioBase + RandomNumber(ObjData(BoatIndex).MinHit, ObjData(BoatIndex).MaxHit)
+            BoatIndex = .Invent.BarcoObjIndex
+            If BoatIndex > 0 Then
+                DanioBase = DanioBase + RandomNumber(ObjData(BoatIndex).MinHit, ObjData(BoatIndex).MaxHit)
+            End If
         End If
-    End If
-    
+        
+         ' Perforation of the attacker's weapon
+        If .Invent.WeaponEqpObjIndex > 0 Then
+            Perforation = Perforation + ObjData(.Invent.WeaponEqpObjIndex).Perforation
+        End If
+        
+        ' Perforation of the attacker's ammunition
+        If .Invent.MunicionEqpObjIndex > 0 Then
+            Perforation = Perforation + ObjData(.Invent.MunicionEqpObjIndex).Perforation
+        End If
+    End With
+   
     With Npclist(NpcIndex)
-        Danio = Max(1, DanioBase - .Stats.Def)
+        FinalDefense = MaximoInt(.Stats.Def - Perforation, 0)
+        Danio = Max(1, DanioBase - FinalDefense)
                 
         Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, Danio)
         Call CalcularDarExp(UserIndex, NpcIndex, Danio)
@@ -1388,6 +1403,8 @@ On Error GoTo ErrHandler
     Dim BodyDefense As Integer
     Dim HeadDefense As Integer
     Dim WeaponBoost As Integer
+    Dim FinalDefense As Long
+    Dim Perforation As Integer
     
     Dim BoatIndex As Integer
     Dim WeaponIndex As Integer
@@ -1396,6 +1413,7 @@ On Error GoTo ErrHandler
     Dim ShieldIndex As Integer
     
     Danio = CalculateDamage(AtacanteIndex, 0, IsFirstHitFromArea)
+    Perforation = 0
     
     Call UserEnvenena(AtacanteIndex, VictimaIndex)
     
@@ -1409,6 +1427,7 @@ On Error GoTo ErrHandler
             If BoatIndex > 0 Then
                 Obj = ObjData(BoatIndex)
                 Danio = Danio + RandomNumber(Obj.MinHit, Obj.MaxHit)
+                Perforation = Perforation + Obj.Perforation
             End If
             
         End If
@@ -1425,10 +1444,15 @@ On Error GoTo ErrHandler
             
         End If
         
-        ' Refuerzo arma (atacante)
+        ' Perforation of the attacker's weapon
         WeaponIndex = .Invent.WeaponEqpObjIndex
         If WeaponIndex > 0 Then
-            WeaponBoost = ObjData(WeaponIndex).Refuerzo
+            Perforation = Perforation + ObjData(WeaponIndex).Perforation
+        End If
+        
+        ' Perforation of the attacker's ammunition
+        If .Invent.MunicionEqpObjIndex > 0 Then
+            Perforation = Perforation + ObjData(.Invent.MunicionEqpObjIndex).Perforation
         End If
         
         Lugar = RandomNumber(PartesCuerpo.bCabeza, PartesCuerpo.bTorso)
@@ -1472,10 +1496,13 @@ On Error GoTo ErrHandler
                 End If
                 
                 BodyDefense = RandomNumber(MinDef, MaxDef)
-                
+
         End Select
         
-        Danio = Max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
+        ' Substract the perforation and make the final defense value.
+        FinalDefense = MaximoInt((HeadDefense + BodyDefense + BoatDefense) - Perforation, 0)
+        
+        Danio = Max(1, Danio - FinalDefense)
               
         Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, Danio)
         Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, Danio)
@@ -1562,7 +1589,6 @@ ErrHandler:
     Call LogError("Error en UserDanioUser. Error " & Err.Number & " : " & Err.Description & " AtacanteIndex: " & _
              AtacanteIndex & " Nick: " & AtacanteNick & " VictimaIndex: " & VictimaIndex & " Nick: " & VictimaNick)
 End Sub
-
 Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer)
 '***************************************************
 'Autor: Unknown

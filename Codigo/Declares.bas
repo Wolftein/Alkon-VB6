@@ -1101,7 +1101,7 @@ Public Type ObjData
     
     DefensaMagicaMax As Integer
     DefensaMagicaMin As Integer
-    Refuerzo As Byte
+    Perforation As Byte
     TwoHanded As Byte
     
     ImpideParalizar As Byte

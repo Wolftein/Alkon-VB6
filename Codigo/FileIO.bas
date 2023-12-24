@@ -1247,6 +1247,7 @@ On Error GoTo ErrHandler
             .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
             
             .MinimumLevel = Val(Leer.GetValue("OBJ" & Object, "MinimumLevel"))
+            .Perforation = Val(Leer.GetValue("OBJ" & Object, "PerforationAmount"))
             
             If .Luminous Then
                 .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
@@ -1291,7 +1292,6 @@ On Error GoTo ErrHandler
                     .Municion = Val(Leer.GetValue("OBJ" & Object, "Municiones"))
                     .MagicCastPower = Val(Leer.GetValue("OBJ" & Object, "MagicCastPower"))
                     .MagicDamageBonus = Val(Leer.GetValue("OBJ" & Object, "MagicDamageBonus"))
-                    .Refuerzo = Val(Leer.GetValue("OBJ" & Object, "Refuerzo"))
                     .TwoHanded = Val(Leer.GetValue("OBJ" & Object, "TwoHanded"))
                     
                     .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
