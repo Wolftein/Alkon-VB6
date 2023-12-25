@@ -1435,12 +1435,10 @@ On Error GoTo ErrHandler
     ' Only allowed to do critical hits with a weapon
     If WeaponIndex <= 0 Then Exit Sub
       
-        ' Si no es 2 filos, mazo de juicio o espada de plata no hay critico
+    ' Si no es 2 filos, mazo de juicio o espada de plata no hay critico
     If ObjData(WeaponIndex).Critical Then
     
-            skill = GetSkills(UserIndex, eSkill.Wrestling)
-    
-    
+        skill = GetSkills(UserIndex, eSkill.Wrestling)
         Suerte = Int((((0.00000003 * skill + 0.000006) * skill + 0.000107) * skill + 0.0893) * 100)
     
         If RandomNumber(1, 100) <= Suerte Then

@@ -1403,7 +1403,7 @@ On Error GoTo ErrHandler
     Dim BodyDefense As Integer
     Dim HeadDefense As Integer
     Dim WeaponBoost As Integer
-    Dim FinalDefense As Long
+    Dim FinalDefense As Integer
     Dim Perforation As Integer
     
     Dim BoatIndex As Integer
@@ -1496,7 +1496,6 @@ On Error GoTo ErrHandler
                 End If
                 
                 BodyDefense = RandomNumber(MinDef, MaxDef)
-
         End Select
         
         ' Substract the perforation and make the final defense value.
@@ -1509,17 +1508,25 @@ On Error GoTo ErrHandler
         
         UserList(VictimaIndex).Stats.MinHp = UserList(VictimaIndex).Stats.MinHp - Danio
         
+        'Trata de apuñalar por la espalda al enemigo
+        If PuedeApuñalar(AtacanteIndex) Then
+            Call DoStab(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
+        End If
+        
+        ' Si acuchilla
+        If PuedeAcuchillar(AtacanteIndex) Then
+            Call DoAcuchillar(AtacanteIndex, 0, VictimaIndex, Danio)
+        End If
+        
+        'e intenta dar un golpe crítico [Pablo (ToxicWaste)]
+        Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, Danio)
+        
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
             'Si usa un arma quizas suba "Combate con armas"
             If WeaponIndex > 0 Then
                 If ObjData(WeaponIndex).proyectil Then
                     'es un Arco. Sube Armas a Distancia
                     Call SubirSkill(AtacanteIndex, eSkill.Proyectiles, True)
-                    
-                    ' Si acuchilla
-                    If PuedeAcuchillar(AtacanteIndex) Then
-                        Call DoAcuchillar(AtacanteIndex, 0, VictimaIndex, Danio)
-                    End If
                 Else
                     'Sube combate con armas.
                     Call SubirSkill(AtacanteIndex, eSkill.Armas, True)
@@ -1528,13 +1535,7 @@ On Error GoTo ErrHandler
                 'sino tal vez lucha libre
                 Call SubirSkill(AtacanteIndex, eSkill.Wrestling, True)
             End If
-                    
-            'Trata de apuñalar por la espalda al enemigo
-            If PuedeApuñalar(AtacanteIndex) Then
-                Call DoStab(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
-            End If
-            'e intenta dar un golpe crítico [Pablo (ToxicWaste)]
-            Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, Danio)
+
         End If
         
         If UserList(VictimaIndex).Stats.MinHp <= 0 Then
@@ -2347,6 +2348,7 @@ On Error GoTo ErrHandler
     Dim StabChance As Integer
     Dim skill As Integer
     Dim TmpDamage As Integer
+    Dim StabDamageReduction As Integer
     
     skill = GetSkills(UserIndex, eSkill.Apuñalar)
     
@@ -2381,34 +2383,39 @@ On Error GoTo ErrHandler
         Call LogError("Damage After: " & Damage)
         
         With UserList(VictimUserIndex)
+        
+            ' Barco
+            If .Invent.BarcoObjIndex > 0 Then
+                StabDamageReduction = StabDamageReduction + ObjData(.Invent.BarcoObjIndex).StabDamageReduction
+            End If
+        
             If head = 0 Then
-            
                 ' Escudo
                 If .Invent.EscudoEqpObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
+                    StabDamageReduction = StabDamageReduction + ObjData(.Invent.EscudoEqpObjIndex).StabDamageReduction
                 End If
                 
                 ' Armadura
                 If .Invent.ArmourEqpObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.ArmourEqpObjIndex).ReduccionApu)
-                End If
-                
-                ' Casco
-                If .Invent.CascoEqpObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.CascoEqpObjIndex).ReduccionApu)
+                    StabDamageReduction = StabDamageReduction + ObjData(.Invent.ArmourEqpObjIndex).StabDamageReduction
                 End If
                 
                 ' Armadura Faccionaria
                 If .Invent.FactionArmourEqpObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.FactionArmourEqpObjIndex).ReduccionApu)
+                    StabDamageReduction = StabDamageReduction + ObjData(.Invent.FactionArmourEqpObjIndex).StabDamageReduction
                 End If
                 
-                ' Barco
-                If .Invent.BarcoObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.BarcoObjIndex).ReduccionApu)
+            Else
+                 ' Casco
+                If .Invent.CascoEqpObjIndex > 0 Then
+                    StabDamageReduction = StabDamageReduction + ObjData(.Invent.CascoEqpObjIndex).StabDamageReduction
                 End If
             End If
+            
+            Damage = Max(1, Damage - StabDamageReduction)
+            
             .Stats.MinHp = .Stats.MinHp - Damage
+            
             Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End With

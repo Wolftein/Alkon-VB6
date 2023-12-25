@@ -973,7 +973,7 @@ Public Type ObjData
     TrapActivableLevelDeactivate As Integer
     TrapActivable As Byte
     
-    ReduccionApu As Byte
+    StabDamageReduction As Byte
     
     HechizoIndex As Integer
     

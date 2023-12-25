@@ -1543,7 +1543,7 @@ On Error GoTo ErrHandler
             .MaxDef = Val(Leer.GetValue("OBJ" & Object, "MAXDEF"))
             .Def = (.MinDef + .MaxDef) / 2
             
-            .ReduccionApu = Val(Leer.GetValue("OBJ" & Object, "ReduccionApu"))
+            .StabDamageReduction = Val(Leer.GetValue("OBJ" & Object, "StabDamageReduction"))
             .Valor = Val(Leer.GetValue("OBJ" & Object, "Valor"))
             .SalePrice = Val(Leer.GetValue("OBJ" & Object, "SalePrice"))
             
