@@ -41,13 +41,13 @@ Begin VB.Form frmMain
       Width           =   975
    End
    Begin ARGENTUM.AOPictureBox picInv 
-      Height          =   1995
+      Height          =   2475
       Left            =   8940
       TabIndex        =   37
       Top             =   2580
       Width           =   2430
       _ExtentX        =   4286
-      _ExtentY        =   3519
+      _ExtentY        =   4366
    End
    Begin ARGENTUM.AOPictureBox picMain 
       Height          =   6240
@@ -180,7 +180,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -210,7 +209,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -240,7 +238,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -270,7 +267,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
