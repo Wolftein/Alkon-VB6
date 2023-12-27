@@ -4540,7 +4540,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        Call RevivirUsuario(UserIndex)
+        Call RevivirUsuario(UserIndex, False)
         
         .Stats.MinHp = .Stats.MaxHp
         .Stats.MinMAN = .Stats.MaxMan

@@ -60,7 +60,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActStats de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Sub RevivirUsuario(ByVal UserIndex As Integer)
+Public Sub RevivirUsuario(ByVal UserIndex As Integer, Optional ByVal MakeItHungryAndThirsty As Boolean = True)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -73,12 +73,15 @@ On Error GoTo ErrHandler
         .flags.Muerto = 0
         .Stats.MinHp = .Stats.UserAtributos(eAtributos.Constitucion)
         
-        .Stats.MinAGU = 0
-        .flags.Sed = 1
-        .Stats.MinHam = 0
-        .flags.Hambre = 1
         .Stats.MinMAN = 0
         .Stats.MinSta = 0
+                
+        If MakeItHungryAndThirsty Then
+            .Stats.MinAGU = 0
+            .flags.Sed = 1
+            .Stats.MinHam = 0
+            .flags.Hambre = 1
+        End If
         
         If .Stats.MinHp > .Stats.MaxHp Then
             .Stats.MinHp = .Stats.MaxHp
@@ -732,7 +735,9 @@ On Error GoTo ErrHandler
                 If intObj = ConstantesItems.FogataElfica Then
                     ' If the user is dead, revive him!
                     If .flags.Muerto Then
-                        Call RevivirUsuario(UserIndex)
+                        Call RevivirUsuario(UserIndex, True)
+                        .Stats.MinHp = Int(.Stats.MaxHp / 2)
+                        Call WriteUpdateHP(UserIndex)
                         
                         ' Send a message to him
                         Call WriteConsoleMsg(UserIndex, "Los poderes curativos de la fogata élfica te han devuelto a la vida.", FontTypeNames.FONTTYPE_INFOBOLD)

@@ -1833,7 +1833,7 @@ With UserList(UserIndex)
             Call EndTravel(TargetIndex, True)
         End If
         
-        Call RevivirUsuario(TargetIndex)
+        Call RevivirUsuario(TargetIndex, True)
     End If
     
     ' <-------- Agrega Ceguera ---------->

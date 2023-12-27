@@ -143,19 +143,19 @@ On Error Resume Next
                         Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
-                    
-                    'Revivimos si es necesario
-                    If .flags.Muerto = 1 And (Npclist(tempIndex).NPCtype = eNPCType.Revividor Or EsNewbie(UserIndex)) Then
-                        Call RevivirUsuario(UserIndex)
-                    End If
-                    
-                    If Npclist(tempIndex).NPCtype = eNPCType.Revividor Or EsNewbie(UserIndex) Then
+                                     
+                    If Npclist(tempIndex).NPCtype = eNPCType.Revividor Then
+                        If .flags.Muerto = 1 Then
+                            Call RevivirUsuario(UserIndex, False)
+                        End If
+                        
                         'curamos totalmente
                         .Stats.MinHp = .Stats.MaxHp
                         .Stats.MinMAN = .Stats.MaxMan
                         .Stats.MinSta = .Stats.MaxSta
                         Call WriteUpdateUserStats(UserIndex)
                     End If
+                    
                 ElseIf Npclist(tempIndex).NPCtype = eNPCType.Entrenador Then
                     '¿Esta el user muerto? Si es asi no puede sacar npcs
                     If .flags.Muerto = 1 Then

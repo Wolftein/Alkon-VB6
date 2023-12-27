@@ -670,7 +670,7 @@ On Error GoTo ErrHandler
             ' Revive
             If Hechizos(SpellIndex).Revivir = eReviveTarget.User Then
                 If UserList(UserIndex).flags.Muerto = 1 Then
-                    Call RevivirUsuario(UserIndex)
+                    Call RevivirUsuario(UserIndex, True)
                 End If
             End If
             
