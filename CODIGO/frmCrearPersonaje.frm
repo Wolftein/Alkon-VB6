@@ -996,7 +996,7 @@ On Error GoTo ErrHandler
     vEspecialidades(eClass.Warrior) = "Durabilidad y Armas"
     vEspecialidades(eClass.Paladin) = "Combate Con Armas"
     vEspecialidades(eClass.Hunter) = "Combate Con Arcos"
-    
+       
   
   Exit Sub
   
@@ -1364,7 +1364,7 @@ End Sub
 Private Sub UpdateEspecialidad(ByVal eClase As eClass)
 On Error GoTo ErrHandler
   
-    lblEspecialidad.Caption = vEspecialidades(eClase)
+    lblEspecialidad.Caption = vEspecialidades(ListEnabledClasses(eClase))
   
   Exit Sub
   

@@ -776,10 +776,6 @@ On Error GoTo ErrHandler
                         
                         If CantidadArgumentos = 3 Then
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), "")
-                            ' D'Artagnan: Update user class
-                            'If tmpInt = eEditOptions.eo_Class And UCase$(ArgumentosAll(0)) = UCase$(UserName) Then
-                                'UserClase = UpdateUserClass(ArgumentosAll(2))
-                            'End If
                         Else
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), ArgumentosAll(3))
                         End If

@@ -2164,44 +2164,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCustomConsole de General.bas")
 End Sub
 
-Public Function UpdateUserClass(ByVal sClase As String) As eClass
-'***************************************************
-'Author: D'Artagnan
-'Last Modification: 29/03/2012
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-If UCase$(sClase) = "MAGO" Then
-    UpdateUserClass = eClass.Mage
-ElseIf UCase$(sClase) = "CLERIGO" Then
-    UpdateUserClass = eClass.Cleric
-ElseIf UCase$(sClase) = "GUERRERO" Then
-    UpdateUserClass = eClass.Warrior
-ElseIf UCase$(sClase) = "ASESINO" Then
-    UpdateUserClass = eClass.Assasin
-ElseIf UCase$(sClase) = "LADRON" Then
-    UpdateUserClass = eClass.Thief
-ElseIf UCase$(sClase) = "BARDO" Then
-    UpdateUserClass = eClass.Druid
-ElseIf UCase$(sClase) = "BANDIDO" Then
-    UpdateUserClass = eClass.Bandit
-ElseIf UCase$(sClase) = "PALADIN" Then
-    UpdateUserClass = eClass.Paladin
-ElseIf UCase$(sClase) = "TRABAJADOR" Then
-    UpdateUserClass = eClass.Worker
-ElseIf UCase$(sClase) = "CAZADOR" Then
-    UpdateUserClass = eClass.Hunter
-End If
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateUserClass de General.bas")
-End Function
-
 Public Function ValidInput(ParamArray Args() As Variant) As Boolean
 '***************************************************
 'Author: D'Artagnan
