@@ -12,7 +12,7 @@ services:
             - backend
     db:
         container_name: ao-db
-        image: mariadb/server:10.3
+        image: mariadb:10.3
         restart: always
         ports:
             - "6432:5432"
