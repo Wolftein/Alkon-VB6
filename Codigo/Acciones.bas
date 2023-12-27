@@ -152,6 +152,8 @@ On Error Resume Next
                     If Npclist(tempIndex).NPCtype = eNPCType.Revividor Or EsNewbie(UserIndex) Then
                         'curamos totalmente
                         .Stats.MinHp = .Stats.MaxHp
+                        .Stats.MinMAN = .Stats.MaxMan
+                        .Stats.MinSta = .Stats.MaxSta
                         Call WriteUpdateUserStats(UserIndex)
                     End If
                 ElseIf Npclist(tempIndex).NPCtype = eNPCType.Entrenador Then

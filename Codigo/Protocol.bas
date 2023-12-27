@@ -4541,7 +4541,11 @@ On Error GoTo ErrHandler
         End If
         
         Call RevivirUsuario(UserIndex)
+        
         .Stats.MinHp = .Stats.MaxHp
+        .Stats.MinMAN = .Stats.MaxMan
+        .Stats.MinSta = .Stats.MaxSta
+        
         Call WriteUpdateUserStats(UserIndex)
         Call WriteConsoleMsg(UserIndex, "¡¡Has sido resucitado!!", FontTypeNames.FONTTYPE_INFO)
     End With
@@ -4681,8 +4685,11 @@ On Error GoTo ErrHandler
         End If
         
         .Stats.MinHp = .Stats.MaxHp
+        .Stats.MinMAN = .Stats.MaxMan
+        .Stats.MinSta = .Stats.MaxSta
         
-        Call WriteUpdateHP(UserIndex)
+        'Call WriteUpdateHP(UserIndex)
+        Call WriteUpdateUserStats(UserIndex)
         
         Call WriteConsoleMsg(UserIndex, "¡¡Has sido curado!!", FontTypeNames.FONTTYPE_INFO)
     End With
@@ -7945,6 +7952,8 @@ On Error GoTo ErrHandler
                     End If
                     
                     .Stats.MinHp = .Stats.MaxHp
+                    .Stats.MinMAN = .Stats.MaxMan
+                    .Stats.MinSta = .Stats.MaxSta
                     
                     If .flags.Traveling = 1 Then
                         Call EndTravel(tUser, True)
@@ -7952,7 +7961,7 @@ On Error GoTo ErrHandler
                     
                 End With
                 
-                Call WriteUpdateHP(tUser)
+                Call WriteUpdateUserStats(tUser)
 
                 Call LogGM(.Name, "Resucito a " & UserName)
             End If
