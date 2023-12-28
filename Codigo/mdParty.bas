@@ -472,7 +472,7 @@ Public Sub JoinMemberToParty(ByVal leader As Integer, ByVal NewMember As Integer
 On Error GoTo ErrHandler
   
     Dim PI As Integer
-    Dim razon As String
+    Dim Reason As String, ReasonNewMember As String
     
     PI = UserList(leader).PartyIndex
     
@@ -485,9 +485,9 @@ On Error GoTo ErrHandler
         End If
         
         If .PartyIndex = 0 Then
-            If Not Parties(PI).PuedeEntrar(NewMember, razon) Then
-                Call WriteConsoleMsg(leader, razon, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                Call WriteConsoleMsg(NewMember, razon, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            If Not Parties(PI).PuedeEntrar(NewMember, Reason, ReasonNewMember) Then
+                Call WriteConsoleMsg(leader, Reason, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Call WriteConsoleMsg(NewMember, ReasonNewMember, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 Exit Sub
             End If
         End If

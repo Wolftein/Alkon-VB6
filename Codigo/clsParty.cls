@@ -442,7 +442,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObtenerExperienciaTotal de clsParty.cls")
 End Function
 
-Public Function PuedeEntrar(ByVal UserIndex As Integer, ByRef razon As String) As Boolean
+Public Function PuedeEntrar(ByVal UserIndex As Integer, ByRef ReasonLeader As String, ByRef ReasonNewMember As String) As Boolean
 On Error GoTo ErrHandler
   
     Dim esArmada As Boolean
@@ -461,7 +461,8 @@ On Error GoTo ErrHandler
 
     ' Too far away from the target.
     If Not rv Then
-        razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
+        ReasonLeader = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
+        ReasonNewMember = "Te encuentras muy lejos del líder del grupo."
         PuedeEntrar = False
         Exit Function
     End If
@@ -469,7 +470,8 @@ On Error GoTo ErrHandler
     rv = (p_members(Constantes.MaxPartyMembers).UserIndex = 0)
     
     If Not rv Then
-        razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
+        ReasonLeader = "El grupo se encuentra lleno."
+        ReasonNewMember = "El grupo se encuentra lleno."
         PuedeEntrar = False
         Exit Function
     End If
@@ -478,12 +480,14 @@ On Error GoTo ErrHandler
         UI = p_members(I).UserIndex
         If UI > 0 Then
             If esArmada And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
-                razon = "Los miembros del Ejército Real no pueden entrar a una party con miembros de la Legión Oscura."
+                ReasonLeader = "Los miembros del Ejército Real no pueden entrar a una party con miembros de la Legión Oscura."
+                ReasonNewMember = "Los miembros del Ejército Real no pueden entrar a una party con miembros de la Legión Oscura."
                 rv = False
                 Exit Function
             End If
             If esCaos And UserList(UI).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
-                razon = "Los miembros de la Legión Oscura no pueden entrar a una party con miembros del Ejército Real."
+                ReasonLeader = "Los miembros de la Legión Oscura no pueden entrar a una party con miembros del Ejército Real."
+                ReasonNewMember = "Los miembros de la Legión Oscura no pueden entrar a una party con miembros del Ejército Real."
                 rv = False
                 Exit Function
             End If
