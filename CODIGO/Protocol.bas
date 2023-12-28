@@ -2005,12 +2005,11 @@ Private Sub HandleUpdateCharacterInfo()
 'Last Modification: 11/26/09
 '***************************************************
     Dim Class As Byte, Race As Byte, Gender As Byte
-    
-    
-    
+
     Class = Reader.ReadInt
     Race = Reader.ReadInt
     Gender = Reader.ReadInt
+    
     
     If Class <> PlayerData.Class Then
         PlayerData.Class = Class
@@ -2024,7 +2023,7 @@ Private Sub HandleUpdateCharacterInfo()
     If Gender <> PlayerData.Gender Then
         PlayerData.Gender = Gender
     End If
- 
+    
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -2695,6 +2694,7 @@ Private Sub HandleCharacterChange()
     Dim IsSailing As Integer
     Dim IsDead As Byte
     Dim OverheadIcon As Integer
+    Dim Alignment As Byte
     
     CharIndex = Reader.ReadInt16()
     Body = Reader.ReadInt16()
@@ -2708,6 +2708,7 @@ Private Sub HandleCharacterChange()
     IsSailing = Reader.ReadBool()
     IsDead = Reader.ReadBool()
     OverheadIcon = Reader.ReadInt
+    Alignment = Reader.ReadInt8
     
     With charlist(CharIndex)
         
@@ -2735,6 +2736,7 @@ Private Sub HandleCharacterChange()
         .Heading = Heading
         
         .OverheadIcon = OverheadIcon
+        .Alignment = Alignment
         
         If WeaponAnim <> 0 Then .Arma = WeaponAnimData(WeaponAnim)
         

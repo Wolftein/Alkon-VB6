@@ -1157,7 +1157,6 @@ Public Type tPlayerData
     Class As eClass
     Gender As eGenero
     Race As eRaza
-    
     Intervals As tPlayerIntervals
     
     CraftingRecipeGroups() As tCraftingRecipeGroup

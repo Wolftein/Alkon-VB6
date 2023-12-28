@@ -683,6 +683,7 @@ On Error GoTo ErrHandler
     
     With charlist(CharIndex)
         .active = 0
+        .Alignment = eCharacterAlignment.Neutral
         .Criminal = 0
         .Atacable = False
         .auraIndex = -1
