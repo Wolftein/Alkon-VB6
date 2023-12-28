@@ -896,18 +896,18 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-    If NpcIndex > 0 Then
-        With Npclist(NpcIndex).Char
-            .body = body
-            .head = head
-            .heading = heading
-            
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), False, Npclist(NpcIndex).OverHeadIcon))
-        End With
+    If NpcIndex <= 0 Then
+        Exit Sub
     End If
-  
+    
+    With Npclist(NpcIndex).Char
+        .body = body
+        .head = head
+        .heading = heading
+        Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), False, Npclist(NpcIndex).OverHeadIcon, eCharacterAlignment.Neutral))
+    End With
+      
   Exit Sub
   
 ErrHandler:

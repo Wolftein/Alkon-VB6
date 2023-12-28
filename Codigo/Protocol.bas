@@ -13144,14 +13144,15 @@ End Sub
 
 Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer)
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, _
+                                ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer, ByVal Alignment As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, IsDead, OverHeadIcon))
+    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, IsDead, OverHeadIcon, Alignment))
 
 End Sub
 
@@ -15050,7 +15051,8 @@ End Function
 
 Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer) As String
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, _
+                                ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer, ByVal Alignment As Byte) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15072,6 +15074,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(isSailing)
         Call Writer.WriteBool(IsDead)
         Call Writer.WriteInt(OverHeadIcon)
+        Call Writer.WriteInt8(Alignment)
 
   Exit Function
   

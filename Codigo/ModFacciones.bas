@@ -263,7 +263,7 @@ With UserList(UserIndex)
         
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
+    Call RefreshCharStatus(UserIndex, False)
     
     Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
@@ -710,7 +710,7 @@ With UserList(UserIndex)
         .Faccion.NextRecompensa = 100
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
+    Call RefreshCharStatus(UserIndex, False)
 
     Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With

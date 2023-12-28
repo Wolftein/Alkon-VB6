@@ -174,8 +174,9 @@ On Error GoTo ErrHandler
         .ShieldAnim = Escudo
         .CascoAnim = casco
     End With
+    
     With UserList(UserIndex)
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1, .OverHeadIcon))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1, .OverHeadIcon, .Faccion.Alignment))
     End With
   
   Exit Sub
@@ -295,8 +296,8 @@ On Error GoTo ErrHandler
             Else
                 Call ToggleBoatBody(UserIndex)
             End If
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         
     End With
   
