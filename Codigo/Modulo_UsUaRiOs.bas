@@ -833,7 +833,7 @@ On Error GoTo ErrHandler
 
 If UserIndex = LastUser Then
     Do While (LastUser > 0)
-        If (UserList(LastUser).ConnIDValida) Then Exit Do
+        If (UserList(LastUser).flags.UserLogged) Then Exit Do
         LastUser = LastUser - 1
     Loop
 End If
