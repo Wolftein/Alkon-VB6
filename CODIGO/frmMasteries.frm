@@ -3,25 +3,25 @@ Begin VB.Form frmMasteries
    Appearance      =   0  'Flat
    BackColor       =   &H80000005&
    BorderStyle     =   0  'None
-   Caption         =   "Form1"
+   Caption         =   "Maestrías"
    ClientHeight    =   5250
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   7500
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
-   ScaleHeight     =   5250
-   ScaleWidth      =   7500
+   ScaleHeight     =   350
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   500
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin ARGENTUM.AOPictureBox picMastery 
+   Begin ARGENTUM.AOPictureBox PicMasteryGroupStatus 
       Height          =   480
-      Index           =   1
-      Left            =   820
+      Left            =   1170
       TabIndex        =   4
-      Top             =   1360
-      Width           =   480
-      _ExtentX        =   847
+      Top             =   1440
+      Width           =   1920
+      _ExtentX        =   3387
       _ExtentY        =   847
    End
    Begin VB.TextBox txtDescription 
@@ -30,122 +30,30 @@ Begin VB.Form frmMasteries
       BorderStyle     =   0  'None
       Enabled         =   0   'False
       ForeColor       =   &H00FFFFFF&
-      Height          =   1600
-      Left            =   4300
+      Height          =   1380
+      Left            =   3900
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       TabIndex        =   0
-      Top             =   2300
-      Width           =   2450
+      Top             =   2400
+      Width           =   2430
    End
-   Begin ARGENTUM.AOPictureBox picMastery 
+   Begin ARGENTUM.AOPictureBox PicMasteryGroupHabilities 
       Height          =   480
-      Index           =   2
-      Left            =   1590
+      Left            =   1170
       TabIndex        =   5
-      Top             =   1360
-      Width           =   480
-      _ExtentX        =   847
+      Top             =   2385
+      Width           =   1920
+      _ExtentX        =   3387
       _ExtentY        =   847
    End
-   Begin ARGENTUM.AOPictureBox picMastery 
+   Begin ARGENTUM.AOPictureBox PicMasteryGroupObjects 
       Height          =   480
-      Index           =   3
-      Left            =   2350
+      Left            =   1170
       TabIndex        =   6
-      Top             =   1360
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   4
-      Left            =   3120
-      TabIndex        =   7
-      Top             =   1360
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   5
-      Left            =   810
-      TabIndex        =   8
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   6
-      Left            =   1575
-      TabIndex        =   9
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   7
-      Left            =   2340
-      TabIndex        =   10
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   8
-      Left            =   3105
-      TabIndex        =   11
-      Top             =   2460
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   9
-      Left            =   810
-      TabIndex        =   12
-      Top             =   3510
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   10
-      Left            =   1575
-      TabIndex        =   13
-      Top             =   3510
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   11
-      Left            =   2340
-      TabIndex        =   14
-      Top             =   3510
-      Width           =   480
-      _ExtentX        =   847
-      _ExtentY        =   847
-   End
-   Begin ARGENTUM.AOPictureBox picMastery 
-      Height          =   480
-      Index           =   12
-      Left            =   3105
-      TabIndex        =   15
-      Top             =   3510
-      Width           =   480
-      _ExtentX        =   847
+      Top             =   3345
+      Width           =   1920
+      _ExtentX        =   3387
       _ExtentY        =   847
    End
    Begin VB.Label lblGoldRequired 
@@ -154,10 +62,10 @@ Begin VB.Form frmMasteries
       Caption         =   "100"
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   5760
+      Left            =   5400
       TabIndex        =   3
-      Top             =   1815
-      Width           =   615
+      Top             =   1860
+      Width           =   855
    End
    Begin VB.Label lblPointsRequired 
       Alignment       =   2  'Center
@@ -165,32 +73,32 @@ Begin VB.Form frmMasteries
       Caption         =   "100"
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   4560
+      Left            =   4080
       TabIndex        =   2
-      Top             =   1815
-      Width           =   615
+      Top             =   1860
+      Width           =   855
    End
    Begin VB.Label lblMasteryName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
       Caption         =   "Nombre de Maestría"
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Left            =   4250
+      Height          =   495
+      Left            =   3960
       TabIndex        =   1
-      Top             =   1080
+      Top             =   990
       Width           =   2550
    End
    Begin VB.Image imgCancelButton 
-      Height          =   600
+      Height          =   570
       Left            =   2520
-      Top             =   4430
+      Top             =   4455
       Width           =   1230
    End
    Begin VB.Image imgAssignButton 
-      Height          =   600
-      Left            =   4070
-      Top             =   4430
+      Height          =   570
+      Left            =   3870
+      Top             =   4455
       Width           =   1230
    End
 End
@@ -206,10 +114,16 @@ Private SelectedMasteryGroup As Integer
 Private SelectedMasteryIndex As Integer
 
 Private MasterySlotsDevices() As Long
+
 Private CurrentMasteriesFromGroups() As Integer
+
+Private InvMasteryGroups() As clsGraphicalInventory
+Private WithEvents GraphicalInventoryEventHandler As clsButtonEventHandler
+Attribute GraphicalInventoryEventHandler.VB_VarHelpID = -1
 
 Private Const SELECTOR_GRHINDEX As Integer = 8554
 Private Const MAX_MASTERY_GROUPS As Integer = 12
+Private Const MAX_MASTERY_CATEGORIES As Byte = 3
 
 Private FormLoaded As Boolean
 
@@ -237,7 +151,7 @@ Private Sub Form_Load()
     Call LoadControls
         
     ' Initializes all the wGL devices so we can draw on them
-    Call InitializeDevices(MAX_MASTERY_GROUPS)
+    Call InitializeDevices(MAX_MASTERY_CATEGORIES)
     
     Call DrawAllMasteries
     
@@ -258,48 +172,52 @@ Public Sub LoadControls()
     ImgPath = DirInterfaces & SELECTED_UI
     Set Me.Picture = LoadPicture(ImgPath & "VentanaMaestrias.jpg")
     
-    Call cPicAsignar.Initialize(imgAssignButton, ImgPath & "BotonMaestriasAsignar.jpg", ImgPath & "BotonMaestriasAsignar.jpg", ImgPath & "BotonMaestriasAsignar.jpg", Me, ImgPath & "BotonMaestriasAsignar.jpg")
-    Call cPicCancelar.Initialize(imgCancelButton, ImgPath & "BotonMaestriasCancelar.jpg", ImgPath & "BotonMaestriasCancelar.jpg", ImgPath & "BotonMaestriasCancelar.jpg", Me, ImgPath & "BotonMaestriasCancelar.jpg")
+    Call cPicAsignar.Initialize(imgAssignButton, ImgPath & "BotonAprender.jpg", ImgPath & "BotonAprender.jpg", ImgPath & "BotonAprender.jpg", Me, ImgPath & "BotonAprender.jpg")
+    Call cPicCancelar.Initialize(imgCancelButton, ImgPath & "BotonCancelar.jpg", ImgPath & "BotonCancelar.jpg", ImgPath & "BotonCancelar.jpg", Me, ImgPath & "BotonCancelar.jpg")
     
     
 End Sub
 
 Public Sub DrawAllMasteries()
-    Call DrawMasteriesForGroup(0)
-End Sub
-
-Public Sub DrawMasteriesForGroup(ByVal SelectedGroupIndex As Integer)
     Dim I As Integer
     Dim ClassMasteryId As Integer
+  
+    For I = 1 To 3
+        Call LoadMasteryCategory(I)
+    Next I
     
-    If SelectedGroupIndex = 0 Then
-        lblMasteryName.Caption = vbNullString
-        txtDescription.text = vbNullString
-        lblPointsRequired.Caption = vbNullString
-        lblGoldRequired = vbNullString
-        SelectedMasteryGroup = 0
-        SelectedMasteryIndex = 0
-    End If
-        
-    For I = 1 To MAX_MASTERY_GROUPS
-    
-        Call UIBegin(MasterySlotsDevices(I), ScaleWidth, ScaleHeight, -1)
+    lblMasteryName.Caption = vbNullString
+    txtDescription.text = vbNullString
+    lblPointsRequired.Caption = vbNullString
+    lblGoldRequired.Caption = vbNullString
+End Sub
 
-        If I <= PlayerData.MasteryGroupsQty Then
-            If PlayerData.MasteryGroups(I).MasteriesQty > 0 Then
-                ClassMasteryId = PlayerData.MasteryGroups(I).Masteries(1)
-                If PlayerData.MasteryGroups(I).Masteries(1) > 0 Then
-                    Call DrawMasteryImage(I, GameMetadata.Masteries(ClassMasteryId).IconGrh, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight, ClassMasteryId = False, SelectedGroupIndex = I)
-                Else
-                    Call DrawMasteryImage(I, 4, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight, True, SelectedGroupIndex = I)
+
+Private Sub LoadMasteryCategory(ByVal CategoryId As Byte)
+    Dim I As Byte
+    Dim GroupStartsAt As Integer
+    Dim GroupStartAt2 As Integer
+    Dim ClassMasteryId As Integer
+    GroupStartsAt = (4 * (CategoryId - 1))
+    
+    Call UIBegin(MasterySlotsDevices(CategoryId), ScaleWidth, ScaleHeight, -1)
+    
+    InvMasteryGroups(CategoryId).ClearAllSlots
+    InvMasteryGroups(CategoryId).DeselectItem
+    For I = 1 To 4
+        GroupStartAt2 = GroupStartsAt + I
+        If GroupStartsAt <= PlayerData.MasteryGroupsQty Then
+            If PlayerData.MasteryGroups(GroupStartAt2).MasteriesQty > 0 Then
+                ClassMasteryId = PlayerData.MasteryGroups(GroupStartAt2).Masteries(1)
+                If PlayerData.MasteryGroups(GroupStartAt2).Masteries(1) > 0 Then
+                    Call AddMasteryToInventory(CategoryId, I, ClassMasteryId, GameMetadata.Masteries(ClassMasteryId).IconGrh, GameMetadata.Masteries(ClassMasteryId).Name)
                 End If
             End If
         End If
-        
-        Call UIEnd
-        
+        DoEvents
     Next I
-    
+    Call UIEnd
+
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -308,7 +226,7 @@ End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
     FormLoaded = False
-    Call DestroyDevices(PlayerData.ClassMasteryGroupsQty)
+    Call DestroyDevices(MAX_MASTERY_CATEGORIES)
 End Sub
 
 Private Sub imgAssignButton_Click()
@@ -346,30 +264,20 @@ Private Sub imgCancelButton_MouseMove(Button As Integer, Shift As Integer, X As 
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub picMastery_Click(ByRef Index As Integer)
-    Dim I As Integer
+
+Public Sub AddMasteryToInventory(ByVal MasteryCategory As Byte, ByVal SlotIndex As Integer, ByVal MasteryId As Integer, ByVal GrhIndex As Integer, ByRef MasteryName As String)
     
-    If PlayerData.MasteryGroupsQty <= 0 Then Exit Sub
-    If Index > PlayerData.MasteryGroupsQty Then Exit Sub
-    
-    If PlayerData.MasteryGroups(Index).MasteriesQty <= 0 Then Exit Sub
-    If PlayerData.MasteryGroups(Index).Masteries(1) = 0 Then Exit Sub
-        
-    SelectedMasteryGroup = Index
-    SelectedMasteryIndex = PlayerData.MasteryGroups(Index).Masteries(1)
-    
-    Call DrawMasteriesForGroup(Index)
-    
-    If SelectedMasteryIndex <> 0 Then
-        lblMasteryName.Caption = GameMetadata.Masteries(SelectedMasteryIndex).Name
-        txtDescription.text = GameMetadata.Masteries(SelectedMasteryIndex).Description
-        lblPointsRequired.Caption = GameMetadata.Masteries(SelectedMasteryIndex).RequiredPoints
-        lblGoldRequired.Caption = GameMetadata.Masteries(SelectedMasteryIndex).RequiredGold
-    End If
-    
+    Call InvMasteryGroups(MasteryCategory).SetItem(SlotIndex, MasteryId, _
+                    1, False, GrhIndex, _
+                    0, 0, 0, 0, 0, _
+                    0, MasteryName, 0, True)
+
 End Sub
 
 Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Integer, ByVal ScaleWidth As Integer, ByVal ScaleHeight As Integer, ByVal LastMastery As Boolean, ByVal DrawSelection As Boolean)
+
+
+    
     If LastMastery Then
         Call DrawGrhIndex(GrhIndex, 0, 0, -1#, 0, &HFF262626)
     Else
@@ -381,13 +289,79 @@ Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Inte
     End If
 End Sub
 
-Public Sub InitializeDevices(ByVal DevicesQty As Integer)
+Public Sub InitializeDevices(ByVal MasteryCategories As Integer)
     Dim I As Integer
-    ReDim MasterySlotsDevices(1 To DevicesQty)
+    ReDim MasterySlotsDevices(1 To MasteryCategories)
     
-    For I = 1 To DevicesQty
-        MasterySlotsDevices(I) = Aurora_Graphics.CreatePassFromDisplay(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
+    'For I = 1 To DevicesQty
+    '    MasterySlotsDevices(I) = Aurora_Graphics.CreatePassFromDisplay(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
+    'Next I
+    
+    
+    Dim MaxSlots As Byte
+    MaxSlots = 4
+    ReDim InvMasteryGroups(1 To MasteryCategories)
+    
+    Set GraphicalInventoryEventHandler = New clsButtonEventHandler
+    
+    MasterySlotsDevices(1) = Aurora_Graphics.CreatePassFromDisplay(frmMasteries.PicMasteryGroupStatus.hwnd, frmMasteries.PicMasteryGroupStatus.ScaleWidth, frmMasteries.PicMasteryGroupStatus.ScaleHeight)
+    Set InvMasteryGroups(1) = New clsGraphicalInventory
+    Call InvMasteryGroups(1).Initialize(frmMasteries.PicMasteryGroupStatus, MaxSlots, , , , 10, , , , , False)
+    Set InvMasteryGroups(1).EventHandler = GraphicalInventoryEventHandler
+    InvMasteryGroups(1).Index = 1
+    
+    MasterySlotsDevices(2) = Aurora_Graphics.CreatePassFromDisplay(frmMasteries.PicMasteryGroupHabilities.hwnd, frmMasteries.PicMasteryGroupHabilities.ScaleWidth, frmMasteries.PicMasteryGroupHabilities.ScaleHeight)
+    Set InvMasteryGroups(2) = New clsGraphicalInventory
+    Call InvMasteryGroups(2).Initialize(frmMasteries.PicMasteryGroupHabilities, MaxSlots, , , , 10, , , , , False)
+    Set InvMasteryGroups(2).EventHandler = GraphicalInventoryEventHandler
+    InvMasteryGroups(2).Index = 2
+    
+    MasterySlotsDevices(3) = Aurora_Graphics.CreatePassFromDisplay(frmMasteries.PicMasteryGroupObjects.hwnd, frmMasteries.PicMasteryGroupObjects.ScaleWidth, frmMasteries.PicMasteryGroupObjects.ScaleHeight)
+    Set InvMasteryGroups(3) = New clsGraphicalInventory
+    Call InvMasteryGroups(3).Initialize(frmMasteries.PicMasteryGroupObjects, MaxSlots, , , , 10, , , , , False)
+    Set InvMasteryGroups(3).EventHandler = GraphicalInventoryEventHandler
+    InvMasteryGroups(3).Index = 3
+    
+    InvMasteryGroups(1).ClearAllSlots
+    InvMasteryGroups(2).ClearAllSlots
+    InvMasteryGroups(3).ClearAllSlots
+    
+End Sub
+
+Public Sub GraphicalInventoryEventHandler_GraphicalInventoryClick(inventory As clsGraphicalInventory)
+    Dim I As Integer
+    Dim SelectedInventory As clsGraphicalInventory
+
+    For I = 1 To 3
+        If I <> inventory.Index Then
+            InvMasteryGroups(I).DeselectItem
+        End If
     Next I
+    
+    If inventory.Index < 1 Then Exit Sub
+    If InvMasteryGroups(inventory.Index).SelectedItem <= 0 Then Exit Sub
+    
+    
+    Dim CurrentSelectedElement As Integer
+    CurrentSelectedElement = (4 * (inventory.Index - 1)) + InvMasteryGroups(inventory.Index).SelectedItem
+    
+    If PlayerData.MasteryGroupsQty <= 0 Then Exit Sub
+    If CurrentSelectedElement > PlayerData.MasteryGroupsQty Then Exit Sub
+    
+    If PlayerData.MasteryGroups(CurrentSelectedElement).MasteriesQty <= 0 Then Exit Sub
+    If PlayerData.MasteryGroups(CurrentSelectedElement).Masteries(1) = 0 Then Exit Sub
+        
+    SelectedMasteryGroup = CurrentSelectedElement
+    SelectedMasteryIndex = PlayerData.MasteryGroups(CurrentSelectedElement).Masteries(1)
+       
+    If SelectedMasteryIndex <> 0 Then
+        lblMasteryName.Caption = GameMetadata.Masteries(SelectedMasteryIndex).Name
+        txtDescription.text = GameMetadata.Masteries(SelectedMasteryIndex).Description
+        lblPointsRequired.Caption = GameMetadata.Masteries(SelectedMasteryIndex).RequiredPoints
+        lblGoldRequired.Caption = GameMetadata.Masteries(SelectedMasteryIndex).RequiredGold
+    End If
+    
+    
 
 End Sub
 
