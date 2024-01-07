@@ -263,9 +263,15 @@ On Error GoTo ErrHandler
                 
                 aN = UserList(UserIndex).flags.AtacadoPorNpc
                 If aN > 0 Then
-                   Npclist(aN).Movement = Npclist(aN).flags.OldMovement
-                   Npclist(aN).Hostile = Npclist(aN).flags.OldHostil
-                   Npclist(aN).flags.AttackedBy = vbNullString
+                    If Npclist(aN).MaestroUser > 0 Then
+                        Call AllFollowAmo(Npclist(aN).MaestroUser)
+                    Else
+                        Npclist(aN).Movement = Npclist(aN).flags.OldMovement
+                        Npclist(aN).Hostile = Npclist(aN).flags.OldHostil
+                        Npclist(aN).flags.AttackedBy = vbNullString
+                    End If
+                    
+                    
                 End If
             
                 aN = UserList(UserIndex).flags.NPCAtacado
@@ -274,6 +280,7 @@ On Error GoTo ErrHandler
                         Npclist(aN).flags.AttackedFirstBy = vbNullString
                     End If
                 End If
+                
                 UserList(UserIndex).flags.AtacadoPorNpc = 0
                 UserList(UserIndex).flags.NPCAtacado = 0
             End If
