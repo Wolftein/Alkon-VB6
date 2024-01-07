@@ -350,6 +350,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetValue de clsIniManager.cls")
 End Function
 
+Public Function GetBooleanOrDefault(ByVal Main As String, ByVal Key As String, ByVal DefaultValue As Boolean) As Boolean
+
+On Error GoTo ErrHandler
+  
+    Dim TempStr As String
+     
+    TempStr = GetValue(Main, Key)
+    
+    If TempStr = vbNullString Then
+        GetBooleanOrDefault = DefaultValue
+    Else
+        GetBooleanOrDefault = CBool(TempStr)
+    End If
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetBooleanOrDefault de clsIniManager.cls")
+End Function
+
 ''
 'Searches for a given key within a given main section and if it exists retrieves it's value, otherwise a null string
 '

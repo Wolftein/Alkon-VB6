@@ -2086,6 +2086,10 @@ On Error GoTo errh
             .Pk = False
         End If
         
+        .NakedLosesEnergy = Leer.GetBooleanOrDefault("Mapa" & Map, "NakedLosesEnergy", True)
+        
+        .NakedLosesHealth = Leer.GetBooleanOrDefault("Mapa" & Map, "NakedLosesHealth", False)
+        
         .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
         .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))

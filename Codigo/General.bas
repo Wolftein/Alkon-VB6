@@ -1451,8 +1451,14 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
         If IsIntervalReached(.Counters.Frio) Then
-            If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
-                Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
+            
+            If MapInfo(.Pos.Map).NakedLosesEnergy Then
+                Call QuitarSta(UserIndex, Porcentaje(.Stats.MaxSta, 5))
+                Call WriteUpdateSta(UserIndex)
+            End If
+            
+            If MapInfo(.Pos.Map).NakedLosesHealth Then
+                Call WriteConsoleMsg(UserIndex, "¡¡Estas expuesto a la intemperie, vístete o morirás!!", FontTypeNames.FONTTYPE_INFO)
        
                 .Stats.MinHp = .Stats.MinHp - MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 
@@ -1463,10 +1469,6 @@ On Error GoTo ErrHandler
                 End If
                 
                 Call WriteUpdateHP(UserIndex)
-            Else
-             
-                Call QuitarSta(UserIndex, Porcentaje(.Stats.MaxSta, 5))
-                Call WriteUpdateSta(UserIndex)
             End If
             
             .Counters.Frio = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloFrio)

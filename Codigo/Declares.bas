@@ -2244,6 +2244,9 @@ Type MapInfo
     
     MapaTierra As Byte
     
+    NakedLosesHealth As Boolean
+    NakedLosesEnergy As Boolean
+    
     Terreno As Byte
     Zona As Byte
     Restringir As Byte
