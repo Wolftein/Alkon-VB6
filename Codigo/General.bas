@@ -139,6 +139,7 @@ On Error GoTo ErrHandler
         With MapData(Map, X, Y)
             If ((.Graphic(1) >= 1505 And .Graphic(1) <= 1520) Or _
             (.Graphic(1) >= 5665 And .Graphic(1) <= 5680) Or _
+            (.Graphic(1) >= 18974 And .Graphic(1) <= 18989) Or _
             (.Graphic(1) >= 13547 And .Graphic(1) <= 13562)) And _
                .Graphic(2) = 0 Then
                     HayAgua = True
