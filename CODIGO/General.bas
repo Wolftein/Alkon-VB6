@@ -1564,6 +1564,7 @@ On Error GoTo ErrHandler
   
     HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
             (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
+             MapData(X, Y).Graphic(1).GrhIndex >= 18974 And MapData(X, Y).Graphic(1).GrhIndex <= 18989 Or _
             (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
                 MapData(X, Y).Graphic(2).GrhIndex = 0
                 
