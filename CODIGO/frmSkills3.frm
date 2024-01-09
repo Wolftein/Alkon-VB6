@@ -26,6 +26,45 @@ Begin VB.Form frmSkills3
    ScaleWidth      =   600
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Image imgMas18 
+      Height          =   300
+      Left            =   8100
+      Top             =   3840
+      Width           =   300
+   End
+   Begin VB.Image imgMenos18 
+      Height          =   300
+      Left            =   7260
+      Top             =   3840
+      Width           =   300
+   End
+   Begin VB.Label text1 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   255
+      Index           =   18
+      Left            =   7635
+      TabIndex        =   19
+      Top             =   3840
+      Width           =   405
+   End
+   Begin VB.Image imgSastreria 
+      Height          =   330
+      Left            =   4920
+      Top             =   3840
+      Width           =   2175
+   End
    Begin VB.Image imgCombateSinArmas 
       Height          =   330
       Left            =   4950
@@ -1199,6 +1238,10 @@ Private Sub imgMas17_Click()
     Call SumarSkillPoint(17)
 End Sub
 
+Private Sub imgMas18_Click()
+    Call SumarSkillPoint(18)
+End Sub
+
 Private Sub imgMas2_Click()
     Call SumarSkillPoint(2)
 End Sub
@@ -1269,6 +1312,10 @@ End Sub
 
 Private Sub imgMenos17_Click()
     Call RestarSkillPoint(17)
+End Sub
+
+Private Sub imgMenos18_Click()
+    Call RestarSkillPoint(18)
 End Sub
 
 Private Sub imgMenos2_Click()
@@ -1395,6 +1442,10 @@ On Error GoTo ErrHandler
                                 "- Es la habilidad del personaje para entrar en combate sin arma alguna salvo sus propios brazos." & vbCrLf & _
                                 "- Indica la probabilidad de éxito para impactar a un enemigo estando desarmado. El Bandido y Ladrón tienen habilidades extras asociadas a esta habilidad."
     
+    vsHelp(eSkill.Sastreria) = "Sastrería:" & vbCrLf & _
+                            "- Es el conjunto de conocimientos para saber convertir cualquier tipo de piel en ropajes." & vbCrLf & _
+                            "- Indica la habilidad en el manejo de estas técnicas, el que tan bueno se es en el oficio de sastre."
+
   
   Exit Sub
   
@@ -1416,6 +1467,10 @@ End Sub
 
 Private Sub imgRobar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Call ShowHelp(eSkill.Robar)
+End Sub
+
+Private Sub imgSastreria_Click()
+    Call ShowHelp(eSkill.Sastreria)
 End Sub
 
 Private Sub imgSupervivencia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

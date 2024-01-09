@@ -180,6 +180,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -209,6 +210,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -238,6 +240,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -267,6 +270,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -1223,7 +1227,7 @@ On Error GoTo ErrHandler
 
     'Set picSkillStar = LoadPicture(GrhPath & "BotonAsignarSkills.bmp")
 
-    If SkillPoints > 0 Then imgAsignarSkill.Visible = True
+    imgAsignarSkill.Visible = SkillPoints > 0
     
     imgAsignarSkill.MouseIcon = picMouseIcon
     lblDropGold.MouseIcon = picMouseIcon
@@ -1305,17 +1309,11 @@ ErrHandler:
 End Sub
 
 Public Sub LightSkillStar(ByVal bTurnOn As Boolean)
-    'If bTurnOn Then
-        'imgAsignarSkill.Picture = picSkillStar
 On Error GoTo ErrHandler
   
         imgAsignarSkill.Visible = bTurnOn
-    'Else
-    '    Set imgAsignarSkill.Picture = Nothing
-    'End If
-  
+   
   Exit Sub
-  
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LightSkillStar de frmMain.frm")
 End Sub
