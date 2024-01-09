@@ -1962,8 +1962,6 @@ With Npclist(NpcIndex)
     End If
     
     If Hechizos(SpellIndex).Paraliza = 1 Then
-        If .flags.Paralizado Then Exit Function
-        
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
                 Exit Function
@@ -2017,8 +2015,6 @@ With Npclist(NpcIndex)
     End If
      
     If Hechizos(SpellIndex).Inmoviliza = 1 Then
-        If .flags.Inmovilizado Then Exit Function
-
         If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
