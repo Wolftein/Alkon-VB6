@@ -125,7 +125,7 @@ Private Sub imgCancelar_Click()
 End Sub
 
 Private Sub ImgSiguiente_Click()
-    Call frmGuildCreateStep2.Show
+    frmGuildCreateStep2.Show , frmMain
     frmGuildCreateStep1.Visible = False
 End Sub
 

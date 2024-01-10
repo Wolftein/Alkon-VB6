@@ -8,8 +8,9 @@ Begin VB.Form frmGuildCreateStep3
    ClientWidth     =   6000
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
-   ScaleHeight     =   5250
-   ScaleWidth      =   6000
+   ScaleHeight     =   350
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   400
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.Label lblGuildName 
@@ -27,7 +28,7 @@ Begin VB.Form frmGuildCreateStep3
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H00FFFFFF&
+      ForeColor       =   &H0000FFFF&
       Height          =   495
       Left            =   960
       TabIndex        =   0
@@ -57,6 +58,8 @@ Private Sub Form_Load()
 
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me, , False
+    
+    Call LoadControls
 
     lblGuildName.Caption = GuildCreation.Name
     
@@ -81,11 +84,9 @@ Private Sub LoadControls()
     
     Me.Picture = LoadPicture(GrhPath & "VentanaGuildCreationStep3.jpg")
     
-    Call cButtonOpenGuild.Initialize(imgOpenGuild, GrhPath & "BotonGuildCreationVerClan.jpg", _
-                                    GrhPath & "BotonGuildCreationVerClan.jpg", _
-                                    GrhPath & "BotonGuildCreationVerClan.jpg", Me)
-                                    'GrhPath & "BotonGuildCreationVerClan.jpg", _
-                                    'GrhPath & "BotonGuildCreationVerClan.jpg", Me)
+    Call cButtonOpenGuild.Initialize(imgOpenGuild, GrhPath & "BotonVerClan.jpg", _
+                                    GrhPath & "BotonVerClan.jpg", _
+                                    GrhPath & "BotonVerClan.jpg", Me)
                                         
 End Sub
 
@@ -103,4 +104,27 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildCreateStep3.frm")
+End Sub
+
+Private Sub imgOpenGuild_Click()
+    On Error GoTo ErrHandler
+
+    If Not Guilds.InvitationEmpty Then
+        Call Guilds.GuildPendingInvitation
+        Exit Sub
+    End If
+    
+    If PlayerData.Guild.IdGuild = 0 Then
+        Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
+        Exit Sub
+    End If
+    
+    Call frmGuildMain.LoadForm(frmGuildInformation, "")
+    Call frmGuildMain.ShowPartial
+    
+    Call CloseWindow
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOpenGuild_Click de frmGuildCreateStep3.frm")
 End Sub

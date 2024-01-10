@@ -115,7 +115,7 @@ Private Sub ImgCrear_Click()
 End Sub
 
 Private Sub ImgVolver_Click()
-    Call frmGuildCreateStep1.Show
+    frmGuildCreateStep1.Show , frmMain
     Unload Me
 End Sub
 
