@@ -216,6 +216,12 @@ Public Sub ShowCraftingStoreData()
 End Sub
 
 Private Sub CloseWindow()
+
+    If CustomerMode = False And IsStoreOpen Then
+        Call WriteWorkerStore_Close
+        IsStoreOpen = False
+    End If
+    
     ViewingFormCantMove = False
     
     SelectedObjNumber = 0
@@ -224,6 +230,7 @@ Private Sub CloseWindow()
     
     Call CleanMetadata
     
+    Call InvItemsToCraft.ClearAllSlots
     
     Unload Me
 End Sub
@@ -422,15 +429,7 @@ Public Sub CleanMetadata()
 End Sub
 
 Private Sub ImgClose_Click()
-
-    If CustomerMode = False And IsStoreOpen Then
-        Call WriteWorkerStore_Close
-        IsStoreOpen = False
-    End If
-    
     Call CloseWindow
-    Call InvItemsToCraft.ClearAllSlots
-    
 End Sub
 
 Private Sub imgAddRecipeToCraftButton_Click()
