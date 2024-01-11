@@ -594,6 +594,7 @@ Public Type tHechizo
     
     Area As Byte
     AreaEfficacy() As Byte
+    CasterAffected As Boolean
     
     Atraer As Byte
     ByPassPassive As Byte

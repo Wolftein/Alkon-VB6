@@ -1439,6 +1439,7 @@ On Error GoTo ErrHandler
             
             Dim CasterIsGM As Boolean
             Dim TargetIsGM As Boolean
+            Dim UserProtected As Boolean
             
             CasterIsGM = EsGm(UserIndex)
             
@@ -1448,10 +1449,13 @@ On Error GoTo ErrHandler
                 
                 If TargetPos.UserIndex > 0 And Spell.TargetUser Then
                     TargetIsGM = EsGm(TargetPos.UserIndex)
+                    UserProtected = (.Id = UserList(TargetPos.UserIndex).Id And Not Hechizos(SpellNumber).CasterAffected)
 
                     If CasterIsGM Or (Not CasterIsGM And (Not TargetIsGM Or (TargetIsGM And UserList(TargetPos.UserIndex).flags.AdminInvisible = False))) Then
-                        If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellNumber, TargetDistance) Then
-                            IsAttackSuccessful = True
+                        If Not UserProtected Then
+                            If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellNumber, TargetDistance) Then
+                                IsAttackSuccessful = True
+                            End If
                         End If
                     End If
                

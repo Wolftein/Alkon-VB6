@@ -475,7 +475,6 @@ On Error GoTo ErrHandler
             .MinCarisma = Val(Leer.GetValue("Hechizo" & Hechizo, "MinCA"))
             .MaxCarisma = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxCA"))
             
-            
             .Invisibilidad = Val(Leer.GetValue("Hechizo" & Hechizo, "Invisibilidad"))
             .Paraliza = Val(Leer.GetValue("Hechizo" & Hechizo, "Paraliza"))
             .Inmoviliza = Val(Leer.GetValue("Hechizo" & Hechizo, "Inmoviliza"))
@@ -488,10 +487,8 @@ On Error GoTo ErrHandler
             .Salta = Val(Leer.GetValue("Hechizo" & Hechizo, "Salta"))
             .DistanciaSalto = Val(Leer.GetValue("Hechizo" & Hechizo, "DistanciaSalto"))
             .Petrificar = Val(Leer.GetValue("Hechizo" & Hechizo, "Petrificar"))
-            
         
             .Area = Val(Leer.GetValue("Hechizo" & Hechizo, "Area"))
-            
             If .Area > 0 Then
                 ReDim .AreaEfficacy(1 To .Area)
                 
@@ -500,7 +497,8 @@ On Error GoTo ErrHandler
                     .AreaEfficacy(I) = IIf(Len(TmpAreaEfficacy), Val(TmpAreaEfficacy), 100)
                 Next I
             End If
-            
+            .CasterAffected = Leer.GetBooleanOrDefault("Hechizo" & Hechizo, "CasterAffected", True)
+                        
             .Atraer = Val(Leer.GetValue("Hechizo" & Hechizo, "Atraer"))
             .ByPassPassive = Val(Leer.GetValue("Hechizo" & Hechizo, "ByPassPassive"))
             
@@ -527,7 +525,7 @@ On Error GoTo ErrHandler
             .MinSkill = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
             
             TmpStr = Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido")
-                .ManaRequerido = Val(TmpStr)
+            .ManaRequerido = Val(TmpStr)
             .ManaRequiredIsPercentage = (InStr(1, TmpStr, "%") = Len(TmpStr))
 
             
