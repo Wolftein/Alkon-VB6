@@ -72,7 +72,8 @@ On Error Resume Next
                 
                 If tempIndex = 0 Then Exit Sub
                 
-                If UserList(tempIndex).CraftingStore.IsOpen Then
+                ' Can 't open a store of another player if yours is open.
+                If UserList(tempIndex).CraftingStore.IsOpen And Not .CraftingStore.IsOpen Then
                     Call WriteWorkerStore_Show(UserIndex, tempIndex)
                     Exit Sub
                 End If

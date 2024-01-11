@@ -1956,6 +1956,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If ServerConfiguration.Intervals.IntervaloSed = 0 Then Exit Sub
         If Not .Stats.MinAGU > 0 Then Exit Sub
+        If .CraftingStore.IsOpen Then Exit Sub
         If Not IsIntervalReached(.Counters.AGUACounter) Then Exit Sub
         
         .Counters.AGUACounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloSed)
@@ -1981,6 +1982,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If ServerConfiguration.Intervals.IntervaloHambre = 0 Then Exit Sub
         If Not .Stats.MinHam > 0 Then Exit Sub
+        If .CraftingStore.IsOpen Then Exit Sub
         If Not IsIntervalReached(.Counters.COMCounter) Then Exit Sub
 
         .Counters.COMCounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloHambre)
