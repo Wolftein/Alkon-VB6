@@ -475,3 +475,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CraftItemOnDemand de modCrafting.bas")
 End Sub
 
+
+Public Function IsStoreOpenNearby(ByVal UserIndex As Integer) As Boolean
+    ' Find players close to the user with an oepn store
+    
+    Dim query() As Collision.UUID
+    Dim TargetIndex As Integer
+    Dim I As Integer
+    
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        TargetIndex = query(I).Name
+        If UserList(TargetIndex).CraftingStore.IsOpen And _
+            Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y) <= 2 Then
+                                                                    
+            IsStoreOpenNearby = True
+            Exit Function
+        End If
+    Next I
+    
+    IsStoreOpenNearby = False
+
+End Function

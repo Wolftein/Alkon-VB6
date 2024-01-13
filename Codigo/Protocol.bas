@@ -17203,6 +17203,9 @@ On Error GoTo ErrHandler
         
         End If
         
+        If modCrafting.IsStoreOpenNearby(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+        End If
 
     End With
      
@@ -19375,21 +19378,10 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
             Exit Sub
         End If
 
-        Dim foundX As Long, foundY As Long
-        
-        ' Find players close to the user
-        Dim query() As Collision.UUID
-        Dim TargetIndex As Integer
-  
-        For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
-            TargetIndex = query(I).Name
-            If UserList(TargetIndex).CraftingStore.IsOpen And _
-                Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y) <= 2 Then
-                                                                        
+        If modCrafting.IsStoreOpenNearby(UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
-        Next I
                
     End With
         
