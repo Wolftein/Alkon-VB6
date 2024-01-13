@@ -2062,10 +2062,7 @@ On Error GoTo ErrHandler
                         "UF.NUM_SIGNS, " & _
                         "UF.SIGNING_LEVEL, " & _
                         "UF.SIGNING_DATE, " & _
-                        "UF.SIGNING_KILLED, " & _
-                        "UR.ASSASIN, " & _
-                        "UR.BANDIT, " & _
-                        "UR.NOBLE, "
+                        "UF.SIGNING_KILLED,"
 
     Sql = Sql & _
                         "UI.GUILD_ID, " & _
@@ -2081,8 +2078,6 @@ On Error GoTo ErrHandler
                 "ON UI.ID_USER = US.ID_USER " & _
             "INNER JOIN USER_FACTION UF " & _
                 "ON UI.ID_USER = UF.ID_USER " & _
-            "INNER JOIN USER_REPUTATION UR " & _
-                "ON UI.ID_USER = UR.ID_USER " & _
             "INNER JOIN USER_FLAGS UFLAGS " & _
                 "ON UI.ID_USER = UFLAGS.ID_USER " & _
             "LEFT JOIN USER_PUNISHMENT UPUNISH " & _
@@ -2101,7 +2096,7 @@ On Error GoTo ErrHandler
             
             Call WriteConsoleMsg(UserIndex, "Usuario: " & UserName, FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Neutrales Matados: " & Val(.Fields("NEUTRAL_KILLED")) & _
-                " Armada Matados" & Val(.Fields("CIU_KILLED")) & _
+                " Armada Matados: " & Val(.Fields("CITY_KILLED")) & _
                 " Caos Matados: " & Val(.Fields("CRI_KILLED")) & _
                 " Total Matados: " & Val(.Fields("USERS_KILLED")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "NPCs muertos: " & Val(.Fields("NPCS_KILLED")), FontTypeNames.FONTTYPE_INFO)
@@ -2143,11 +2138,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Veces que ingresó: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
             End If
         
-            
-            Call WriteConsoleMsg(UserIndex, "Asesino: " & Val(.Fields("ASSASIN")), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Noble: " & Val(.Fields("NOBLE")), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Bandido: " & Val(.Fields("BANDIT")), FontTypeNames.FONTTYPE_INFO)
-            
             Dim Ban As Byte
             Ban = Val(.Fields("BANNED"))
             Call WriteConsoleMsg(UserIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)

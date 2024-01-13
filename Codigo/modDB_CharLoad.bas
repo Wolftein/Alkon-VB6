@@ -39,7 +39,7 @@ On Error GoTo ErrHandler
     
     ' This stored procedure will return multiple recordsets, in this order:
     ' - Character punishment status
-    ' - Character tables related to USER_INFO with a 1to1 relationship:  USER_INFO, USER_STATS, USER_FLAGS, USER_ATTRIBUTES, USER_FACTION, USER_REPUTATION
+    ' - Character tables related to USER_INFO with a 1to1 relationship:  USER_INFO, USER_STATS, USER_FLAGS, USER_ATTRIBUTES, USER_FACTION
     ' - Character inventory
     ' - Character bank
     ' - Character spells

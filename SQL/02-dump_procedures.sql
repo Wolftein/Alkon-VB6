@@ -61,7 +61,7 @@ MainLabel:BEGIN
 	
 		-- User Info (joinable) tables
 		-- USER_INFO / USER_STATS / USER_FLAGS 
-		-- USER_ATTRIBUTES / USER_FACTION / USER_REPUTATION
+		-- USER_ATTRIBUTES / USER_FACTION
 	SELECT
 		UINF.ID_USER,
 		UINF.NAME,
@@ -293,10 +293,6 @@ MainLabel:BEGIN
 		ID_USER = userID;
 		
 		DELETE FROM user_punishment 
-	WHERE
-		ID_USER = userID;
-		
-		DELETE FROM user_reputation 
 	WHERE
 		ID_USER = userID;
 		
