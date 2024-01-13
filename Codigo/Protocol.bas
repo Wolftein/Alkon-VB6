@@ -3753,11 +3753,6 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If ObjData(UserList(UserIndex).Invent.Object(Slot).ObjIndex).ObjType = otQuest Then
-            Call WriteConsoleMsg(UserIndex, "No puedes depositar este objeto", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-
         'User deposita el item del slot rdata
         Call UserDepositaItem(UserIndex, Slot, Amount)
     End With

@@ -99,29 +99,25 @@ Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal
 On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
-
-    If Cantidad < 1 Then Exit Sub
     
     Call WriteUpdateUserStats(UserIndex)
 
-    If UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount > 0 Then
+    If UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount < 1 Then Exit Sub
+    If Cantidad < 1 Then Exit Sub
     
-        If Cantidad > UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount Then _
-            Cantidad = UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount
-            
-        ObjIndex = UserList(UserIndex).BancoInvent.Object(SlotIndex).ObjIndex
+    ' If the user is trying to whitdraw more items than the ones available, then it will whitdraw the amount it has in the bank
+    If Cantidad > UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount Then _
+        Cantidad = UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount
         
-        'Agregamos el obj que compro al inventario
-        Call UserReciveObj(UserIndex, CInt(SlotIndex), Cantidad)
-        
-        If ObjData(ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " retiró " & Cantidad & " " & _
-                ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
-        End If
+    ObjIndex = UserList(UserIndex).BancoInvent.Object(SlotIndex).ObjIndex
+    
+    'Agregamos el obj que compro al inventario
+    Call UserReciveObj(UserIndex, CInt(SlotIndex), Cantidad)
+    
+    If ObjData(ObjIndex).Log = 1 Then
+        Call LogDesarrollo(UserList(UserIndex).Name & " retiró " & Cantidad & " " & _
+            ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
     End If
-    
-    'Actualizamos la ventana de comercio
-    'Call UpdateVentanaBanco(UserIndex)
 
 ErrHandler:
 
@@ -242,25 +238,32 @@ On Error GoTo ErrHandler
     End If
     
     With UserList(UserIndex)
-        If .Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
+    
+        If .Invent.Object(SlotIndex).Amount < 1 Then Exit Sub
+        If Cantidad < 1 Then Exit Sub
         
-            If Cantidad > .Invent.Object(SlotIndex).Amount Then _
-                Cantidad = .Invent.Object(SlotIndex).Amount
-            
-            ObjIndex = .Invent.Object(SlotIndex).ObjIndex
-            
-            'Agregamos el obj que deposita al banco
-            Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
-            
-            If ObjData(ObjIndex).Log = 1 Then
-                Call LogDesarrollo(.Name & " depositó " & Cantidad & " " & _
-                    ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+        If .Invent.Object(SlotIndex).ObjIndex > 0 Then
+            If ObjData(.Invent.Object(SlotIndex).ObjIndex).ObjType = otQuest Then
+                Call WriteConsoleMsg(UserIndex, "No puedes depositar este objeto", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
             End If
         End If
+
+        If Cantidad > .Invent.Object(SlotIndex).Amount Then _
+            Cantidad = .Invent.Object(SlotIndex).Amount
+        
+        ObjIndex = .Invent.Object(SlotIndex).ObjIndex
+        
+        'Agregamos el obj que deposita al banco
+        Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
+        
+        If ObjData(ObjIndex).Log = 1 Then
+            Call LogDesarrollo(.Name & " depositó " & Cantidad & " " & _
+                ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+        End If
+      
     End With
     
-    'Actualizamos la ventana del banco
-    'Call UpdateVentanaBanco(UserIndex)
 ErrHandler:
 End Sub
 
