@@ -18830,21 +18830,22 @@ On Error GoTo ErrHandler
                     
                     If GuildLastMemberOnline(GuildIndex) > 0 Then
                         For I = 1 To GuildLastMemberOnline(GuildIndex)
-                            Message = UserName & " ha sido cambiado al rol " & RoleName & "."
+                            
                             If .OnlineMembers(I).IdUser = TargetUserId Then
                                 'update user info
                                 UserList(.OnlineMembers(I).MemberUserIndex).Guild.RoleId = RoleId
                                 UserList(.OnlineMembers(I).MemberUserIndex).Guild.RoleIndex = RoleIndex
-                                'TODO update rol for online member
-                                'affected user is online, update his info
+                                
                                 Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, TargetUserId, eChangeMember.RoleChange, RoleId, 0)
                                 Message = "Has sido cambiado al rol " & RoleName & "."
+                            Else
+                                Message = UserName & " ha sido cambiado al rol " & RoleName & "."
                             End If
+                            
                             Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
                             Call WriteGuildInfo(.OnlineMembers(I).MemberUserIndex)
-                            If RoleId = ID_ROLE_RIGHTHAND Or RoleId = ID_ROLE_LEADER Then
+                            
                                 Call WriteConsoleMsg(.OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-                            End If
                         Next I
                     End If
                 End With
