@@ -17197,14 +17197,10 @@ On Error GoTo ErrHandler
                 
             Chat = UserList(UserIndex).Name & "> " & Chat
             
+            ' Acá faltaría WriteWarMsg()
             'Call WriteWarMsg(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
             'Call WriteWarMsg(UserList(UserIndex).Challenge.IndexOther, Chat, FontTypeNames.FONTTYPE_PARTY)
-            Call WriteConsoleMsg(UserIndex, "Acá faltaría WriteWarMsg()", FontTypeNames.FONTTYPE_INFO)
-        
-        End If
-        
-        If modCrafting.IsStoreOpenNearby(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+
         End If
 
     End With
@@ -19379,9 +19375,9 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
         End If
 
         If modCrafting.IsStoreOpenNearby(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
                
     End With
         
@@ -19505,8 +19501,12 @@ Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Necesitas equipar una herramienta para poder abrir una tienda.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-            
         
+        If modCrafting.IsStoreOpenNearby(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+
     End With
         
     If ProfessionType <= 0 Or ProfessionType > UBound(Professions) Then Exit Sub
