@@ -1199,6 +1199,7 @@ Public Type tObjData
     MinHit As Integer
     MaxDef As Integer
     MinDef As Integer
+    MinimumLevel As Byte
     Valor As Long
 End Type
 

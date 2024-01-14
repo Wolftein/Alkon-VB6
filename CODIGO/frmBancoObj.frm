@@ -117,9 +117,9 @@ Begin VB.Form frmBancoObj
    End
    Begin VB.Image imgCerrar 
       Height          =   525
-      Left            =   2820
+      Left            =   2850
       Tag             =   "0"
-      Top             =   7170
+      Top             =   7140
       Width           =   1230
    End
    Begin VB.Image imgDepositItem 
@@ -151,13 +151,13 @@ Begin VB.Form frmBancoObj
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   195
+      Height          =   795
       Index           =   1
-      Left            =   2160
+      Left            =   2040
       TabIndex        =   1
-      Top             =   6030
+      Top             =   5880
       Visible         =   0   'False
-      Width           =   2580
+      Width           =   2940
    End
    Begin VB.Label Label1 
       Alignment       =   2  'Center
@@ -176,11 +176,11 @@ Begin VB.Form frmBancoObj
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Index           =   0
-      Left            =   2160
+      Left            =   1920
       TabIndex        =   0
-      Top             =   5775
+      Top             =   5595
       Visible         =   0   'False
-      Width           =   2700
+      Width           =   3060
    End
 End
 Attribute VB_Name = "frmBancoObj"
@@ -536,32 +536,51 @@ On Error GoTo ErrHandler
   
     If dragBankInventory.Dragging Then Exit Sub
     
-    If InvBanco(0).SelectedItem <> 0 Then
-        With UserBancoInventory(InvBanco(0).SelectedItem)
-            Label1(0).Caption = .Name
-            Label1(0).Visible = True
-            
-            Select Case .OBJType
-                Case 2, 32
-                    Label1(1).Caption = "Golpe Máx: " & .MaxHit & vbCrLf & "Golpe Mín: " & .MinHit
-                    Label1(1).Visible = True
-                    
-                Case 3, 16, 17
-                    Label1(1).Caption = "Defensa Máx: " & .MaxDef & vbCrLf & "Defensa Mín: " & .MinDef
-                    Label1(1).Visible = True
-                    
-                Case Else
-                    Label1(1).Visible = False
-                                        
-            End Select
-            
-        End With
-        
-    Else
+    If InvBanco(0).SelectedItem <= 0 Then
         Label1(0).Caption = ""
         Label1(1).Visible = False
+        Exit Sub
     End If
-  
+    
+    
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    
+    Dim ItemDescription As String
+    
+    With UserBancoInventory(InvBanco(0).SelectedItem)
+        Label1(0).Caption = .Name
+        Label1(0).Visible = True
+        
+        ItemMinLevel = GameMetadata.Objs(.ObjIndex).MinimumLevel
+        
+        Select Case .OBJType
+            Case 2, 32
+                ItemDescription = "Golpe Mínimo: " & .MinHit & vbCrLf & "Golpe Máximo: " & .MaxHit
+                ShowItemLevel = True
+                Label1(1).Visible = True
+                
+            Case 3, 16, 17
+                ItemDescription = "Defensa Mín: " & .MinDef & vbCrLf & "Defensa Máx: " & .MaxDef
+                ShowItemLevel = True
+                Label1(1).Visible = True
+                
+            Case Else
+                Label1(1).Caption = ""
+                Label1(1).Visible = False
+                Exit Sub
+                                    
+        End Select
+        
+        If ShowItemLevel And ItemMinLevel > 0 Then
+            ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+        End If
+        
+        Label1(1).Caption = ItemDescription
+        Label1(1).Visible = True
+        
+    End With
+
   Exit Sub
   
 ErrHandler:
@@ -576,31 +595,49 @@ Private Sub PicInv_Click()
 On Error GoTo ErrHandler
   
     If dragUserInventory.Dragging Then Exit Sub
-        
-    If InvBanco(1).SelectedItem <> 0 And InvBanco(1).SelectedItem <= InvBanco(1).MaxObjs Then
-        With Inventario
-            Label1(0).Caption = .ItemName(InvBanco(1).SelectedItem)
-            Label1(0).Visible = True
-            
-            Select Case .OBJType(InvBanco(1).SelectedItem)
-                Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
-                    Label1(1).Caption = "Golpe Máx: " & .MaxHit(InvBanco(1).SelectedItem) & vbCrLf & "Golpe Min: " & .MinHit(InvBanco(1).SelectedItem)
-                    Label1(1).Visible = True
-                    
-                Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
-                    Label1(1).Caption = "Defensa Máx: " & .MaxDef(InvBanco(1).SelectedItem) & vbCrLf & "Defensa Mín: " & .MinDef(InvBanco(1).SelectedItem)
-                    Label1(1).Visible = True
-                    
-                Case Else
-                    Label1(1).Visible = False
-                    
-            End Select
-            
-        End With
-    Else
+    
+    If InvBanco(1).SelectedItem <= 0 Or InvBanco(1).SelectedItem > InvBanco(1).MaxObjs Then
         Label1(0).Caption = ""
         Label1(1).Visible = False
+        Exit Sub
     End If
+    
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    Dim ItemDescription As String
+    
+    With Inventario
+        Label1(0).Caption = .ItemName(InvBanco(1).SelectedItem)
+        Label1(0).Visible = True
+        
+        ItemMinLevel = GameMetadata.Objs(.ObjIndex(InvBanco(1).SelectedItem)).MinimumLevel
+        
+        Select Case .OBJType(InvBanco(1).SelectedItem)
+            Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
+                ItemDescription = "Golpe Mínimo: " & .MinHit(InvBanco(1).SelectedItem) & vbCrLf & "Golpe Máximo: " & .MaxHit(InvBanco(1).SelectedItem)
+                ShowItemLevel = True
+                Label1(1).Visible = True
+                
+            Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
+                ItemDescription = "Defensa Mínima: " & .MinDef(InvBanco(1).SelectedItem) & vbCrLf & "Defensa Máxima: " & .MaxDef(InvBanco(1).SelectedItem)
+                ShowItemLevel = True
+            Case Else
+                ShowItemLevel = False
+                Label1(1).Caption = ""
+                Label1(1).Visible = False
+                Exit Sub
+                
+        End Select
+        
+        If ShowItemLevel And ItemMinLevel > 0 Then
+            ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+        End If
+        
+        Label1(1).Caption = ItemDescription
+        Label1(1).Visible = True
+        
+    End With
+
   
   Exit Sub
   

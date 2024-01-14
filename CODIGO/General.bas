@@ -2417,6 +2417,7 @@ On Error GoTo ErrHandler
             .MinDef = Val(IniReader.GetValue("OBJ" & I, "MinDef"))
             .MaxDef = Val(IniReader.GetValue("OBJ" & I, "MaxDef"))
             .Valor = Val(IniReader.GetValue("OBJ" & I, "Valor"))
+            .MinimumLevel = Val(IniReader.GetValue("OBJ" & I, "MinimumLevel"))
             
         End With
     Next I
