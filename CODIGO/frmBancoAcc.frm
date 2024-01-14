@@ -1,27 +1,30 @@
 VERSION 5.00
 Begin VB.Form frmBancoAcc 
+   BackColor       =   &H80000000&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
    ClientHeight    =   7950
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6915
+   ForeColor       =   &H8000000F&
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7950
-   ScaleWidth      =   6915
+   ScaleHeight     =   530
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   461
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin ARGENTUM.AOPictureBox PicBancoInv 
-      Height          =   3840
+      Height          =   3345
       Left            =   540
-      TabIndex        =   6
-      Top             =   2400
+      TabIndex        =   5
+      Top             =   1710
       Width           =   2460
       _ExtentX        =   4339
-      _ExtentY        =   6773
+      _ExtentY        =   5900
    End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center
@@ -37,13 +40,13 @@ Begin VB.Form frmBancoAcc
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   270
-      Left            =   3195
+      Height          =   210
+      Left            =   3240
       MaxLength       =   5
       TabIndex        =   1
       Text            =   "1"
-      Top             =   3930
-      Width           =   615
+      Top             =   3390
+      Width           =   555
    End
    Begin VB.TextBox CantidadOro 
       Alignment       =   2  'Center
@@ -59,32 +62,40 @@ Begin VB.Form frmBancoAcc
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   270
-      Left            =   3525
+      Height          =   210
+      Left            =   3240
       MaxLength       =   7
       TabIndex        =   0
       Text            =   "1"
-      Top             =   1410
-      Width           =   1035
+      Top             =   1905
+      Width           =   555
    End
    Begin ARGENTUM.AOPictureBox PicInv 
-      Height          =   3840
+      Height          =   3345
       Left            =   4020
-      TabIndex        =   7
-      Top             =   2400
+      TabIndex        =   6
+      Top             =   1710
       Width           =   2460
       _ExtentX        =   4339
-      _ExtentY        =   6773
+      _ExtentY        =   5900
+   End
+   Begin VB.Image imgGoToCharacterBank 
+      Height          =   525
+      Left            =   5400
+      Top             =   270
+      Width           =   1230
    End
    Begin VB.Image imgCambiar 
-      Height          =   255
-      Left            =   2040
-      Top             =   400
-      Width           =   1455
+      Height          =   510
+      Left            =   300
+      Top             =   270
+      Width           =   600
    End
    Begin VB.Label Label1 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
+      Caption         =   "NombreItem"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -94,38 +105,20 @@ Begin VB.Form frmBancoAcc
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H00FFFFFF&
+      ForeColor       =   &H0080C0FF&
       Height          =   195
       Index           =   0
-      Left            =   2160
-      TabIndex        =   5
-      Top             =   6750
-      Width           =   750
-   End
-   Begin VB.Label Label1 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   2
-      Left            =   2160
+      Left            =   1920
       TabIndex        =   4
-      Top             =   7245
+      Top             =   5595
       Visible         =   0   'False
-      Width           =   750
+      Width           =   3060
    End
    Begin VB.Label Label1 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
+      Caption         =   "ItemDescription"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -136,66 +129,48 @@ Begin VB.Form frmBancoAcc
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   195
+      Height          =   915
       Index           =   1
-      Left            =   2160
+      Left            =   1980
       TabIndex        =   3
-      Top             =   6990
+      Top             =   5880
       Visible         =   0   'False
-      Width           =   750
+      Width           =   3030
    End
-   Begin VB.Image CmdMoverBov 
-      Height          =   375
-      Index           =   0
-      Left            =   0
-      Top             =   4560
-      Visible         =   0   'False
-      Width           =   570
-   End
-   Begin VB.Image CmdMoverBov 
-      Height          =   375
-      Index           =   1
-      Left            =   0
-      Top             =   4200
-      Visible         =   0   'False
-      Width           =   570
-   End
-   Begin VB.Image imgFlecha 
-      Height          =   255
-      Index           =   0
-      Left            =   3360
+   Begin VB.Image imgDepositItem 
+      Height          =   270
+      Left            =   3210
       MousePointer    =   99  'Custom
-      Top             =   4440
-      Width           =   255
+      Top             =   3000
+      Width           =   270
    End
-   Begin VB.Image imgFlecha 
-      Height          =   255
-      Index           =   1
-      Left            =   3360
+   Begin VB.Image imgWhitdrawItem 
+      Height          =   270
+      Left            =   3555
       MousePointer    =   99  'Custom
-      Top             =   3480
-      Width           =   255
+      Top             =   3000
+      Width           =   270
    End
    Begin VB.Image imgCerrar 
-      Height          =   255
-      Left            =   6120
+      Height          =   525
+      Left            =   2850
       Tag             =   "0"
-      Top             =   360
-      Width           =   255
+      Top             =   7140
+      Width           =   1230
    End
    Begin VB.Image imgRetirarOro 
-      Height          =   765
-      Left            =   4695
+      Height          =   270
+      Left            =   3555
       Tag             =   "0"
-      Top             =   945
-      Width           =   945
+      Top             =   1515
+      Width           =   270
    End
    Begin VB.Image imgDepositarOro 
-      Height          =   930
-      Left            =   1560
+      Height          =   270
+      Left            =   3210
       Tag             =   "0"
-      Top             =   945
-      Width           =   1050
+      Top             =   1515
+      Width           =   270
    End
    Begin VB.Label lblUserGld 
       AutoSize        =   -1  'True
@@ -212,10 +187,10 @@ Begin VB.Form frmBancoAcc
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   240
-      Left            =   3600
+      Left            =   1560
       TabIndex        =   2
-      Top             =   945
-      Width           =   135
+      Top             =   1320
+      Width           =   1455
    End
 End
 Attribute VB_Name = "frmBancoAcc"
@@ -230,7 +205,11 @@ Private clsFormulario As clsFormMovementManager
 Private cBotonRetirarOro As clsGraphicalButton
 Private cBotonDepositarOro As clsGraphicalButton
 Private cBotonCerrar As clsGraphicalButton
-Private cBotonCambiar As clsGraphicalButton
+Private cButtonChangePassword As clsGraphicalButton
+Private cButtonWhitdrawItem As clsGraphicalButton
+Private cButtonDepositItem As clsGraphicalButton
+
+Private cButtonGoToCharacterBank As clsGraphicalButton
 
 ' WithEvents not allowed in arrays.
 Private WithEvents dragBankInventory As clsGraphicalInventory
@@ -397,30 +376,30 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
 
-    Me.Picture = LoadPicture(GrhPath & "Boveda.jpg")
-    
-    CmdMoverBov(1).Picture = LoadPicture(GrhPath & "FlechaSubirObjeto.jpg")
-    CmdMoverBov(0).Picture = LoadPicture(GrhPath & "FlechaBajarObjeto.jpg")
+    Me.Picture = LoadPicture(GrhPath & "VentanaBovedaCuenta.jpg")
     
     Set cBotonRetirarOro = New clsGraphicalButton
     Set cBotonDepositarOro = New clsGraphicalButton
     Set cBotonCerrar = New clsGraphicalButton
-    Set cBotonCambiar = New clsGraphicalButton
+    Set cButtonChangePassword = New clsGraphicalButton
+    Set cButtonDepositItem = New clsGraphicalButton
+    Set cButtonWhitdrawItem = New clsGraphicalButton
+    Set cButtonGoToCharacterBank = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
 
-    Call cBotonDepositarOro.Initialize(imgDepositarOro, "", GrhPath & "BotonDepositaOroApretado.jpg", GrhPath & "BotonDepositaOroApretado.jpg", Me)
-    Call cBotonRetirarOro.Initialize(imgRetirarOro, "", GrhPath & "BotonRetirarOroApretado.jpg", GrhPath & "BotonRetirarOroApretado.jpg", Me)
-    Call cBotonCerrar.Initialize(imgCerrar, "", GrhPath & "xPrendida.bmp", GrhPath & "xPrendida.bmp", Me)
-    Call cBotonCambiar.Initialize(imgCambiar, DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiar.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiarRollover.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiarClick.jpg", Me)
-                                    
-    imgFlecha(0).MouseIcon = picMouseIcon
-    imgFlecha(1).MouseIcon = picMouseIcon
+    Call cBotonDepositarOro.Initialize(imgDepositarOro, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
+    Call cBotonRetirarOro.Initialize(imgRetirarOro, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrar.jpg", GrhPath & "BotonCerrar.jpg", GrhPath & "BotonCerrar.jpg", Me)
     
-  
+    Call cButtonGoToCharacterBank.Initialize(imgGoToCharacterBank, GrhPath & "BotonPersonajeFlechaIzquierda.jpg", GrhPath & "BotonPersonajeFlechaIzquierda.jpg", GrhPath & "BotonPersonajeFlechaIzquierda.jpg", Me)
+        
+    Call cButtonDepositItem.Initialize(ImgDepositItem, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
+    Call cButtonWhitdrawItem.Initialize(imgWhitdrawItem, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+    
+    Call cButtonChangePassword.Initialize(imgCambiar, GrhPath & "BotonLlaveAmarilla.jpg", GrhPath & "BotonLlaveAmarilla.jpg", GrhPath & "BotonLlaveAmarilla.jpg", Me)
+   
   Exit Sub
   
 ErrHandler:
@@ -485,44 +464,98 @@ Private Sub imgDepositarOro_Click()
     Call WriteAccBankDepositGold(Val(CantidadOro.text))
 End Sub
 
+Private Sub imgDepositItem_Click()
+On Error GoTo ErrHandler
+    
+    Call Engine_Audio.PlayInterface(SND_CLICK)
+    
+    If AccBank(1).SelectedItem = 0 Then Exit Sub
+    
+    If Not IsNumeric(cantidad.text) Then Exit Sub
+    
+    LastIndex2 = AccBank(1).SelectedItem
+    LasActionBuy = False
+    
+    Call WriteAccBankDeposit(AccBank(1).SelectedItem, cantidad.text)
+        
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDepositItem_Click de frmBancoAcc.frm")
+End Sub
+
+Private Sub imgGoToCharacterBank_Click()
+    Call CerrarVentana
+    Call WriteBankStart
+End Sub
+
 Private Sub imgRetirarOro_Click()
     Call WriteAccBankExtractGold(Val(CantidadOro.text))
+End Sub
+
+Private Sub imgWhitdrawItem_Click()
+On Error GoTo ErrHandler
+
+    Call Engine_Audio.PlayInterface(SND_CLICK)
+    
+    If AccBank(0).SelectedItem = 0 Then Exit Sub
+    
+    If Not IsNumeric(cantidad.text) Then Exit Sub
+    
+    LastIndex1 = AccBank(0).SelectedItem
+    LasActionBuy = True
+    Call WriteAccBankExtractItem(AccBank(0).SelectedItem, cantidad.text)
+    
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgWhitdrawItem_Click de frmBancoAcc.frm")
 End Sub
 
 Private Sub PicBancoInv_Click()
 On Error GoTo ErrHandler
   
     If dragBankInventory.Dragging Then Exit Sub
-    If AccBank(0).SelectedItem <> 0 Then
-        With AccBankInventory(AccBank(0).SelectedItem)
-            Label1(0).Caption = .Name
-            
-            Select Case .OBJType
-                Case 2, 32
-                    Label1(1).Caption = "Máx Golpe:" & .MaxHit
-                    Label1(2).Caption = "Mín Golpe:" & .MinHit
-                    Label1(1).Visible = True
-                    Label1(2).Visible = True
-                    
-                Case 3, 16, 17
-                    Label1(1).Caption = "Máx Defensa:" & .MaxDef
-                    Label1(2).Caption = "Mín Defensa:" & .MinDef
-                    Label1(1).Visible = True
-                    Label1(2).Visible = True
-                    
-                Case Else
-                    Label1(1).Visible = False
-                    Label1(2).Visible = False
-                    
-            End Select
-            
-        End With
-        
-    Else
+    
+    If AccBank(0).SelectedItem <= 0 Then
         Label1(0).Caption = ""
         Label1(1).Visible = False
-        Label1(2).Visible = False
+        Exit Sub
     End If
+    
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    Dim ItemDescription As String
+    
+    With AccBankInventory(AccBank(0).SelectedItem)
+        Label1(0).Caption = .Name
+        Label1(0).Visible = True
+        
+        ItemMinLevel = GameMetadata.Objs(.ObjIndex).MinimumLevel
+        
+        Select Case .OBJType
+            Case 2, 32
+                ItemDescription = "Golpe Mínimo: " & .MinHit & vbCrLf & "Golpe Máximo: " & .MaxHit
+                ShowItemLevel = True
+                
+            Case 3, 16, 17
+                ItemDescription = "Defensa Mínima: " & .MinDef & vbCrLf & "Defensa Máxima: " & .MaxDef
+                ShowItemLevel = True
+                
+            Case Else
+                Label1(1).Caption = ""
+                Label1(1).Visible = False
+                Exit Sub
+                
+        End Select
+        
+        If ShowItemLevel And ItemMinLevel > 0 Then
+            ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+        End If
+        
+        Label1(1).Caption = ItemDescription
+        Label1(1).Visible = True
+        
+    End With
+
   
   Exit Sub
   
@@ -539,35 +572,50 @@ Private Sub PicInv_Click()
 On Error GoTo ErrHandler
   
         
-    If AccBank(1).SelectedItem <> 0 And AccBank(1).SelectedItem <= AccBank(1).MaxObjs Then
-        With Inventario
-            Label1(0).Caption = .ItemName(AccBank(1).SelectedItem)
-            
-            Select Case .OBJType(AccBank(1).SelectedItem)
-                Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
-                    Label1(1).Caption = "Máx Golpe:" & .MaxHit(AccBank(1).SelectedItem)
-                    Label1(2).Caption = "Mín Golpe:" & .MinHit(AccBank(1).SelectedItem)
-                    Label1(1).Visible = True
-                    Label1(2).Visible = True
-                    
-                Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
-                    Label1(1).Caption = "Máx Defensa:" & .MaxDef(AccBank(1).SelectedItem)
-                    Label1(2).Caption = "Mín Defensa:" & .MinDef(AccBank(1).SelectedItem)
-                    Label1(1).Visible = True
-                    Label1(2).Visible = True
-                    
-                Case Else
-                    Label1(1).Visible = False
-                    Label1(2).Visible = False
-                    
-            End Select
-            
-        End With
-    Else
+    If AccBank(1).SelectedItem <= 0 Or AccBank(1).SelectedItem > AccBank(1).MaxObjs Then
         Label1(0).Caption = ""
         Label1(1).Visible = False
-        Label1(2).Visible = False
+        Exit Sub
     End If
+    
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    Dim ItemDescription As String
+    
+    With Inventario
+        Label1(0).Caption = .ItemName(AccBank(1).SelectedItem)
+        Label1(0).Visible = True
+        
+        ItemMinLevel = GameMetadata.Objs(.ObjIndex(AccBank(1).SelectedItem)).MinimumLevel
+        
+        
+        Select Case .OBJType(AccBank(1).SelectedItem)
+            Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
+                ItemDescription = "Golpe Mínimo: " & .MinHit(AccBank(1).SelectedItem) & vbCrLf & "Golpe Máximo: " & .MaxHit(AccBank(1).SelectedItem)
+                ShowItemLevel = True
+                Label1(1).Visible = True
+                
+            Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
+                ItemDescription = "Defensa Mínima: " & .MinDef(AccBank(1).SelectedItem) & vbCrLf & "Defensa Máxima: " & .MaxDef(AccBank(1).SelectedItem)
+                ShowItemLevel = True
+                Label1(1).Visible = True
+                
+            Case Else
+                Label1(1).Visible = False
+                Label1(1).Caption = ""
+                Label1(1).Visible = False
+                
+        End Select
+        
+        If ShowItemLevel And ItemMinLevel > 0 Then
+            ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+        End If
+        
+        Label1(1).Caption = ItemDescription
+        Label1(1).Visible = True
+        
+    End With
+
   
   Exit Sub
   

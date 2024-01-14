@@ -14,7 +14,7 @@ Begin VB.Form frmBancoObj
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   530
-   ScaleMode       =   0  'User
+   ScaleMode       =   3  'Pixel
    ScaleWidth      =   461
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
@@ -81,6 +81,13 @@ Begin VB.Form frmBancoObj
       _ExtentX        =   4339
       _ExtentY        =   5900
    End
+   Begin VB.Image imgGoToAccountBank 
+      Height          =   525
+      Left            =   5400
+      Tag             =   "0"
+      Top             =   270
+      Width           =   1230
+   End
    Begin VB.Label lblUserGld 
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
@@ -140,7 +147,7 @@ Begin VB.Form frmBancoObj
       Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
-      Caption         =   "MinDef & MaxDef"
+      Caption         =   "ItemDescription"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -151,13 +158,13 @@ Begin VB.Form frmBancoObj
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   795
+      Height          =   915
       Index           =   1
-      Left            =   2040
+      Left            =   1995
       TabIndex        =   1
       Top             =   5880
       Visible         =   0   'False
-      Width           =   2940
+      Width           =   3030
    End
    Begin VB.Label Label1 
       Alignment       =   2  'Center
@@ -242,6 +249,8 @@ Private cBotonDepositarOro As clsGraphicalButton
 
 Private cButtonWhitdrawItem As clsGraphicalButton
 Private cButtonDepositItem As clsGraphicalButton
+
+Private cButtonGoToBankAccount As clsGraphicalButton
 
 Private cBotonCerrar As clsGraphicalButton
 
@@ -419,20 +428,23 @@ On Error GoTo ErrHandler
     Set cButtonDepositItem = New clsGraphicalButton
     Set cButtonWhitdrawItem = New clsGraphicalButton
     
+    Set cButtonGoToBankAccount = New clsGraphicalButton
+    
     Set LastButtonPressed = New clsGraphicalButton
+
 
 
     Call cButtonDepositItem.Initialize(ImgDepositItem, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
     Call cButtonWhitdrawItem.Initialize(imgWhitdrawItem, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+    
+    Call cButtonGoToBankAccount.Initialize(imgGoToAccountBank, GrhPath & "BotonCuentaFlechaDerecha.jpg", GrhPath & "BotonCuentaFlechaDerecha.jpg", GrhPath & "BotonCuentaFlechaDerecha.jpg", Me)
+    
 
     Call cBotonDepositarOro.Initialize(imgDepositarOro, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
     Call cBotonRetirarOro.Initialize(imgRetirarOro, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", Me)
     
-    
+
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrar.jpg", GrhPath & "BotonCerrar.jpg", GrhPath & "BotonCerrar.jpg", Me)
-    
-    ImgDepositItem.MouseIcon = picMouseIcon
-    imgWhitdrawItem.MouseIcon = picMouseIcon
     
   
   Exit Sub
@@ -507,6 +519,11 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDepositItem_Click de frmBancoObj.frm")
+End Sub
+
+Private Sub imgGoToAccountBank_Click()
+    Call CerrarVentana
+    Call WriteAccBankStart(vbNullString)
 End Sub
 
 Private Sub imgRetirarOro_Click()
