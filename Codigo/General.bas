@@ -342,10 +342,6 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
     
-    ' Bosses.dat
-    frmCargando.Label1(2).Caption = "Cargando Bosses.Dat"
-    Call LoadBossData
-    
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
     Call LoadGuildQuests
@@ -387,6 +383,10 @@ On Error Resume Next
         frmCargando.Label1(2).Caption = "Cargando Mapas"
         Call LoadMapData
     End If
+    
+    ' Bosses.dat
+    frmCargando.Label1(2).Caption = "Cargando Bosses.Dat"
+    Call LoadBossData
     
     OUTDATED_VERSION = "Esta versión del juego es obsoleta, la versión correcta es la " & _
                        ULTIMAVERSION & ". La misma se encuentra disponible en www.comunidadargentum.com."

@@ -463,6 +463,8 @@ End Sub
 
 Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 
+    If MapInfo(Map).NumUsers < 1 Then Exit Sub
+
     Call Server.Broadcast(MapInfo(Map).Players, IsUrgent, Writer)
     
 End Sub

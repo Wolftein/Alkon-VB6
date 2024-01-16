@@ -3185,7 +3185,7 @@ Public Sub LoadMasteries()
         
     Dim StartingItem As String
     For Index = 1 To MasteriesQty
-    
+        
         With Masteries(Index)
             .Id = Index
             .Name = Leer.GetValue("MASTERY" & Index, "Name")

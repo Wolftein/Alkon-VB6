@@ -3696,6 +3696,8 @@ On Error GoTo ErrHandler
         '¿El target es un NPC valido?
         If .flags.TargetNpc < 1 Then Exit Sub
         
+        If UserList(UserIndex).Invent.Object(Slot).ObjIndex <= 0 Then Exit Sub
+        
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).Comercia = 0 Then
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
@@ -18092,11 +18094,6 @@ ErrHandler:
 End Function
 
 Private Sub HandleSpawnBoss(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 09/12/2016
-'Envia el nuevo nombre de perfil.
-'***************************************************
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
@@ -18108,38 +18105,26 @@ On Error GoTo ErrHandler
         
         BossId = Reader.ReadInt8()
 
-        If BossId = 0 Or BossId > UBound(BossData) Then
+        If BossId < 1 Or BossId > UBound(BossData) Then
             Call WriteConsoleMsg(UserIndex, "El boss que intentas invocar es inválido.", FontTypeNames.FONTTYPE_INFO)
             Call LogGM(.Name, "Intento invocar al boss inválido número:" & BossId)
             Exit Sub
         End If
         
-        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            If BossData(BossId).Alive = False Then
-                Call LogGM(.Name, "Invocó al boss número:" & BossId)
-                
-                BossData(BossId).Alive = True
-                BossNpcIndex = SpawnNpc(BossData(BossId).NpcIndex, BossData(BossId).SpawnPos, False, False)
-                
-                BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
-                ' Send the Shake effect to the users located in the map where the boss should spawn.
-                Call SendData(toMap, BossData(BossId).SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears, BossText))
-                
-                ' Send the Shake effect to the users in the maps where the NPCs should be killed
-                For J = 0 To UBound(BossData(BossId).Maps)
-                    If BossData(BossId).SpawnPos.Map <> BossData(BossId).Maps(J) Then
-                        Call SendData(toMap, BossData(BossId).Maps(J), PrepareStartEffect(0, BossText))
+        ' Only Admins
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then
+            Exit Sub
                     End If
-                Next J
     
-                Npclist(BossNpcIndex).flags.Boss = BossId
-                BossData(BossId).CurAmount = 0
-                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossId).NpcIndex).Name & " ha sido invocado.", FontTypeNames.FONTTYPE_INFO)
-            Else
+        If BossData(BossId).Alive Then
                 Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossId).NpcIndex).Name & " se encuentra vivo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
-        End If
+        
+        Call modBosses.SpawnBoss(BossId)
+            
+        Call LogGM(.Name, "Invocó al boss número:" & BossId)
+
     End With
     
     Exit Sub

@@ -4,7 +4,8 @@ Option Explicit
 
 Public Type tBossData
     NpcIndex As Integer
-    SpawnPos As WorldPos
+    SpawnPosQty As Byte
+    SpawnPos() As WorldPos
     Maps() As Integer
     Minions() As Integer
     MinAmount As Integer
@@ -12,6 +13,7 @@ Public Type tBossData
     Amount As Integer
     Alive As Boolean
     CurAmount As Integer
+    SpawnOnStartup As Boolean
 End Type
 
 Public BossData() As tBossData
@@ -19,9 +21,9 @@ Public BossData() As tBossData
 Public Sub LoadBossData()
 On Error GoTo ErrHandler
 
-    Dim I As Byte
+    Dim I As Integer
     Dim a As Byte
-    Dim NumBosses As Byte
+    Dim NumBosses As Integer
     Dim Tmp As String
     Dim TmpArray() As String
     
@@ -31,10 +33,24 @@ On Error GoTo ErrHandler
     For I = 1 To NumBosses
         With BossData(I)
             .NpcIndex = Val(GetVar(DatPath & "Bosses.dat", "Boss" & I, "NpcIndex"))
-            Tmp = GetVar(DatPath & "Bosses.dat", "Boss" & I, "SpawnPos")
-            .SpawnPos.Map = Val(ReadField(1, Tmp, Asc("-")))
-            .SpawnPos.X = Val(ReadField(2, Tmp, Asc("-")))
-            .SpawnPos.Y = Val(ReadField(3, Tmp, Asc("-")))
+            
+            .SpawnPosQty = Val(GetVar(DatPath & "Bosses.dat", "Boss" & I, "SpawnPosQty"))
+            
+            If .SpawnPosQty > 0 Then
+                ReDim .SpawnPos(1 To .SpawnPosQty)
+                                
+                For A = 1 To .SpawnPosQty
+                    Tmp = GetVar(DatPath & "Bosses.dat", "Boss" & I, "SpawnPos" & A)
+                    .SpawnPos(A).Map = Val(ReadField(1, Tmp, Asc("-")))
+                    .SpawnPos(A).X = Val(ReadField(2, Tmp, Asc("-")))
+                    .SpawnPos(A).Y = Val(ReadField(3, Tmp, Asc("-")))
+                Next A
+                
+            Else
+                Erase .SpawnPos
+            End If
+            
+            
             TmpArray = Split(GetVar(DatPath & "Bosses.dat", "Boss" & I, "Maps"), "-")
             ReDim .Maps(0 To UBound(TmpArray)) As Integer
             For a = 0 To UBound(TmpArray)
@@ -49,6 +65,12 @@ On Error GoTo ErrHandler
             .MinAmount = Val(ReadField(1, Tmp, Asc("-")))
             .MaxAmount = Val(ReadField(2, Tmp, Asc("-")))
             .Amount = RandomNumber(.MinAmount, .MaxAmount)
+            .SpawnOnStartup = CBool(Val(GetVar(DatPath & "Bosses.dat", "Boss" & I, "SpawnOnStartup")))
+            
+            If .SpawnOnStartup Then
+                Call modBosses.SpawnBoss(I)
+            End If
+            
         End With
     Next I
     
@@ -76,35 +98,16 @@ End Sub
 Public Sub CheckBossSpawn(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
     Dim I As Byte
-    Dim J As Byte
     Dim BossIndex As Byte
-    Dim BossNpcIndex As Integer
-    Dim BossText As String
     
     BossIndex = GetBossIndexFromMap(Npclist(NpcIndex).Pos.Map)
-    If BossIndex = 0 Then Exit Sub
+    If BossIndex <= 0 Then Exit Sub
     
     With BossData(BossIndex)
         For I = 0 To UBound(.Minions)
             If .Minions(I) = Npclist(NpcIndex).Numero Then
                 If .CurAmount >= .Amount Then
-                    .Alive = True
-                    BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos, False, False)
-                    
-                    BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
-                    
-                    ' Send the Shake effect to the users located in the map where the boss should spawn.
-                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears, BossText))
-                    
-                    ' Send the Shake effect to the users in the maps where the NPCs should be killed
-                    For J = 0 To UBound(.Maps)
-                        If .SpawnPos.Map <> .Maps(J) Then
-                            Call SendData(toMap, .Maps(J), PrepareStartEffect(ePresentEffect.SpawnBoss, BossText))
-                        End If
-                    Next J
-
-                    Npclist(BossNpcIndex).flags.Boss = BossIndex
-                    .CurAmount = 0
+                    Call SpawnBoss(BossIndex)
                     Exit Sub
                 Else
                     If .Alive = False Then _
@@ -119,6 +122,47 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckBossSpawn del Módulo modBosses")
+End Sub
+
+Public Sub SpawnBoss(ByVal BossIndex As Integer)
+    
+    If BossIndex > UBound(BossData) Or BossIndex < 1 Then
+        Exit Sub
+    End If
+    
+    Dim BossNpcIndex As Integer
+    Dim BossText As String
+    Dim I As Integer
+    Dim SpawnPosIndex As Byte
+    
+    With BossData(BossIndex)
+    
+        ' We can't spawn the same boss again.
+        If BossData(BossIndex).Alive = True Then Exit Sub
+        
+        ' If therre's no spawn point configured, then exit
+        If .SpawnPosQty < 1 Then Exit Sub
+        
+        SpawnPosIndex = RandomNumber(1, .SpawnPosQty)
+        
+        BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos(SpawnPosIndex), False, False)
+        
+        BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
+        
+        ' Send the Shake effect to the users located in the map where the boss should spawn.
+        Call SendData(toMap, .SpawnPos(SpawnPosIndex).Map, PrepareStartEffect(ClientPresentEffects.BossAppears, BossText))
+        
+        ' Send the Shake effect to the users in the maps where the NPCs should be killed
+        For I = 0 To UBound(.Maps)
+            Call SendData(toMap, .Maps(I), PrepareStartEffect(ePresentEffect.SpawnBoss, BossText))
+        Next I
+
+        Npclist(BossNpcIndex).flags.Boss = BossIndex
+        .Alive = True
+        
+        .CurAmount = 0
+    End With
+    
 End Sub
 
 Public Function GetBossIndexFromMap(ByVal Map As Integer) As Byte
