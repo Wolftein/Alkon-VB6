@@ -1,11 +1,10 @@
 VERSION 5.00
 Begin VB.Form frmComerciar 
-   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
-   ClientHeight    =   7290
+   ClientHeight    =   7950
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   6930
+   ClientWidth     =   6915
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    KeyPreview      =   -1  'True
@@ -13,19 +12,19 @@ Begin VB.Form frmComerciar
    MaxButton       =   0   'False
    MinButton       =   0   'False
    MousePointer    =   99  'Custom
-   ScaleHeight     =   486
-   ScaleMode       =   0  'User
-   ScaleWidth      =   462
+   ScaleHeight     =   530
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   461
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin ARGENTUM.AOPictureBox picInvNpc 
-      Height          =   3840
-      Left            =   600
-      TabIndex        =   5
-      Top             =   1965
-      Width           =   2430
-      _ExtentX        =   4286
-      _ExtentY        =   6773
+      Height          =   3345
+      Left            =   570
+      TabIndex        =   3
+      Top             =   1710
+      Width           =   2400
+      _ExtentX        =   4233
+      _ExtentY        =   5900
    End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center
@@ -42,51 +41,55 @@ Begin VB.Form frmComerciar
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   210
-      Left            =   3195
-      TabIndex        =   4
+      Left            =   3240
+      TabIndex        =   2
       Text            =   "1"
-      Top             =   6540
-      Width           =   570
+      Top             =   3390
+      Width           =   555
    End
    Begin ARGENTUM.AOPictureBox picInvUser 
-      Height          =   3840
-      Left            =   3960
-      TabIndex        =   6
-      Top             =   1965
-      Width           =   2430
-      _ExtentX        =   4286
-      _ExtentY        =   6773
+      Height          =   3345
+      Left            =   4050
+      TabIndex        =   4
+      Top             =   1710
+      Width           =   2400
+      _ExtentX        =   4233
+      _ExtentY        =   5900
    End
-   Begin VB.Image imgCross 
-      Height          =   195
-      Left            =   6195
+   Begin VB.Image imgCerrar 
+      Height          =   525
+      Left            =   2850
       MouseIcon       =   "frmComerciar.frx":0000
       MousePointer    =   99  'Custom
       Tag             =   "1"
-      Top             =   495
-      Width           =   195
+      Top             =   7140
+      Width           =   1230
    End
    Begin VB.Image imgVender 
-      Height          =   375
-      Left            =   3855
+      Height          =   270
+      Left            =   3210
       MouseIcon       =   "frmComerciar.frx":030A
       MousePointer    =   99  'Custom
+      Picture         =   "frmComerciar.frx":045C
       Tag             =   "1"
-      Top             =   6060
-      Width           =   2475
+      Top             =   3000
+      Width           =   270
    End
    Begin VB.Image imgComprar 
-      Height          =   375
-      Left            =   660
-      MouseIcon       =   "frmComerciar.frx":045C
+      Height          =   270
+      Left            =   3555
+      MouseIcon       =   "frmComerciar.frx":136F
       MousePointer    =   99  'Custom
+      Picture         =   "frmComerciar.frx":14C1
       Tag             =   "1"
-      Top             =   6060
-      Width           =   2475
+      Top             =   3000
+      Width           =   270
    End
-   Begin VB.Label Label1 
+   Begin VB.Label lblItemDescription 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
+      Caption         =   "ItemDescription"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -97,58 +100,17 @@ Begin VB.Form frmComerciar
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   2
-      Left            =   3510
-      TabIndex        =   3
-      Top             =   1335
-      Visible         =   0   'False
-      Width           =   75
-   End
-   Begin VB.Label Label1 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   3
-      Left            =   3510
-      TabIndex        =   2
-      Top             =   1050
-      Visible         =   0   'False
-      Width           =   75
-   End
-   Begin VB.Label Label1 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   1
-      Left            =   2160
+      Height          =   915
+      Left            =   1995
       TabIndex        =   1
-      Top             =   1050
-      Width           =   75
+      Top             =   5880
+      Width           =   3015
    End
-   Begin VB.Label Label1 
+   Begin VB.Label lblItemName 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
+      Caption         =   "ItemName"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -158,13 +120,12 @@ Begin VB.Form frmComerciar
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H00FFFFFF&
+      ForeColor       =   &H0080C0FF&
       Height          =   195
-      Index           =   0
-      Left            =   2160
+      Left            =   1920
       TabIndex        =   0
-      Top             =   720
-      Width           =   75
+      Top             =   5595
+      Width           =   3060
    End
 End
 Attribute VB_Name = "frmComerciar"
@@ -276,24 +237,26 @@ ErrHandler:
 End Sub
 
 Private Sub cantidad_Change()
-    If Val(cantidad.text) < 1 Then
+    If Val(cantidad.Text) < 1 Then
 On Error GoTo ErrHandler
   
-        cantidad.text = 1
+        cantidad.Text = 1
     End If
     
-    If Val(cantidad.text) > MAX_INVENTORY_OBJS Then
-        cantidad.text = MAX_INVENTORY_OBJS
+    If Val(cantidad.Text) > MAX_INVENTORY_OBJS Then
+        cantidad.Text = MAX_INVENTORY_OBJS
     End If
     
     If ClickNpcInv Then
         If InvComNpc.SelectedItem <> 0 Then
             'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
-            Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text))  'No mostramos numeros reales
+            'Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text))  'No mostramos numeros reales
+            Call InvComNpc.SelectItem(InvComNpc.SelectedItem)
         End If
     Else
         If InvComUsu.SelectedItem <> 0 Then
-            Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(InvComUsu.SelectedItem), Val(cantidad.text))  'No mostramos numeros reales
+            'Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(InvComUsu.SelectedItem), Val(cantidad.Text))  'No mostramos numeros reales
+            Call InvComUsu.SelectItem(InvComUsu.SelectedItem)
         End If
     End If
   
@@ -333,7 +296,7 @@ On Error GoTo ErrHandler
     Set dragNPCInventory = InvComUsu
     
     'Cargamos la interfase
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComercio.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComerciar.jpg")
     
     Call LoadButtons
     
@@ -349,7 +312,6 @@ Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
-    
     GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonVender = New clsGraphicalButton
@@ -358,21 +320,18 @@ On Error GoTo ErrHandler
     
     Set LastButtonPressed = New clsGraphicalButton
     
-    
-    Call cBotonVender.Initialize(imgVender, GrhPath & "BotonComercioVender.jpg", _
-                                    GrhPath & "BotonComercioVenderRollover.jpg", _
-                                    GrhPath & "BotonComercioVenderClick.jpg", Me)
+    Call cBotonVender.Initialize(imgVender, GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                    GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                    GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
 
-    Call cBotonComprar.Initialize(imgComprar, GrhPath & "BotonComercioComprar.jpg", _
-                                    GrhPath & "BotonComercioComprarRollover.jpg", _
-                                    GrhPath & "BotonComercioComprarClick.jpg", Me)
+    Call cBotonComprar.Initialize(imgComprar, GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                    GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                    GrhPath & "BotonFlechaDerecha_2.jpg", Me)
 
-    Call cBotonCruz.Initialize(imgCross, GrhPath & "BotonComercioSalir.jpg", _
-                                    GrhPath & "BotonComercioSalirRollover.jpg", _
-                                    GrhPath & "BotonComercioSalirClick.jpg", Me)
+    Call cBotonCruz.Initialize(imgCerrar, GrhPath & "BotonCerrar.jpg", _
+                                    GrhPath & "BotonCerrar.jpg", _
+                                    GrhPath & "BotonCerrar.jpg", Me)
 
-
-  
   Exit Sub
   
 ErrHandler:
@@ -443,13 +402,15 @@ On Error GoTo ErrHandler
   
     If InvComNpc.SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
+    If Not IsNumeric(cantidad.Text) Or cantidad.Text = 0 Then Exit Sub
     
     Call Engine_Audio.PlayInterface(SND_CLICK)
     
+    If InvComNpc.ObjIndex(InvComNpc.SelectedItem) <= 0 Then Exit Sub
+    
     LasActionBuy = True
-    If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text)) Then
-        Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.text))
+    If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text)) Then
+        Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.Text))
     Else
         Call AddtoRichTextBox(frmMain.RecTxt(0), "No tienes suficiente oro.", 2, 51, 223, 1, 1, , eMessageType.Info)
         Exit Sub
@@ -462,13 +423,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgComprar_Click de frmComerciar.frm")
 End Sub
 
-Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
-    If KeyCode = vbKeyEscape Then WriteCommerceEnd
-End Sub
-
-Private Sub imgCross_Click()
-On Error GoTo ErrHandler
-  
+Private Sub CerrarVentana()
     Call dragNPCInventory.Release
     Call dragUserInventory.Release
     
@@ -476,6 +431,16 @@ On Error GoTo ErrHandler
     Set dragUserInventory = Nothing
     
     Call WriteCommerceEnd
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub imgCerrar_Click()
+On Error GoTo ErrHandler
+  
+    Call CerrarVentana
   
   Exit Sub
   
@@ -489,13 +454,15 @@ On Error GoTo ErrHandler
   
     If InvComUsu.SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
+    If Not IsNumeric(cantidad.Text) Or cantidad.Text = 0 Then Exit Sub
+    
+    If InvComUsu.ObjIndex(InvComUsu.SelectedItem) <= 0 Then Exit Sub
     
     Call Engine_Audio.PlayInterface(SND_CLICK)
     
     LasActionBuy = False
 
-    Call WriteCommerceSell(InvComUsu.SelectedItem, Val(cantidad.text))
+    Call WriteCommerceSell(InvComUsu.SelectedItem, Val(cantidad.Text))
   
   Exit Sub
   
@@ -503,12 +470,16 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgVender_Click de frmComerciar.frm")
 End Sub
 
+
 Private Sub picInvNpc_Click()
     If dragNPCInventory.Dragging Then Exit Sub
 On Error GoTo ErrHandler
   
-    
     Dim ItemSlot As Byte
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    Dim ItemDescription As String
+    Dim ItemPrice As String
     
     ItemSlot = InvComNpc.SelectedItem
     If ItemSlot = 0 Then Exit Sub
@@ -516,31 +487,36 @@ On Error GoTo ErrHandler
     ClickNpcInv = True
     InvComUsu.DeselectItem
     
-    Label1(0).Caption = NPCInventory(ItemSlot).Name
-    Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(ItemSlot).Valor, Val(cantidad.text)) 'No mostramos numeros reales
-    
-    If NPCInventory(ItemSlot).Amount <> 0 Then
-    
-        Select Case NPCInventory(ItemSlot).OBJType
-            Case eObjType.otWeapon, eObjType.otTool
-                Label1(2).Caption = "Máx Golpe:" & NPCInventory(ItemSlot).MaxHit
-                Label1(3).Caption = "Mín Golpe:" & NPCInventory(ItemSlot).MinHit
-                Label1(2).Visible = True
-                Label1(3).Visible = True
-            Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
-                Label1(2).Caption = "Máx Defensa:" & NPCInventory(ItemSlot).MaxDef
-                Label1(3).Caption = "Mín Defensa:" & NPCInventory(ItemSlot).MinDef
-                Label1(2).Visible = True
-                Label1(3).Visible = True
-            Case Else
-                Label1(2).Visible = False
-                Label1(3).Visible = False
-        End Select
-    Else
-        Label1(2).Visible = False
-        Label1(3).Visible = False
+    lblItemName.Caption = NPCInventory(ItemSlot).Name
+        
+    If NPCInventory(ItemSlot).Amount <= 0 Then
+        lblItemName.Caption = ""
+        lblItemDescription.Visible = False
+        Exit Sub
     End If
-  
+    
+    ItemMinLevel = GameMetadata.Objs(NPCInventory(ItemSlot).ObjIndex).MinimumLevel
+    ItemPrice = "Precio: " & CalculateSellPrice(NPCInventory(ItemSlot).Valor, Val(cantidad.Text)) 'No mostramos numeros reales
+    
+    Select Case NPCInventory(ItemSlot).OBJType
+        Case eObjType.otWeapon, eObjType.otTool
+            ItemDescription = "Golpe Mínimo: " & NPCInventory(ItemSlot).MinHit & vbCrLf & "Golpe Máximo: " & NPCInventory(ItemSlot).MaxHit
+            ShowItemLevel = True
+        Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
+            ItemDescription = "Defensa Mínima: " & NPCInventory(ItemSlot).MinDef & vbCrLf & "Defensa Máxima: " & NPCInventory(ItemSlot).MaxDef
+            ShowItemLevel = True
+        Case Else
+            lblItemDescription.Visible = False
+    End Select
+    
+    If ShowItemLevel And ItemMinLevel > 0 Then
+        ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+    End If
+    
+    ItemDescription = ItemPrice & vbCrLf & ItemDescription
+    lblItemDescription.Caption = ItemDescription
+    lblItemDescription.Visible = True
+    
   Exit Sub
   
 ErrHandler:
@@ -554,7 +530,7 @@ End Sub
 Public Function getCount() As Long
 On Error GoTo ErrHandler
   
-    getCount = cantidad.text
+    getCount = cantidad.Text
   
   Exit Function
   
@@ -563,43 +539,53 @@ ErrHandler:
 End Function
 Private Sub picInvUser_Click()
 On Error GoTo ErrHandler
-  
-    If dragUserInventory.Dragging Then Exit Sub
-    
+      
     Dim ItemSlot As Byte
+    Dim ItemMinLevel As Byte
+    Dim ShowItemLevel As Boolean
+    Dim ItemDescription As String
+    Dim ItemPrice As String
+    
+    If dragUserInventory.Dragging Then Exit Sub
+    If InvComUsu.SelectedItem = 0 Then Exit Sub
     
     ItemSlot = InvComUsu.SelectedItem
-    
-    If ItemSlot = 0 Then Exit Sub
     
     ClickNpcInv = False
     InvComNpc.DeselectItem
     
-    Label1(0).Caption = Inventario.ItemName(ItemSlot)
-    Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(ItemSlot), Val(cantidad.text)) 'No mostramos numeros reales
+    lblItemName.Caption = Inventario.ItemName(ItemSlot)
     
-    If Inventario.Amount(ItemSlot) <> 0 Then
     
-        Select Case Inventario.OBJType(ItemSlot)
-            Case eObjType.otWeapon, eObjType.otTool
-                Label1(2).Caption = "Máx Golpe:" & Inventario.MaxHit(ItemSlot)
-                Label1(3).Caption = "Mín Golpe:" & Inventario.MinHit(ItemSlot)
-                Label1(2).Visible = True
-                Label1(3).Visible = True
-            Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
-                Label1(2).Caption = "Máx Defensa:" & Inventario.MaxDef(ItemSlot)
-                Label1(3).Caption = "Mín Defensa:" & Inventario.MinDef(ItemSlot)
-                Label1(2).Visible = True
-                Label1(3).Visible = True
-            Case Else
-                Label1(2).Visible = False
-                Label1(3).Visible = False
-        End Select
-    Else
-        Label1(2).Visible = False
-        Label1(3).Visible = False
+    If Inventario.Amount(ItemSlot) <= 0 Then
+        lblItemName.Caption = ""
+        lblItemDescription.Visible = False
+        Exit Sub
     End If
-  
+    
+        
+    ItemMinLevel = GameMetadata.Objs(Inventario.ObjIndex(ItemSlot)).MinimumLevel
+    ItemPrice = "Precio: " & CalculateSellPrice(Inventario.Valor(ItemSlot), Val(cantidad.Text)) 'No mostramos numeros reales
+    
+    Select Case Inventario.OBJType(ItemSlot)
+        Case eObjType.otWeapon, eObjType.otTool
+            ItemDescription = "Golpe Mínimo: " & Inventario.MinHit(ItemSlot) & vbCrLf & "Golpe Máximo: " & Inventario.MaxHit(ItemSlot)
+            ShowItemLevel = True
+        Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
+            ItemDescription = "Defensa Mínima: " & Inventario.MinDef(ItemSlot) & vbCrLf & "Defensa Máxima: " & Inventario.MaxDef(ItemSlot)
+            ShowItemLevel = True
+        Case Else
+            lblItemDescription.Visible = False
+    End Select
+    
+    If ShowItemLevel And ItemMinLevel > 0 Then
+        ItemDescription = ItemDescription & vbCrLf & "Nivel Mínimo: " & ItemMinLevel
+    End If
+    
+    ItemDescription = ItemPrice & vbCrLf & ItemDescription
+    lblItemDescription.Caption = ItemDescription
+    lblItemDescription.Visible = True
+    
   Exit Sub
   
 ErrHandler:
