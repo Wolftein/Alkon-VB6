@@ -122,7 +122,7 @@ Public Type tQuest
     MaxLevel As Byte
     
     RepetitionQuantity As Integer
-    Duration As Integer
+    Duration As Long
     Cooldown As Long
     MinMembers As Byte
 
