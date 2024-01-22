@@ -104,6 +104,7 @@ Begin VB.Form frmComerciar
       Left            =   1995
       TabIndex        =   1
       Top             =   5880
+      Visible         =   0   'False
       Width           =   3015
    End
    Begin VB.Label lblItemName 
@@ -125,6 +126,7 @@ Begin VB.Form frmComerciar
       Left            =   1920
       TabIndex        =   0
       Top             =   5595
+      Visible         =   0   'False
       Width           =   3060
    End
 End
@@ -482,19 +484,20 @@ On Error GoTo ErrHandler
     Dim ItemPrice As String
     
     ItemSlot = InvComNpc.SelectedItem
-    If ItemSlot = 0 Then Exit Sub
     
     ClickNpcInv = True
     InvComUsu.DeselectItem
     
-    lblItemName.Caption = NPCInventory(ItemSlot).Name
-        
-    If NPCInventory(ItemSlot).Amount <= 0 Then
+    If ItemSlot <= 0 Then
         lblItemName.Caption = ""
         lblItemDescription.Visible = False
+        InvComUsu.DeselectItem
         Exit Sub
     End If
     
+    lblItemName.Caption = NPCInventory(ItemSlot).Name
+    lblItemName.Visible = True
+            
     ItemMinLevel = GameMetadata.Objs(NPCInventory(ItemSlot).ObjIndex).MinimumLevel
     ItemPrice = "Precio: " & CalculateSellPrice(NPCInventory(ItemSlot).Valor, Val(cantidad.Text)) 'No mostramos numeros reales
     
@@ -547,23 +550,22 @@ On Error GoTo ErrHandler
     Dim ItemPrice As String
     
     If dragUserInventory.Dragging Then Exit Sub
-    If InvComUsu.SelectedItem = 0 Then Exit Sub
     
     ItemSlot = InvComUsu.SelectedItem
     
-    ClickNpcInv = False
     InvComNpc.DeselectItem
-    
-    lblItemName.Caption = Inventario.ItemName(ItemSlot)
-    
-    
-    If Inventario.Amount(ItemSlot) <= 0 Then
+    ClickNpcInv = False
+        
+    If ItemSlot <= 0 Then
         lblItemName.Caption = ""
         lblItemDescription.Visible = False
+
         Exit Sub
     End If
     
-        
+    lblItemName.Caption = Inventario.ItemName(ItemSlot)
+    lblItemName.Visible = True
+    
     ItemMinLevel = GameMetadata.Objs(Inventario.ObjIndex(ItemSlot)).MinimumLevel
     ItemPrice = "Precio: " & CalculateSellPrice(Inventario.Valor(ItemSlot), Val(cantidad.Text)) 'No mostramos numeros reales
     

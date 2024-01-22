@@ -552,6 +552,7 @@ Private Sub PicBancoInv_Click()
 On Error GoTo ErrHandler
   
     If dragBankInventory.Dragging Then Exit Sub
+    Call InvBanco(1).DeselectItem
     
     If InvBanco(0).SelectedItem <= 0 Then
         Label1(0).Caption = ""
@@ -562,7 +563,6 @@ On Error GoTo ErrHandler
     
     Dim ItemMinLevel As Byte
     Dim ShowItemLevel As Boolean
-    
     Dim ItemDescription As String
     
     With UserBancoInventory(InvBanco(0).SelectedItem)
@@ -612,6 +612,7 @@ Private Sub PicInv_Click()
 On Error GoTo ErrHandler
   
     If dragUserInventory.Dragging Then Exit Sub
+    Call InvBanco(0).DeselectItem
     
     If InvBanco(1).SelectedItem <= 0 Or InvBanco(1).SelectedItem > InvBanco(1).MaxObjs Then
         Label1(0).Caption = ""
