@@ -1386,7 +1386,7 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     
     ' Get the entities from the quadtree.
     Call Aurora_Scene.Query(MinX - 1, MinY - 1, MaxX + 1, MaxY + 1, Results)
-
+    
     Call SetAlpha(RoofAlpha, bTecho, ROOF_ALPHA_MIN, ROOF_ALPHA_MAX, ROOF_ALPHA_SPEED)
     
     For Drawable = 0 To UBound(Results)

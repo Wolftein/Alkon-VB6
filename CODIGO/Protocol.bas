@@ -176,6 +176,8 @@ Private Enum ServerPacketID
     TradeOK                 ' TRANSOK
     BankOK                  ' BANCOOK
     ChangeUserTradeSlot     ' COMUSUINV
+    ChangeUserTradeGold
+    
     Pong
     UpdateTagAndStatus
     
@@ -315,6 +317,7 @@ Private Enum ClientPacketID
     MoveSpell               'DESPHE
     MoveBank
     UserCommerceOffer       'OFRECER
+    UserCommerceOfferGold
     Online                  '/ONLINE
     Quit                    '/SALIR
     RequestAccountState     '/BALANCE
@@ -910,6 +913,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ChangeUserTradeSlot     ' COMUSUINV
             Call HandleChangeUserTradeSlot
+            
+        Case ServerPacketID.ChangeUserTradeGold
+            Call HandleChangeUserTradeGold
 
         Case ServerPacketID.Pong
             Call HandlePong
@@ -1640,9 +1646,6 @@ Private Sub HandleUserCommerceInit()
     Set InvComUsu = New clsGraphicalInventory
     Set InvOfferComUsu(0) = New clsGraphicalInventory
     Set InvOfferComUsu(1) = New clsGraphicalInventory
-    Set InvOroComUsu(0) = New clsGraphicalInventory
-    Set InvOroComUsu(1) = New clsGraphicalInventory
-    Set InvOroComUsu(2) = New clsGraphicalInventory
     
     Load frmComerciarUsu
     
@@ -1651,10 +1654,6 @@ Private Sub HandleUserCommerceInit()
     Call InvOfferComUsu(0).Initialize(frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
     
     Call InvOfferComUsu(1).Initialize(frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
-    Call InvOroComUsu(0).Initialize(frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(1).Initialize(frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(2).Initialize(frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-
 
     'Fill user inventory
     For I = 1 To MAX_INVENTORY_SLOTS
@@ -1668,16 +1667,16 @@ Private Sub HandleUserCommerceInit()
         End If
     Next I
 
+    frmComerciarUsu.LblUserGold.Caption = UserGLD
+    frmComerciarUsu.lblUserOfferedGold.Caption = 0
+    frmComerciarUsu.lblOtherUserGold.Caption = 0
+    
     ' Inventarios de oro
-    Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
-    Call InvOroComUsu(1).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
-    Call InvOroComUsu(2).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
-
 
     'Set state and show form
     Comerciando = True
     Call frmComerciarUsu.Show(vbModeless, frmMain)
-
+    
 End Sub
 
 ''
@@ -1691,9 +1690,6 @@ Private Sub HandleUserCommerceEnd()
 '***************************************************
 
     Set InvComUsu = Nothing
-    Set InvOroComUsu(0) = Nothing
-    Set InvOroComUsu(1) = Nothing
-    Set InvOroComUsu(2) = Nothing
     Set InvOfferComUsu(0) = Nothing
     Set InvOfferComUsu(1) = Nothing
     
@@ -1706,18 +1702,8 @@ End Sub
 ''
 ' Handles the UserOfferConfirm message.
 Private Sub HandleUserOfferConfirm()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 14/12/2009
-'
-'***************************************************
 
-    With frmComerciarUsu
-        ' Now he can accept the offer or reject it
-        .HabilitarAceptarRechazar True
-        
-        .PrintCommerceMsg TradingUserName & " ha confirmado su oferta!", FontTypeNames.FONTTYPE_CONSE
-    End With
+    Call frmComerciarUsu.UserConfirmedOffer
 
 End Sub
 
@@ -3384,7 +3370,7 @@ Private Sub HandleCancelOfferItem()
     
     ' Si era el único ítem de la oferta, no puede confirmarla
     If Not frmComerciarUsu.HasAnyItem(InvOfferComUsu(0)) And _
-        Not frmComerciarUsu.HasAnyItem(InvOroComUsu(1)) Then Call frmComerciarUsu.HabilitarConfirmar(False)
+        frmComerciarUsu.GetOtherPlayerOfferedGold() <= 0 Then Call frmComerciarUsu.HabilitarConfirmar(False)
     
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
         Call frmComerciarUsu.PrintCommerceMsg("¡No puedes comerciar ese objeto!", FontTypeNames.FONTTYPE_INFO)
@@ -4099,6 +4085,15 @@ Private Sub HandleBankOK()
 
 End Sub
 
+Public Sub HandleChangeUserTradeGold()
+    Dim Amount As Long
+    Amount = Reader.ReadInt32
+    
+    Call frmComerciarUsu.SetOtherPlayerOfferedGold(Amount)
+    Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
+
+End Sub
+
 ''
 ' Handles the ChangeUserTradeSlot message.
 
@@ -4122,12 +4117,11 @@ Private Sub HandleChangeUserTradeSlot()
     CanUse = Reader.ReadBool
     
     Dim tempInventory As clsGraphicalInventory
-    If OfferSlot = GOLD_OFFER_SLOT Then
-        OfferSlot = 1
-        Set tempInventory = InvOroComUsu(2)
-    Else
-        Set tempInventory = InvOfferComUsu(1)
-    End If
+    
+    Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
+    
+    
+    Set tempInventory = InvOfferComUsu(1)
     
     ' The user removed the last item from this slot, so the ObjIndex will be 0
     If ObjIndex <= 0 Then
@@ -4149,8 +4143,6 @@ Private Sub HandleChangeUserTradeSlot()
         End With
     End If
     
-    Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
-
 End Sub
 
 ''
@@ -6353,6 +6345,31 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteInt8(OfferSlot)
+    
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceOffer de Protocol.bas")
+End Sub
+
+''
+' Writes the "WriteUserCommerceOfferGold" message to the outgoing data buffer.
+'
+' @param    amount Number of items to offer.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteUserCommerceOfferGold(ByVal Amount As Long)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Writes the "UserCommerceOffer" message to the outgoing data buffer
+'***************************************************
+On Error GoTo ErrHandler
+  
+        Call Writer.WriteInt8(ClientPacketID.UserCommerceOfferGold)
+        Call Writer.WriteInt32(Amount)
     
     Call modNetwork.Send(False)
     

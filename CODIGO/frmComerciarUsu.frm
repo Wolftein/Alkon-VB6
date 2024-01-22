@@ -19,48 +19,21 @@ Begin VB.Form frmComerciarUsu
    StartUpPosition =   1  'CenterOwner
    Begin ARGENTUM.AOPictureBox picInvOfertaOtro 
       Height          =   2880
-      Left            =   6975
-      TabIndex        =   8
-      Top             =   5040
+      Left            =   6960
+      TabIndex        =   5
+      Top             =   4695
       Width           =   2400
       _ExtentX        =   4233
       _ExtentY        =   5080
    End
-   Begin ARGENTUM.AOPictureBox picInvOroOfertaOtro 
-      Height          =   480
-      Left            =   5610
-      TabIndex        =   7
-      Top             =   5040
-      Width           =   960
-      _ExtentX        =   1693
-      _ExtentY        =   847
-   End
    Begin ARGENTUM.AOPictureBox picInvOfertaProp 
       Height          =   2880
       Left            =   6960
-      TabIndex        =   6
-      Top             =   930
+      TabIndex        =   4
+      Top             =   945
       Width           =   2430
       _ExtentX        =   4286
       _ExtentY        =   5080
-   End
-   Begin ARGENTUM.AOPictureBox picInvOroOfertaProp 
-      Height          =   510
-      Left            =   5610
-      TabIndex        =   5
-      Top             =   930
-      Width           =   990
-      _ExtentX        =   1746
-      _ExtentY        =   900
-   End
-   Begin ARGENTUM.AOPictureBox picInvOroProp 
-      Height          =   510
-      Left            =   3450
-      TabIndex        =   4
-      Top             =   930
-      Width           =   990
-      _ExtentX        =   1746
-      _ExtentY        =   900
    End
    Begin ARGENTUM.AOPictureBox picInvComercio 
       Height          =   2880
@@ -72,6 +45,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   5080
    End
    Begin VB.TextBox txtAgregar 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -85,11 +59,11 @@ Begin VB.Form frmComerciarUsu
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   270
-      Left            =   4500
+      Left            =   4410
       TabIndex        =   1
       Text            =   "1"
-      Top             =   2295
-      Width           =   1035
+      Top             =   2385
+      Width           =   1140
    End
    Begin VB.TextBox SendTxt 
       BackColor       =   &H00000000&
@@ -105,31 +79,33 @@ Begin VB.Form frmComerciarUsu
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   495
+      Left            =   480
       MaxLength       =   160
       MultiLine       =   -1  'True
       TabIndex        =   0
       TabStop         =   0   'False
       ToolTipText     =   "Chat"
-      Top             =   7965
-      Width           =   6060
+      Top             =   7350
+      Width           =   5790
    End
    Begin RichTextLib.RichTextBox CommerceConsole 
-      Height          =   1620
-      Left            =   495
+      Height          =   1575
+      Left            =   480
       TabIndex        =   2
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
-      Top             =   6030
-      Width           =   6075
-      _ExtentX        =   10716
-      _ExtentY        =   2858
+      Top             =   5400
+      Width           =   6045
+      _ExtentX        =   10663
+      _ExtentY        =   2778
       _Version        =   393217
       BackColor       =   0
+      BorderStyle     =   0
       Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
+      Appearance      =   0
       TextRTF         =   $"frmComerciarUsu.frx":0000
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
@@ -141,45 +117,124 @@ Begin VB.Form frmComerciarUsu
          Strikethrough   =   0   'False
       EndProperty
    End
-   Begin VB.Image imgCancelar 
-      Height          =   360
-      Left            =   480
-      Tag             =   "1"
-      Top             =   4680
+   Begin VB.Image imgSendMessage 
+      Height          =   270
+      Left            =   6270
+      Top             =   7350
+      Width           =   270
+   End
+   Begin VB.Image imgWhitdrawGold 
+      Height          =   270
+      Left            =   6000
+      Top             =   975
+      Width           =   270
+   End
+   Begin VB.Image imgAddGold 
+      Height          =   270
+      Left            =   3735
+      Top             =   975
+      Width           =   270
+   End
+   Begin VB.Label lblOtherUserGold 
+      BackStyle       =   0  'Transparent
+      Caption         =   "100000"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H000080FF&
+      Height          =   255
+      Left            =   7800
+      TabIndex        =   8
+      Top             =   7770
+      Width           =   1575
+   End
+   Begin VB.Label lblUserOfferedGold 
+      Alignment       =   1  'Right Justify
+      BackStyle       =   0  'Transparent
+      Caption         =   "100000"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H000080FF&
+      Height          =   255
+      Left            =   5160
+      TabIndex        =   7
+      Top             =   1320
       Width           =   1455
+   End
+   Begin VB.Label lblUserGold 
+      BackStyle       =   0  'Transparent
+      Caption         =   "100000"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H000080FF&
+      Height          =   255
+      Left            =   3480
+      TabIndex        =   6
+      Top             =   1320
+      Width           =   1455
+   End
+   Begin VB.Image imgCancelar 
+      Height          =   585
+      Left            =   3330
+      Tag             =   "1"
+      Top             =   7920
+      Width           =   1215
    End
    Begin VB.Image imgRechazar 
-      Height          =   360
-      Left            =   8220
+      Height          =   585
+      Left            =   3600
       Tag             =   "2"
-      Top             =   8160
-      Width           =   1455
+      Top             =   3120
+      Visible         =   0   'False
+      Width           =   1215
    End
    Begin VB.Image imgConfirmar 
-      Height          =   360
-      Left            =   7440
+      Height          =   585
+      Left            =   4920
       Tag             =   "2"
-      Top             =   4080
-      Width           =   1455
+      Top             =   3120
+      Visible         =   0   'False
+      Width           =   1215
    End
    Begin VB.Image imgAceptar 
-      Height          =   360
-      Left            =   6750
+      Height          =   585
+      Left            =   5055
       Tag             =   "2"
-      Top             =   8160
-      Width           =   1455
+      Top             =   7920
+      Visible         =   0   'False
+      Width           =   1215
    End
    Begin VB.Image imgAgregar 
-      Height          =   255
-      Left            =   4920
-      Top             =   1920
-      Width           =   255
+      Height          =   270
+      Left            =   3375
+      Top             =   2400
+      Width           =   270
    End
    Begin VB.Image imgQuitar 
-      Height          =   255
-      Left            =   4920
-      Top             =   2760
-      Width           =   255
+      Height          =   270
+      Left            =   6375
+      Top             =   2370
+      Width           =   270
    End
 End
 Attribute VB_Name = "frmComerciarUsu"
@@ -214,6 +269,12 @@ Private cBotonAceptar As clsGraphicalButton
 Private cBotonCancelar As clsGraphicalButton
 Private cBotonRechazar As clsGraphicalButton
 Private cBotonConfirmar As clsGraphicalButton
+Private cButtonAddGold As clsGraphicalButton
+Private cButtonWhitdrawGold As clsGraphicalButton
+Private cButtonSendMessage As clsGraphicalButton
+Private cButtonAddItem As clsGraphicalButton
+Private cButtonWhitdrawItem As clsGraphicalButton
+
 Public LastButtonPressed As clsGraphicalButton
 
 Private sCommerceChat As String
@@ -228,6 +289,8 @@ Attribute dragConfirmToUsrUsr.VB_VarHelpID = -1
 Private WithEvents dragConfirmToUsrGold As clsGraphicalInventory
 Attribute dragConfirmToUsrGold.VB_VarHelpID = -1
 
+Private OfferedGold As Double
+Private OtherPlayerOfferedGold As Double
 
 Private Sub CancelAllDrags()
 On Error GoTo ErrHandler
@@ -235,9 +298,6 @@ On Error GoTo ErrHandler
     'InvComUsu.DragFinish
     'InvOfferComUsu(0).DragFinish
     'InvOfferComUsu(1).DragFinish
-    'InvOroComUsu(0).DragFinish
-    'InvOroComUsu(1).DragFinish
-    
   
   Exit Sub
   
@@ -254,8 +314,7 @@ On Error GoTo ErrHandler
     Call InvOfferComUsu(0).DeselectItem
         Call imgAgregar_Click
     End If
-    
-  
+
   Exit Sub
   
 ErrHandler:
@@ -340,7 +399,9 @@ On Error GoTo ErrHandler
     If Not cBotonAceptar.IsEnabled Then Exit Sub  ' Deshabilitado
     
     Call WriteUserCommerceOk
-    HabilitarAceptarRechazar False
+    Call HabilitarAceptarRechazar(False)
+    
+    Call PrintCommerceMsg("Aceptaste la oferta. Espera a que la otra parte haga lo mismo.", FontTypeNames.FONTTYPE_GUILD)
     
   
   Exit Sub
@@ -348,6 +409,72 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmComerciarUsu.frm")
 End Sub
+
+Private Sub imgWhitdrawGold_Click()
+    On Error GoTo ErrHandler
+    Dim Amount As Long
+    
+    Amount = Val(txtAgregar.Text)
+    
+    If Amount <= 0 Or OfferedGold <= 0 Then Exit Sub
+    
+    If Amount > OfferedGold Then Amount = OfferedGold
+    
+    Amount = Amount
+    
+    OfferedGold = OfferedGold - Amount
+
+    ' Le aviso al otro de mi cambio de oferta
+    Call WriteUserCommerceOfferGold(Amount * -1)
+    
+    lblUserOfferedGold.Caption = OfferedGold
+    LblUserGold.Caption = Val(LblUserGold.Caption) + Amount
+    
+    If Not HasAnyItem(InvOfferComUsu(0)) And OfferedGold <= 0 Then HabilitarConfirmar (False)
+    
+    Call PrintCommerceMsg("Retiraste " & Amount & " moneda" & IIf(Amount = 1, "", "s") & " de oro de tu oferta.", FontTypeNames.FONTTYPE_GUILD)
+
+
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgWhitdrawGold_Click de frmComerciarUsu.frm")
+End Sub
+
+Private Sub imgAddGold_Click()
+On Error GoTo ErrHandler
+    Dim Amount As Long
+    
+    Amount = Val(txtAgregar.Text)
+    
+    If (Amount + OfferedGold) > UserGLD Then
+        Call PrintCommerceMsg("¡No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
+        Exit Sub
+    End If
+    
+    If Amount <= 0 Then Exit Sub
+    
+    OfferedGold = OfferedGold + Amount
+
+    ' Le aviso al otro de mi cambio de oferta
+    Call WriteUserCommerceOfferGold(Amount)
+    
+    lblUserOfferedGold.Caption = OfferedGold
+    LblUserGold.Caption = Val(LblUserGold.Caption) - Amount
+    
+    Call HabilitarConfirmar(True)
+    
+    Call PrintCommerceMsg("Agregaste " & Amount & " moneda" & IIf(Amount = 1, "", "s") & " de oro a tu oferta.", FontTypeNames.FONTTYPE_GUILD)
+
+
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAddGold_Click de frmComerciarUsu.frm")
+End Sub
+
+Private Sub imgSendMessage_Click()
+    Call SendChatText(sCommerceChat)
+End Sub
+
 
 Private Sub imgAgregar_Click()
    
@@ -367,24 +494,7 @@ On Error GoTo ErrHandler
     Dim InvSlot As Byte
         
     With InvComUsu
-        If .SelectedItem = FLAGORO Then
-            If Val(txtAgregar.text) > InvOroComUsu(0).Amount(1) Then
-                Call PrintCommerceMsg("¡No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
-                Exit Sub
-            End If
-            
-            Amount = InvOroComUsu(1).Amount(1) + Val(txtAgregar.text)
-    
-            ' Le aviso al otro de mi cambio de oferta
-            Call WriteUserCommerceOffer(FLAGORO, Val(txtAgregar.text), GOLD_OFFER_SLOT)
-            
-            ' Actualizo los inventarios
-            Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Val(txtAgregar.text))
-            Call InvOroComUsu(1).ChangeSlotItemAmount(1, Amount)
-            
-            Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.text) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
-            
-        ElseIf .SelectedItem > 0 Then
+        If .SelectedItem > 0 Then
              If Val(txtAgregar.text) > .Amount(.SelectedItem) Then
                 Call PrintCommerceMsg("¡No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
@@ -443,7 +553,9 @@ On Error GoTo ErrHandler
     HabilitarConfirmar False
     imgAgregar.Visible = False
     imgQuitar.Visible = False
+    imgAddGold.Visible = False
     txtAgregar.Enabled = False
+    
     
     Call PrintCommerceMsg("¡Has confirmado tu oferta! Ya no puedes cambiarla.", FontTypeNames.FONTTYPE_CONSE)
     Call WriteUserCommerceConfirm
@@ -453,6 +565,8 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgConfirmar_Click de frmComerciarUsu.frm")
 End Sub
+
+
 
 Private Sub imgQuitar_Click()
 On Error GoTo ErrHandler
@@ -468,56 +582,38 @@ On Error GoTo ErrHandler
     ' Numero invalido
     If Not IsNumeric(txtAgregar.text) Then Exit Sub
 
-    ' Comparar con el inventario para distribuir los items
-    If InvOfferComUsu(0).SelectedItem = FLAGORO Then
-        Amount = IIf(Val(txtAgregar.text) > InvOroComUsu(1).Amount(1), InvOroComUsu(1).Amount(1), Val(txtAgregar.text))
-        ' Estoy quitando, paso un valor negativo
-        Amount = Amount * (-1)
-        
-        ' No tiene sentido que se quiten 0 unidades
-        If Amount <> 0 Then
-            ' Le aviso al otro de mi cambio de oferta
-            Call WriteUserCommerceOffer(FLAGORO, Amount, GOLD_OFFER_SLOT)
-            
-            ' Actualizo los inventarios
-            Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Amount)
-            Call InvOroComUsu(1).ChangeSlotItemAmount(1, InvOroComUsu(1).Amount(1) + Amount)
-        
-            Call PrintCommerceMsg("¡¡Quitaste " & Amount * (-1) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
-        End If
-    Else
-        Amount = IIf(Val(txtAgregar.text) > InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), _
-                    InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), Val(txtAgregar.text))
-        ' Estoy quitando, paso un valor negativo
-        Amount = Amount * (-1)
-        
-        ' No tiene sentido que se quiten 0 unidades
-        If Amount <> 0 Then
-            With InvOfferComUsu(0)
-                
-                Call PrintCommerceMsg("¡¡Quitaste " & Amount * (-1) & " " & .ItemName(.SelectedItem) & " de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+    Amount = IIf(Val(txtAgregar.Text) > InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), _
+                InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), Val(txtAgregar.Text))
+    ' Estoy quitando, paso un valor negativo
+    Amount = Amount * (-1)
     
-                ' Le aviso al otro de mi cambio de oferta
-                Call WriteUserCommerceOffer(0, Amount, .SelectedItem)
+    ' No tiene sentido que se quiten 0 unidades
+    If Amount <> 0 Then
+        With InvOfferComUsu(0)
             
-                ' Actualizo el inventario general
-                Call UpdateInvCom(.ObjIndex(.SelectedItem), Abs(Amount))
-                 
-                 ' Actualizo el inventario de oferta
-                 If .Amount(.SelectedItem) + Amount = 0 Then
-                     ' Borro el item
-                     Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
-                 Else
-                     ' Le resto la cantidad deseada
-                     Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) + Amount)
-                 End If
-            End With
-        End If
+            Call PrintCommerceMsg("¡¡Quitaste " & Amount * (-1) & " " & .ItemName(.SelectedItem) & " de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+
+            ' Le aviso al otro de mi cambio de oferta
+            Call WriteUserCommerceOffer(0, Amount, .SelectedItem)
+        
+            ' Actualizo el inventario general
+            Call UpdateInvCom(.ObjIndex(.SelectedItem), Abs(Amount))
+             
+             ' Actualizo el inventario de oferta
+             If .Amount(.SelectedItem) + Amount = 0 Then
+                 ' Borro el item
+                 Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
+             Else
+                 ' Le resto la cantidad deseada
+                 Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) + Amount)
+             End If
+        End With
     End If
+
     
     ' Si quito todos los items de la oferta, no puede confirmarla
     If Not HasAnyItem(InvOfferComUsu(0)) And _
-       Not HasAnyItem(InvOroComUsu(1)) Then HabilitarConfirmar (False)
+       OfferedGold <= 0 Then HabilitarConfirmar (False)
   
   Exit Sub
   
@@ -542,6 +638,9 @@ Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
 On Error GoTo ErrHandler
   
+    OfferedGold = 0
+    OtherPlayerOfferedGold = 0
+    
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -550,12 +649,6 @@ On Error GoTo ErrHandler
     
     Set InvOfferComUsu(0).dropInventory = InvComUsu
     Set dragConfirmToUsrUsr = InvOfferComUsu(0)
-    
-    Set InvOroComUsu(0).dropInventory = InvOroComUsu(1)
-    Set dragUsrGoldToConfirm = InvOroComUsu(0)
-    
-    Set InvOroComUsu(1).dropInventory = InvOroComUsu(0)
-    Set dragConfirmToUsrGold = InvOroComUsu(1)
         
     Call LoadControls
     
@@ -585,27 +678,53 @@ On Error GoTo ErrHandler
     Set cBotonConfirmar = New clsGraphicalButton
     Set cBotonRechazar = New clsGraphicalButton
     Set cBotonCancelar = New clsGraphicalButton
+    Set cButtonAddGold = New clsGraphicalButton
+    Set cButtonWhitdrawGold = New clsGraphicalButton
+    Set cButtonSendMessage = New clsGraphicalButton
+    Set cButtonAddItem = New clsGraphicalButton
+    Set cButtonWhitdrawItem = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarComUsu.jpg", _
-                                        GrhPath & "BotonAceptarRolloverComUsu.jpg", _
-                                        GrhPath & "BotonAceptarClickComUsu.jpg", Me, _
-                                        GrhPath & "BotonAceptarGrisComUsu.jpg", True)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptar.jpg", _
+                                        GrhPath & "BotonAceptar.jpg", _
+                                        GrhPath & "BotonAceptar.jpg", Me, _
+                                        GrhPath & "BotonAceptar.jpg", True)
                                     
-    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonConfirmarComUsu.jpg", _
-                                        GrhPath & "BotonConfirmarRolloverComUsu.jpg", _
-                                        GrhPath & "BotonConfirmarClickComUsu.jpg", Me, _
-                                        GrhPath & "BotonConfirmarGrisComUsu.jpg", True)
+    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonConfirmar.jpg", _
+                                        GrhPath & "BotonConfirmar.jpg", _
+                                        GrhPath & "BotonConfirmar.jpg", Me, _
+                                        GrhPath & "BotonConfirmar.jpg", True)
                                         
-    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazarComUsu.jpg", _
-                                        GrhPath & "BotonRechazarRolloverComUsu.jpg", _
-                                        GrhPath & "BotonRechazarClickComUsu.jpg", Me, _
-                                        GrhPath & "BotonRechazarGrisComUsu.jpg", True)
+    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazar.jpg", _
+                                        GrhPath & "BotonRechazar.jpg", _
+                                        GrhPath & "BotonRechazar.jpg", Me, _
+                                        GrhPath & "BotonRechazar.jpg", True)
                                         
-    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonCancelarComUsu.jpg", _
-                                        GrhPath & "BotonCancelarRolloverComUsu.jpg", _
-                                        GrhPath & "BotonCancelarClickComUsu.jpg", Me)
+    Call cBotonCancelar.Initialize(ImgCancelar, GrhPath & "BotonCancelar.jpg", _
+                                        GrhPath & "BotonCancelar.jpg", _
+                                        GrhPath & "BotonCancelar.jpg", Me)
+                                        
+    Call cButtonAddGold.Initialize(imgAddGold, GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+                                        
+                                        
+    Call cButtonWhitdrawGold.Initialize(imgWhitdrawGold, GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                        GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                        GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
+                                        
+    Call cButtonSendMessage.Initialize(imgSendMessage, GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+                                        
+    Call cButtonAddItem.Initialize(imgAgregar, GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                        GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+                                        
+    Call cButtonWhitdrawItem.Initialize(imgQuitar, GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                        GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                        GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
     
   
   Exit Sub
@@ -618,9 +737,9 @@ Private Sub Form_LostFocus()
     Me.SetFocus
 End Sub
 
-
-Private Sub picInvComercio_Click()
-    Call InvOroComUsu(0).DeselectItem
+Public Sub UserConfirmedOffer()
+    Call HabilitarAceptarRechazar(True)
+    Call PrintCommerceMsg(TradingUserName & " ha confirmado su oferta!", FontTypeNames.FONTTYPE_CONSE)
 End Sub
 
 Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -631,32 +750,8 @@ Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, X As
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub picInvOfertaProp_Click()
-    InvOroComUsu(1).DeselectItem
-End Sub
-
 Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
-End Sub
-
-Private Sub picInvOroOfertaOtro_Click()
-    ' No se puede seleccionar el oro que oferta el otro :P
-On Error GoTo ErrHandler
-  
-    InvOroComUsu(2).DeselectItem
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInvOroOfertaOtro_Click de frmComerciarUsu.frm")
-End Sub
-
-Private Sub picInvOroOfertaProp_Click()
-    InvOfferComUsu(0).SelectGold
-End Sub
-
-Private Sub picInvOroProp_Click()
-    InvComUsu.SelectGold
 End Sub
 
 Private Sub SendTxt_Change()
@@ -707,10 +802,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
 On Error GoTo ErrHandler
   
     If KeyCode = vbKeyReturn Then
-        If LenB(sCommerceChat) <> 0 Then Call WriteCommerceChat(sCommerceChat)
+        Call SendChatText(sCommerceChat)
         
-        sCommerceChat = ""
-        SendTxt.text = ""
         KeyCode = 0
     End If
   
@@ -718,6 +811,14 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmComerciarUsu.frm")
+End Sub
+
+
+Public Sub SendChatText(ByRef Text As String)
+    If LenB(Text) <> 0 Then Call WriteCommerceChat(Text)
+    
+    sCommerceChat = ""
+    SendTxt.Text = ""
 End Sub
 
 Private Sub txtAgregar_Change()
@@ -881,6 +982,7 @@ End Function
 Public Sub HabilitarConfirmar(ByVal Habilitar As Boolean)
 On Error GoTo ErrHandler
   
+    imgConfirmar.Visible = Habilitar
     Call cBotonConfirmar.EnableButton(Habilitar)
   
   Exit Sub
@@ -892,6 +994,8 @@ End Sub
 Public Sub HabilitarAceptarRechazar(ByVal Habilitar As Boolean)
 On Error GoTo ErrHandler
   
+    imgAceptar.Visible = Habilitar
+    imgRechazar.Visible = Habilitar
     Call cBotonAceptar.EnableButton(Habilitar)
     Call cBotonRechazar.EnableButton(Habilitar)
   
@@ -906,6 +1010,7 @@ End Sub
 
 Private Sub CloseWindow()
 On Error GoTo ErrHandler
+    
     Call WriteUserCommerceEnd
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
@@ -916,3 +1021,12 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmComerciarUsu.frm")
 End Sub
 
+Public Function GetOtherPlayerOfferedGold() As Double
+    GetOtherPlayerOfferedGold = OtherPlayerOfferedGold
+End Function
+
+Public Sub SetOtherPlayerOfferedGold(ByVal gold As Double)
+    OtherPlayerOfferedGold = gold
+    
+    lblOtherUserGold.Caption = OtherPlayerOfferedGold
+End Sub
