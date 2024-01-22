@@ -136,6 +136,7 @@ Private Enum ServerPacketID
     TradeOK                 ' TRANSOK
     BankOK                  ' BANCOOK
     ChangeUserTradeSlot     ' COMUSUINV
+    ChangeUserTradeGold
     Pong
     UpdateTagAndStatus
     
@@ -272,6 +273,7 @@ Private Enum ClientPacketID
     MoveSpell               'DESPHE
     MoveBank
     UserCommerceOffer       'OFRECER
+    UserCommerceOfferGold
     Online                  '/ONLINE
     Quit                    '/SALIR
     RequestAccountState     '/BALANCE
@@ -654,6 +656,9 @@ On Error Resume Next
         
         Case ClientPacketID.UserCommerceOffer       'OFRECER
             Call HandleUserCommerceOffer(UserIndex)
+                  
+        Case ClientPacketID.UserCommerceOfferGold
+            Call HandleUserCommerceOfferGold(UserIndex)
                   
         Case ClientPacketID.Online                  '/ONLINE
             Call HandleOnline(UserIndex)
@@ -3908,6 +3913,49 @@ ErrHandler:
 End Sub
 
 ''
+' Handles the "HandleUserCommerceOfferGold" message.
+'
+' @param    userIndex The index of the user sending the message.
+Private Sub HandleUserCommerceOfferGold(ByVal UserIndex As Integer)
+    Dim Amount As Long
+    Dim tUser As Integer
+    
+    Amount = Reader.ReadInt32()
+    
+    'Get the other player
+    tUser = getTradingUser(UserIndex)
+    
+    With UserList(UserIndex)
+    
+        ' We shouldn't be receiving an offer after the user has confirmed it's previous one
+        If .ComUsu.Confirmo = True Then
+            ' Finish the trade
+            Call FinComerciarUsu(UserIndex)
+            Call FinComerciarUsu(tUser)
+            Exit Sub
+        End If
+        
+        
+        ' Can't offer more than he has
+        If Amount > (.Stats.GLD - .ComUsu.GoldAmount) Then
+            Call WriteCommerceChat(UserIndex, "No tienes esa cantidad de oro para agregar a la oferta.", FontTypeNames.FONTTYPE_TALK)
+            Exit Sub
+        End If
+    
+        If Amount < 0 Then
+            If Abs(Amount) > .ComUsu.GoldAmount Then
+                Amount = .ComUsu.GoldAmount * (-1)
+            End If
+        End If
+    
+    End With
+    Call AgregarOferta(UserIndex, 0, 0, Amount, True)
+
+    Call EnviarOfertaOro(tUser)
+    
+End Sub
+
+''
 ' Handles the "UserCommerceOffer" message.
 '
 ' @param    userIndex The index of the user sending the message.
@@ -3957,25 +4005,6 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
         ' Can be negative if substracted from the offer, but never 0.
         If Amount = 0 Then Exit Sub
 
-        'Has he got enough??
-        If Slot = FLAGORO Then
-
-            ' Can't offer more than he has
-            If Amount > .Stats.GLD - .ComUsu.GoldAmount Then
-
-                Call WriteCommerceChat(UserIndex, "No tienes esa cantidad de oro para agregar a la oferta.", FontTypeNames.FONTTYPE_TALK)
-
-                Exit Sub
-            End If
-
-            If Amount < 0 Then
-                If Abs(Amount) > .ComUsu.GoldAmount Then
-
-                    Amount = .ComUsu.GoldAmount * (-1)
-
-                End If
-            End If
-        Else
             'If modifing a filled offerSlot, we already got the objIndex, then we don't need to know it
             If Slot <> 0 Then ObjIndex = .Invent.Object(Slot).ObjIndex
 
@@ -4031,8 +4060,6 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
                 
             End If
            
-
-        End If
 
         Call AgregarOferta(UserIndex, OfferSlot, ObjIndex, Amount, Slot = FLAGORO)
 
@@ -14213,6 +14240,21 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
         Call Writer.WriteInt16(ObjIndex)
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteBool(CanUse)
+        
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
+''
+' Writes the "WriteChangeUserTradeGold" message to the given user's outgoing data buffer.
+'
+' @param    UserIndex User to which the message is intended.
+' @param    Amount The number of objects offered.
+Public Sub WriteChangeUserTradeGold(ByVal UserIndex As Integer, ByVal Amount As Long)
+    
+    Call Writer.WriteInt8(ServerPacketID.ChangeUserTradeGold)
+    
+    Call Writer.WriteInt32(Amount)
         
     Call SendData(ToUser, UserIndex, vbNullString)
     

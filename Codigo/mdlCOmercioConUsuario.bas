@@ -22,7 +22,7 @@ Attribute VB_Name = "mdlCOmercioConUsuario"
 '[Alejo]
 Option Explicit
 
-Public Const MAX_OFFER_SLOTS As Integer = 20
+Public Const MAX_OFFER_SLOTS As Integer = 30
 Public Const GOLD_OFFER_SLOT As Integer = MAX_OFFER_SLOTS + 1
 
 Public Type tCOmercioUsuario
@@ -92,6 +92,26 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     Exit Sub
 ErrHandler:
         Call LogError("Error en IniciarComercioConUsuario: " & Err.Description)
+End Sub
+
+Public Sub EnviarOfertaOro(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Unkown
+'Last Modification: 25/11/2009
+'Sends the offer change to the other trading user
+'25/11/2009: ZaMa - Implementado nuevo sistema de comercio con ofertas variables.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim OtherUserIndex As Integer
+    
+    OtherUserIndex = getTradingUser(UserIndex)
+    
+    Call WriteChangeUserTradeGold(UserIndex, UserList(OtherUserIndex).ComUsu.GoldAmount)
+
+    Exit Sub
+
+ErrHandler:
+    LogError "Error en EnviarOfertaOro. Error: " & Err.Description & ". UserIndex: " & UserIndex & ". OtherIndex: " & OtherUserIndex
 End Sub
 
 Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
