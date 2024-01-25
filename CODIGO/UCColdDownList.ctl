@@ -232,11 +232,8 @@ Private Function GetHeightOfListItem(pListbox As ListBox, pListItem As Integer) 
 End Function
 
 Private Sub TimerRender_Timer()
-    If InternalList.Visible Then
-        Call Render
-    End If
+    Call Render
 End Sub
-
 
 Public Sub Render()
     If InternalList.ListCount = 0 Then Exit Sub
@@ -375,14 +372,14 @@ Public Sub StartSpellAfterMelee()
 End Sub
 
 Public Sub SetItem(ByVal Index As Integer, ByRef Name As String, ByVal CooldownMs As Long)
-    With CooldownList(Index)
+    With CooldownList(Index - 1)
         .Name = Name
         .Cooldown = CooldownMs
         .startTime = 0
     End With
     
     InternalList.List(Index - 1) = Name
-    CooldownListCount = CooldownListCount + 1
+    
     If ListHdc = 0 Then
         ItemHeight = GetHeightOfListItem(InternalList, 0)
         ListHdc = GetDC(InternalList.hwnd)
