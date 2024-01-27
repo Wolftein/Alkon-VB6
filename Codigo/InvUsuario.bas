@@ -1532,7 +1532,6 @@ On Error GoTo ErrHandler
         
         If Obj.ObjType = eOBJType.otWeapon Then
             If Obj.proyectil = 1 Then
-                
                 'valido para evitar el flood pero no bloqueo. El bloqueo se hace en WLC con proyectiles.
                 If Not IntervaloPermiteUsar(UserIndex, False) Then Exit Sub
             Else
@@ -1695,117 +1694,15 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                .flags.TomoPocion = True
-                .flags.TipoPocion = Obj.TipoPocion
-                        
+                Dim PotionConsumed As Boolean
+                PotionConsumed = modSystem_ObjectActions.Potions_Use(UserIndex, Obj)
+                
+                If PotionConsumed Then _
+                    Call QuitarUserInvItem(UserIndex, Slot, 1)
+                
+                
                 Select Case .flags.TipoPocion
                 
-                    Case 1 'Modif la agilidad
-                        .flags.DuracionEfecto = Obj.DuracionEfecto
-                
-                        'Usa el item
-                        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
-                            .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
-                        If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
-                        
-                        'Quitamos del inv el item
-                        Call QuitarUserInvItem(UserIndex, Slot, 1)
-                        
-                        ' Los admin invisibles solo producen sonidos a si mismos
-                        If .flags.AdminInvisible = 1 Then
-                            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        End If
-                
-                        Call WriteUpdateDexterity(UserIndex)
-                        
-                        ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
-                            If BerzerkConditionMet(UserIndex) Then
-                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
-                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
-                            End If
-                        End If
-                        
-                        ' Enable the Indomitable Will if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveActivated(UserIndex, IndomitableWill) Then
-                            If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                                Call ActivatePassive(UserIndex, IndomitableWill, True)
-                            End If
-                        End If
-                        
-                    Case 2 'Modif la fuerza
-                        .flags.DuracionEfecto = Obj.DuracionEfecto
-                
-                        'Usa el item
-                        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
-                            .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
-                        If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
-                        
-                        
-                        'Quitamos del inv el item
-                        Call QuitarUserInvItem(UserIndex, Slot, 1)
-                        
-                        ' Los admin invisibles solo producen sonidos a si mismos
-                        If .flags.AdminInvisible = 1 Then
-                            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        End If
-                        
-                        Call WriteUpdateStrenght(UserIndex)
-                        
-                        ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
-                            If BerzerkConditionMet(UserIndex) Then
-                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
-                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
-                            End If
-                        End If
-                        
-                        ' Enable the Indomitable Will if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveActivated(UserIndex, IndomitableWill) Then
-                            If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                                Call ActivatePassive(UserIndex, IndomitableWill, True)
-                            End If
-                        End If
-                        
-                    Case 3 'Pocion roja, restaura HP
-                        'Usa el item
-                        .Stats.MinHp = .Stats.MinHp + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.MinHp > .Stats.MaxHp Then _
-                            .Stats.MinHp = .Stats.MaxHp
-                        
-                        'Quitamos del inv el item
-                        Call QuitarUserInvItem(UserIndex, Slot, 1)
-                        
-                        ' Los admin invisibles solo producen sonidos a si mismos
-                        If .flags.AdminInvisible = 1 Then
-                            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        End If
-                    
-                    Case 4 'Pocion azul, restaura MANA
-                        'Usa el item
-                        'nuevo calculo para recargar mana
-                        .Stats.MinMAN = .Stats.MinMAN + Porcentaje(.Stats.MaxMan, 4) + .Stats.ELV \ 2 + 40 / .Stats.ELV
-                        If .Stats.MinMAN > .Stats.MaxMan Then _
-                            .Stats.MinMAN = .Stats.MaxMan
-                        
-                        'Quitamos del inv el item
-                        Call QuitarUserInvItem(UserIndex, Slot, 1)
-                        
-                        ' Los admin invisibles solo producen sonidos a si mismos
-                        If .flags.AdminInvisible = 1 Then
-                            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y, .Char.CharIndex))
-                        End If
-                        
                     Case 5 ' Pocion violeta
                         If .flags.Envenenado = 1 Then
                             .flags.Envenenado = 0

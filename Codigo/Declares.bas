@@ -951,6 +951,12 @@ Public Type tResource
     MinToolPower As Byte
 End Type
 
+Public Type tMinMaxIsPercent
+    Min As Integer
+    Max As Integer
+    IsPercent As Boolean
+End Type
+
 
 'Tipos de objetos
 Public Type ObjData
@@ -1000,6 +1006,12 @@ Public Type ObjData
     
     'Pociones
     TipoPocion As Byte
+    
+    AffectsMana As tMinMaxIsPercent
+    AffectsHealth As tMinMaxIsPercent
+    AffectsAgility As tMinMaxIsPercent
+    AffectsStrength As tMinMaxIsPercent
+    
     MaxModificador As Integer
     MinModificador As Integer
     DuracionEfecto As Long

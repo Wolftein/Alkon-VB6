@@ -1310,7 +1310,7 @@ On Error GoTo ErrHandler
                     .Snd1 = Val(Leer.GetValue("OBJ" & Object, "SND1"))
                     .Snd2 = Val(Leer.GetValue("OBJ" & Object, "SND2"))
                     .Snd3 = Val(Leer.GetValue("OBJ" & Object, "SND3"))
-                    'Pablo (ToxicWaste)
+
                     .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
                     .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                 
@@ -1323,10 +1323,19 @@ On Error GoTo ErrHandler
                     .IndexCerradaLlave = Val(Leer.GetValue("OBJ" & Object, "IndexCerradaLlave"))
                 
                 Case otPociones
+                
                     .TipoPocion = Val(Leer.GetValue("OBJ" & Object, "TipoPocion"))
+                    .DuracionEfecto = Val(Leer.GetValue("OBJ" & Object, "EffectDuration"))
                     .MaxModificador = Val(Leer.GetValue("OBJ" & Object, "MaxModificador"))
                     .MinModificador = Val(Leer.GetValue("OBJ" & Object, "MinModificador"))
-                    .DuracionEfecto = Val(Leer.GetValue("OBJ" & Object, "DuracionEfecto"))
+                    
+                    ' Adds mana?
+                    Call Leer.GetMinMaxPercent("OBJ" & Object, "AffectsMana", .AffectsMana.Min, .AffectsMana.Max, .AffectsMana.IsPercent)
+                    Call Leer.GetMinMaxPercent("OBJ" & Object, "AffectsHealth", .AffectsHealth.Min, .AffectsHealth.Max, .AffectsHealth.IsPercent)
+                    Call Leer.GetMinMaxPercent("OBJ" & Object, "AffectsAgility", .AffectsAgility.Min, .AffectsAgility.Max, .AffectsAgility.IsPercent)
+                    Call Leer.GetMinMaxPercent("OBJ" & Object, "AffectsStrength", .AffectsStrength.Min, .AffectsStrength.Max, .AffectsStrength.IsPercent)
+                    
+                    
                 
                 Case eOBJType.otBarcos
                     .MinSkill = Val(Leer.GetValue("OBJ" & Object, "MinSkill"))
@@ -1339,7 +1348,7 @@ On Error GoTo ErrHandler
                     .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
                     .Paraliza = Val(Leer.GetValue("OBJ" & Object, "Paraliza"))
                     
-                Case eOBJType.otAnillo 'Pablo (ToxicWaste)
+                Case eOBJType.otAnillo
                     .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
                     .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
                     .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
@@ -3353,4 +3362,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPassiveSkillsConfig de FileIO.bas")
 End Sub
-

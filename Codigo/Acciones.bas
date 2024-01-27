@@ -1,4 +1,5 @@
 Attribute VB_Name = "Acciones"
+
 'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '

@@ -350,7 +350,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetValue de clsIniManager.cls")
 End Function
 
-Public Function GetBooleanOrDefault(ByVal Main As String, ByVal Key As String, ByVal DefaultValue As Boolean) As Boolean
+Public Function GetBooleanOrDefault(ByRef Main As String, ByRef key As String, ByVal DefaultValue As Boolean) As Boolean
 
 On Error GoTo ErrHandler
   
@@ -369,6 +369,36 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetBooleanOrDefault de clsIniManager.cls")
 End Function
+
+Public Sub GetMinMaxPercent(ByRef Main As String, ByRef key As String, ByRef MinValue As Integer, ByRef MaxValue As Integer, ByRef IsPercent As Boolean)
+    Dim SplittedValues() As String
+    Dim Value As String
+    Dim ElementsQty As Byte
+    Dim ReturnDefault As Boolean
+    
+    Value = GetValue(Main, key)
+    
+    If Value = vbNullString Then Exit Sub
+    
+    SplittedValues = Split(Value, "~")
+    ElementsQty = UBound(SplittedValues) + 1
+    
+    If ElementsQty > 3 Or ElementsQty < 2 Then
+        Exit Sub
+    End If
+    
+    If Not IsNumeric(SplittedValues(0)) Or Not IsNumeric(SplittedValues(1)) Then
+        Exit Sub
+    End If
+    
+    MinValue = CInt(SplittedValues(0))
+    MaxValue = CInt(SplittedValues(1))
+    
+    If ElementsQty = 3 Then
+        IsPercent = (SplittedValues(2) = "%")
+    End If
+  
+End Sub
 
 ''
 'Searches for a given key within a given main section and if it exists retrieves it's value, otherwise a null string

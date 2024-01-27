@@ -93,6 +93,7 @@ Module=modIntervals; Codigo\modIntervals.bas
 Module=modMessages; Codigo\modMessages.bas
 Class=clsMessageManager; Codigo\clsMessageManager.cls
 Module=modRequiredObjectList; Codigo\modRequiredObjectList.bas
+Module=modSystem_ObjectActions; Codigo\modSystem_ObjectActions.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
