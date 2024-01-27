@@ -16684,6 +16684,11 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
         
+    If PuedeCrearPersonajes = 0 Then
+        Call DisconnectWithMessage(UserIndex, "La creación de personajes se encuentra deshabilitada.")
+        Exit Sub
+    End If
+        
     ' Extend the session lifetime
     Call modSession.ExtendSessionLifetime(SessionIndex)
         

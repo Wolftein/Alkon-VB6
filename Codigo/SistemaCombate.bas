@@ -78,7 +78,7 @@ Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
-        PoderEvasionEscudo = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.Escudo + GetSkills(UserIndex, eSkill.Defensa) / 2
+        PoderEvasionEscudo = .Stats.UserAtributos(eAtributos.Agilidad) * 4 * Classes(.clase).ClassMods.Escudo + GetSkills(UserIndex, eSkill.Defensa)
     End With
   
   Exit Function
@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
   
     Dim lTemp As Long
     With UserList(UserIndex)
-        PoderEvasion = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.Evasion + GetSkills(UserIndex, eSkill.Tacticas) / 2
+        PoderEvasion = .Stats.UserAtributos(eAtributos.Agilidad) * 4 * Classes(.clase).ClassMods.Evasion + GetSkills(UserIndex, eSkill.Tacticas)
     End With
   
   Exit Function
@@ -118,7 +118,7 @@ On Error GoTo ErrHandler
     Dim PoderAtaqueTemp As Long
     
     With UserList(UserIndex)
-        PoderAtaqueArma = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueArmas + GetSkills(UserIndex, eSkill.Armas)
+        PoderAtaqueArma = .Stats.UserAtributos(eAtributos.Agilidad) * 4 * Classes(.clase).ClassMods.AtaqueArmas + GetSkills(UserIndex, eSkill.Armas) * 2
     End With
   
   Exit Function
@@ -140,7 +140,7 @@ On Error GoTo ErrHandler
     Dim SkillProyectiles As Integer
     
     With UserList(UserIndex)
-        PoderAtaqueProyectil = .Stats.UserAtributos(eAtributos.Agilidad) * 5 * Classes(.clase).ClassMods.AtaqueProyectiles + GetSkills(UserIndex, eSkill.Proyectiles)
+        PoderAtaqueProyectil = .Stats.UserAtributos(eAtributos.Agilidad) * 4 * Classes(.clase).ClassMods.AtaqueProyectiles + GetSkills(UserIndex, eSkill.Proyectiles) * 2
     End With
   
   Exit Function
