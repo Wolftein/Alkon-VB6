@@ -1880,15 +1880,9 @@ Private Sub HandleUpdateGold()
 
     'Get data and update form
     UserGLD = Reader.ReadInt32()
-    
-    If UserGLD >= CLng(UserLvl) * 10000 Then
-        'Changes color
-        frmMain.GldLbl.ForeColor = &HFF& 'Red
-    Else
-        'Changes color
-        frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
-    End If
-    
+   
+    frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
+
     frmMain.GldLbl.Caption = UserGLD
     If PlayerData.Guild.IdGuild > 0 Then
         frmGuildBank.LblUserGold.Caption = UserGLD

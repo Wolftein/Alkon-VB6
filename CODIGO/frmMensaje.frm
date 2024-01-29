@@ -1,29 +1,32 @@
 VERSION 5.00
 Begin VB.Form frmMensaje 
-   BackColor       =   &H00C0C0C0&
+   Appearance      =   0  'Flat
+   BackColor       =   &H80000005&
    BorderStyle     =   0  'None
-   ClientHeight    =   3180
+   ClientHeight    =   3765
    ClientLeft      =   0
    ClientTop       =   -75
-   ClientWidth     =   3990
+   ClientWidth     =   4770
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
-   ScaleHeight     =   212
+   ScaleHeight     =   251
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   266
+   ScaleWidth      =   318
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgCerrar 
-      Height          =   375
-      Left            =   720
+      Height          =   510
+      Left            =   1800
       Tag             =   "1"
-      Top             =   2685
-      Width           =   2655
+      Top             =   3000
+      Width           =   1260
    End
    Begin VB.Label msg 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "Mensaje"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -34,11 +37,11 @@ Begin VB.Form frmMensaje
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   2055
-      Left            =   240
+      Height          =   1815
+      Left            =   600
       TabIndex        =   0
-      Top             =   480
-      Width           =   3495
+      Top             =   840
+      Width           =   3615
       WordWrap        =   -1  'True
    End
 End
@@ -98,7 +101,10 @@ On Error GoTo ErrHandler
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\Graficos\VentanaMsj.jpg")
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Me.Picture = LoadPicture(GrhPath & "VentanaMensaje.jpg")
     
     Call LoadButtons
     
@@ -114,17 +120,16 @@ Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
-    
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarMsj.jpg", _
-                                    GrhPath & "BotonCerrarRolloverMsj.jpg", _
-                                    GrhPath & "BotonCerrarClickMsj.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrar.jpg", _
+                                            GrhPath & "BotonCerrar.jpg", _
+                                            GrhPath & "BotonCerrar.jpg", Me)
   
   Exit Sub
   

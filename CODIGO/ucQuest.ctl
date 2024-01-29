@@ -15,9 +15,9 @@ Begin VB.UserControl ucQuest
       Caption         =   "1"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   9.75
+         Size            =   8.25
          Charset         =   0
-         Weight          =   400
+         Weight          =   700
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -26,7 +26,7 @@ Begin VB.UserControl ucQuest
       Height          =   495
       Left            =   50
       TabIndex        =   1
-      Top             =   120
+      Top             =   160
       Width           =   405
    End
    Begin VB.Label LblName 
@@ -36,19 +36,19 @@ Begin VB.UserControl ucQuest
       Caption         =   "Label1"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   9.75
+         Size            =   8.25
          Charset         =   0
-         Weight          =   400
+         Weight          =   700
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   375
-      Left            =   555
+      Left            =   480
       TabIndex        =   0
-      Top             =   120
-      Width           =   3480
+      Top             =   160
+      Width           =   3360
    End
 End
 Attribute VB_Name = "ucQuest"
