@@ -57,17 +57,20 @@ Public GameConfig As tGameConfig
 
 Public Sub LoadGameConfig()
     On Error GoTo ErrHandler
-    
+    Dim Path As String
     Dim Parser As TOMLParser
     Set Parser = New TOMLParser
     
     Dim vbData As String
     Dim vbFile As Long
     vbFile = FreeFile
+    Path = App.Path & "/INIT/UserConfig.ini"
     
-    Open App.path + "/INIT/UserConfig.ini" For Input Access Read As vbFile
-        vbData = Input$(LOF(vbFile), vbFile)
-    Close vbFile
+    If FileExist(Path, vbNormal) Then
+        Open App.Path + "/INIT/UserConfig.ini" For Input Access Read As vbFile
+            vbData = Input$(LOF(vbFile), vbFile)
+        Close vbFile
+    End If
 
     Call Parser.Load(vbData)
     
@@ -85,7 +88,7 @@ End Sub
     
 Public Sub SaveGameConfig()
     On Error GoTo ErrHandler
-
+    Dim Path As String
     Dim Parser As TOMLParser
     Set Parser = New TOMLParser
 
@@ -97,8 +100,10 @@ Public Sub SaveGameConfig()
     Dim vbFile As Long
     vbFile = FreeFile
     
-    Kill App.path + "/INIT/UserConfig.ini"
-    Open App.path + "/INIT/UserConfig.ini" For Binary Access Write As vbFile
+    Path = App.Path & "/INIT/UserConfig.ini"
+    
+    If FileExist(Path, vbNormal) Then Kill Path
+    Open Path For Binary Access Write As vbFile
         Put vbFile, , Parser.Dump()
     Close vbFile
 
@@ -113,10 +118,10 @@ Private Sub LoadSoundsConfig(ByVal Section As TOMLSection)
     GameConfig.Sounds.bMusicEnabled = Section.GetBool("MusicEnabled", True)
     GameConfig.Sounds.bSoundEffectsEnabled = Section.GetBool("SoundEffectsEnabled", True)
     GameConfig.Sounds.bInterfaceEnabled = Section.GetInt8("InterfaceEnabled", True)
-    GameConfig.Sounds.MasterVolume = Section.GetInt8("MasterVolume", 100)
-    GameConfig.Sounds.MusicVolume = Section.GetInt8("MusicVolume", 100)
-    GameConfig.Sounds.SoundsVolume = Section.GetInt8("SoundsVolume", 100)
-    GameConfig.Sounds.InterfaceVolume = Section.GetInt8("InterfaceVolume", 100)
+    GameConfig.Sounds.MasterVolume = Section.GetInt8("MasterVolume", 50)
+    GameConfig.Sounds.MusicVolume = Section.GetInt8("MusicVolume", 50)
+    GameConfig.Sounds.SoundsVolume = Section.GetInt8("SoundsVolume", 50)
+    GameConfig.Sounds.InterfaceVolume = Section.GetInt8("InterfaceVolume", 50)
 End Sub
     
 Private Sub LoadExtrasConfig(ByVal Section As TOMLSection)
