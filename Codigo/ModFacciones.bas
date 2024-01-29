@@ -240,6 +240,18 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
+    ' If the user is in a guild, then we need to make sure he's the only member
+    If .Guild.IdGuild > 0 Then
+        If GuildList(.Guild.GuildIndex).Alignment <> eCharacterAlignment.FactionRoyal And GuildList(.Guild.GuildIndex).MemberCount > 1 Then
+            Call WriteChatOverHead(UserIndex, "No puedes ingresar a las fuerzas reales perteneciendo a un clan que cuente con otros miembros además de tí.", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
+            Exit Sub
+        End If
+        
+        ' Set the guild's alignment to be the same one as the character's alignment.
+        GuildList(.Guild.GuildIndex).Alignment = eCharacterAlignment.FactionRoyal
+        Call modGuild_DB.UpdateGuildAlignment(GuildList(.Guild.GuildIndex).IdGuild, eCharacterAlignment.FactionRoyal)
+    End If
+  
     .Faccion.ArmadaReal = 1
     .Faccion.Alignment = eCharacterAlignment.FactionRoyal
     .Faccion.Reenlistadas = .Faccion.Reenlistadas + 1
@@ -421,21 +433,30 @@ ErrHandler:
 End Sub
 
 Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
-    '***************************************************
-    'Author: Unknown
-    'Last Modification: -
-    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
-    '***************************************************
     On Error GoTo ErrHandler
 
     With UserList(UserIndex)
+    
+        If .Guild.IdGuild > 0 Then
+            If GuildList(.Guild.GuildIndex).MemberCount > 1 Then
+                 If Not Expulsado Then
+                    Call WriteChatOverHead(UserIndex, "No puedes salir del Ejército Real siendo parte de un clan que tiene más miembros además de ti. Sal del clan antes.", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
+                End If
+                Exit Sub
+            End If
+            
+            ' The player is the only guild member on the guild, so we can update it's alignment to match the new aligment of the character
+            GuildList(.Guild.GuildIndex).Alignment = eCharacterAlignment.Neutral
+            Call modGuild_DB.UpdateGuildAlignment(GuildList(.Guild.GuildIndex).IdGuild, eCharacterAlignment.Neutral)
+        End If
+    
         .Faccion.ArmadaReal = 0
         .Faccion.Alignment = eCharacterAlignment.Neutral
         
         If Expulsado Then
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del Ejército Real!!!", FontTypeNames.FONTTYPE_FIGHT)
         Else
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del Ejército Real!!!", FontTypeNames.FONTTYPE_FIGHT)
         End If
     
         Dim bRefresh As Boolean
@@ -474,14 +495,23 @@ ErrHandler:
 End Sub
 
 Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
-    '***************************************************
-    'Author: Unknown
-    'Last Modification: -
-    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
-    '***************************************************
     On Error GoTo ErrHandler
 
     With UserList(UserIndex)
+    
+        If .Guild.IdGuild > 0 Then
+            If GuildList(.Guild.GuildIndex).MemberCount > 1 Then
+                 If Not Expulsado Then
+                    Call WriteChatOverHead(UserIndex, "No puedes salir de la Legión Oscura siendo parte de un clan que tiene más miembros además de ti. Sal del clan antes.", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
+                End If
+                Exit Sub
+            End If
+            
+            ' The player is the only guild member on the guild, so we can update it's alignment to match the new aligment of the character
+            GuildList(.Guild.GuildIndex).Alignment = eCharacterAlignment.Neutral
+            Call modGuild_DB.UpdateGuildAlignment(GuildList(.Guild.GuildIndex).IdGuild, eCharacterAlignment.Neutral)
+        End If
+    
         .Faccion.FuerzasCaos = 0
         .Faccion.Alignment = eCharacterAlignment.Neutral
 
@@ -689,6 +719,18 @@ With UserList(UserIndex)
             Call WriteChatOverHead(UserIndex, "¡Has sido expulsado de las fuerzas oscuras demasiadas veces!", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
         End If
         Exit Sub
+    End If
+    
+    ' If the user is in a guild, then we need to make sure he's the only member
+    If .Guild.IdGuild > 0 Then
+        If GuildList(.Guild.GuildIndex).Alignment <> eCharacterAlignment.FactionLegion And GuildList(.Guild.GuildIndex).MemberCount > 1 Then
+            Call WriteChatOverHead(UserIndex, "No puedes ingresar a las fuerzas oscuras perteneciendo a un clan de otra facción que cuente con otros miembros además de tí.", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
+            Exit Sub
+        End If
+        
+        ' Set the guild's alignment to be the same one as the character's alignment.
+        GuildList(.Guild.GuildIndex).Alignment = eCharacterAlignment.FactionLegion
+        Call modGuild_DB.UpdateGuildAlignment(GuildList(.Guild.GuildIndex).IdGuild, eCharacterAlignment.FactionLegion)
     End If
     
     .Faccion.Reenlistadas = .Faccion.Reenlistadas + 1

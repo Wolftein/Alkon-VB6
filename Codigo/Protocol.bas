@@ -10215,6 +10215,15 @@ On Error GoTo ErrHandler
             Call LogGM(.Name, "ECHO DEL CAOS A: " & UserName)
     
             If tUser > 0 Then
+            
+                If UserList(tUser).Guild.IdGuild > 0 Then
+                    ' Can't kick a user from the faction because it will break the guild.
+                    If GuildList(UserList(tUser).Guild.GuildIndex).MemberCount > 1 Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en un clan que posee otros miembros. Hacer esto dejaría al clan en una alineación diferente a la del personaje.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                End If
+            
                 Call ExpulsarFaccionCaos(tUser, True)
                 UserList(tUser).Faccion.Reenlistadas = 200
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -10282,6 +10291,14 @@ On Error GoTo ErrHandler
                 UserName = Replace(UserName, "/", "")
             End If
             tUser = NameIndex(UserName)
+            
+            If UserList(tUser).Guild.IdGuild > 0 Then
+                ' Can't kick a user from the faction because it will break the guild.
+                If GuildList(UserList(tUser).Guild.GuildIndex).MemberCount > 1 Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en un clan que posee otros miembros. Hacer esto dejaría al clan en una alineación diferente a la del personaje.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+            End If
             
             Call LogGM(.Name, "ECHÓ DE LA REAL A: " & UserName)
             

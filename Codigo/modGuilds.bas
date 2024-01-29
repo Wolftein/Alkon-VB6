@@ -2010,6 +2010,7 @@ On Error GoTo ErrHandler
         Call MessageManager.SendToMessageBox
         Exit Sub
     End If
+    
             
     If UserList(TargetUserIndex).Faccion.ArmadaReal = 1 Then
         MemberAlignment = eGuildAlignment.Real
@@ -2019,7 +2020,7 @@ On Error GoTo ErrHandler
         MemberAlignment = eGuildAlignment.Neutral
     End If
 
-    If MemberAlignment <> GuildList(GuildIndex).Alignment Then
+    If UserList(TargetUserIndex).Faccion.Alignment <> GuildList(GuildIndex).Alignment Then
         Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_User_In_Other_Faction)
         Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
         Call MessageManager.SendToMessageBox
