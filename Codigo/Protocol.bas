@@ -19958,7 +19958,7 @@ Public Sub WriteSetIntervals(ByVal UserIndex As Integer)
     
     Call Writer.WriteInt8(ServerPacketID.SetIntervals)
     
-    Call Writer.WriteInt(2788)                                                      'INT_MACRO_HECHIS
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalSpellMacro)          'INT_MACRO_HECHIS
     Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalWorkMacro)                      'INT_MACRO_TRABAJO
     
     Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalAction)               'INT_ACTION
