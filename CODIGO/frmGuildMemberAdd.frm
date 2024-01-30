@@ -43,6 +43,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Public cInviteButton As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
 Public GrhPath As String
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -77,11 +79,16 @@ Private Sub InitButtons()
     GrhPath = DirInterfaces & SELECTED_UI
 
     Set cInviteButton = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
     
     Call cInviteButton.Initialize(imgInviteButton, GrhPath & "BotonInvitar.jpg", _
                                     GrhPath & "BotonInvitar.jpg", _
                                     GrhPath & "BotonInvitar.jpg", Me)
 
+End Sub
+
+Private Sub Form_MouseMove(button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
 End Sub
 
 Private Sub imgInviteButton_Click()
