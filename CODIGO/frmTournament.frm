@@ -23,7 +23,7 @@ Begin VB.Form frmTournament
    ScaleHeight     =   7200
    ScaleWidth      =   5385
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   3  'Windows Default
+   StartUpPosition =   1  'CenterOwner
    Begin TabDlg.SSTab SSTab1 
       Height          =   7215
       Left            =   0

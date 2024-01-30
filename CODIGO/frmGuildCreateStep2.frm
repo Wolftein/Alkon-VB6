@@ -11,7 +11,7 @@ Begin VB.Form frmGuildCreateStep2
    ScaleHeight     =   5250
    ScaleWidth      =   6000
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox TxtNombreClan 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat

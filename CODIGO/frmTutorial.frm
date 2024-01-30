@@ -12,7 +12,7 @@ Begin VB.Form frmTutorial
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   583
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgSalir 
       Height          =   195
       Left            =   8400

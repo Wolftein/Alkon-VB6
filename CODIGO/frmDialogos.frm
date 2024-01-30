@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "mscomctl.OCX"
 Begin VB.Form frmDialogos 
    BorderStyle     =   0  'None
    Caption         =   "Dialogos"
@@ -12,7 +12,7 @@ Begin VB.Form frmDialogos
    ScaleHeight     =   3585
    ScaleWidth      =   5895
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin MSComctlLib.Slider b 
       Height          =   255
       Left            =   2990

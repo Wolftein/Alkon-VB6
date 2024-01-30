@@ -13,7 +13,7 @@ Begin VB.Form frmPunishmentAdm
    NegotiateMenus  =   0   'False
    ScaleHeight     =   4755
    ScaleWidth      =   6465
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.CommandButton btnCancel 
       Caption         =   "&Cancelar"
       Height          =   255

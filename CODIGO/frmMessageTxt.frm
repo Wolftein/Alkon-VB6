@@ -17,7 +17,7 @@ Begin VB.Form frmMessageTxt
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   312
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None

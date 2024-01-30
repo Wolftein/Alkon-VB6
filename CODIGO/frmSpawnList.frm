@@ -16,7 +16,7 @@ Begin VB.Form frmSpawnList
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   220
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.ListBox lstCriaturas 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&

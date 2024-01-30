@@ -17,7 +17,7 @@ Begin VB.Form frmAccount
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   800
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&

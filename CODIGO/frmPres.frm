@@ -15,7 +15,7 @@ Begin VB.Form frmPres
    NegotiateMenus  =   0   'False
    ScaleHeight     =   3195
    ScaleWidth      =   4680
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.Timer Timer1 
       Interval        =   3400
       Left            =   1125

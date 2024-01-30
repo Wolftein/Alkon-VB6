@@ -15,7 +15,7 @@ Begin VB.Form frmConfigMsg
    ScaleHeight     =   3570
    ScaleWidth      =   3720
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgChckInfo 
       Height          =   195
       Left            =   2090

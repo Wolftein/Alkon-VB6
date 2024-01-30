@@ -15,7 +15,7 @@ Begin VB.Form frmCrearPersonaje
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   799
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tAnimacion 
       Interval        =   1000
       Left            =   5160

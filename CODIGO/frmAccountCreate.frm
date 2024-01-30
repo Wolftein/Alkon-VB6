@@ -12,7 +12,7 @@ Begin VB.Form frmAccountCreate
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   800
-   StartUpPosition =   2  'CenterScreen
+   StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtSecurityCode 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
