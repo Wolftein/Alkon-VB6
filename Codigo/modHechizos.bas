@@ -1241,10 +1241,7 @@ On Error GoTo ErrHandler
         End Select
         
         If IsAttackSuccessful Then
-            
-            If Not TargetKilled Then
-                Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
-            End If
+            Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
             
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
@@ -2091,6 +2088,8 @@ With Npclist(NpcIndex)
         Call LifeLeechEffect(ieUser, UserIndex, Damage, Hechizos(SpellIndex).LifeLeechPerc)
         
         Call CalcularDarExp(UserIndex, NpcIndex, Damage)
+        
+        Call CheckPets(NpcIndex, UserIndex, False)
     
         If .Stats.MinHp < 1 Then
             .Stats.MinHp = 0

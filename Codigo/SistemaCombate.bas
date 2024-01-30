@@ -936,6 +936,10 @@ On Error GoTo ErrHandler
         Damage = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
         Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - Damage
         
+        If .MaestroUser > 0 Then
+            Call CalcularDarExp(.MaestroUser, Victima, Damage)
+        End If
+                
         If Npclist(Victima).Stats.MinHp < 1 Then
             .Movement = .flags.OldMovement
             
@@ -1019,7 +1023,6 @@ On Error GoTo ErrHandler
             Call NpcDanioNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
-                
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Swing, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
@@ -1049,6 +1052,8 @@ On Error GoTo ErrHandler
     If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then Exit Function
     
     Call NPCAtacado(NpcIndex, UserIndex)
+    
+    Call CheckPets(NpcIndex, UserIndex, False)
     
     If UserImpactoNpc(UserIndex, NpcIndex) Then
         'Send animation
