@@ -677,16 +677,16 @@ End Sub
 Private Sub imgAudioButton_Click()
     Call ShowFrame(framAudio)
     
-    Call DrawSlider(sldMasterSound, GameConfig.Sounds.MasterVolume)
-    Call DrawSlider(sldMusic, GameConfig.Sounds.MusicVolume)
-    Call DrawSlider(sldEffectSound, GameConfig.Sounds.SoundsVolume)
-    Call DrawSlider(sldInterfaceSound, GameConfig.Sounds.InterfaceVolume)
-    
     Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
     Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
     Call DrawCheck(imgCheckEnableEffectSound, GameConfig.Sounds.bSoundEffectsEnabled)
     Call DrawCheck(imgCheckEnableInterfaceSound, GameConfig.Sounds.bInterfaceEnabled)
-
+    
+    Call DrawSlider(sldMasterSound, GameConfig.Sounds.MasterVolume, GameConfig.Sounds.bMasterSoundEnabled)
+    Call DrawSlider(sldMusic, GameConfig.Sounds.MusicVolume, GameConfig.Sounds.bMusicEnabled)
+    Call DrawSlider(sldEffectSound, GameConfig.Sounds.SoundsVolume, GameConfig.Sounds.bSoundEffectsEnabled)
+    Call DrawSlider(sldInterfaceSound, GameConfig.Sounds.InterfaceVolume, GameConfig.Sounds.bInterfaceEnabled)
+    
     txtMasterSoundValue.Enabled = GameConfig.Sounds.bMasterSoundEnabled
     txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
     txtEffectSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
@@ -707,10 +707,11 @@ Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal value As Byte)
     ComboboxControl.ListIndex = value
 End Sub
 
-Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal value As Integer)
+Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal value As Integer, ByVal EnabledControl As Boolean)
     If value > SliderControl.Max Then value = SliderControl.Max
     
     SliderControl.value = value
+    SliderControl.Enabled = EnabledControl
 End Sub
 
 Private Sub imgCheckAskForResolutionChange_Click()
@@ -1129,9 +1130,12 @@ On Error GoTo ErrHandler
     End If
     
     GameConfig.Sounds.InterfaceVolume = Val(txtInterfaceSoundValue.text)
-    Engine_Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
     sldInterfaceSound.value = GameConfig.Sounds.InterfaceVolume
     txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
+    
+    If GameConfig.Sounds.bInterfaceEnabled Then
+        Engine_Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    End If
     
     Exit Sub
   
@@ -1147,9 +1151,13 @@ On Error GoTo ErrHandler
     End If
     
     GameConfig.Sounds.SoundsVolume = Val(txtEffectSoundValue.text)
-    Engine_Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    
     sldEffectSound.value = GameConfig.Sounds.SoundsVolume
     txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
+    
+    If GameConfig.Sounds.bSoundEffectsEnabled Then
+        Engine_Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    End If
     
     Exit Sub
   
@@ -1165,9 +1173,12 @@ On Error GoTo ErrHandler
     End If
 
     GameConfig.Sounds.MusicVolume = Val(txtMusicValue.text)
-    Engine_Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     sldMusic.value = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
+    
+    If GameConfig.Sounds.bMusicEnabled Then
+        Engine_Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    End If
     
     Exit Sub
   
@@ -1183,10 +1194,13 @@ On Error GoTo ErrHandler
     End If
    
     GameConfig.Sounds.MasterVolume = Val(txtMasterSoundValue.text)
-    Engine_Audio.MasterVolume = GameConfig.Sounds.MasterVolume
     sldMasterSound.value = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = GameConfig.Sounds.MasterVolume
-
+    
+    If GameConfig.Sounds.bMasterSoundEnabled Then
+        Engine_Audio.MasterVolume = GameConfig.Sounds.MasterVolume
+    End If
+    
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMasterSoundValue_Change de frmOpciones.frm")
