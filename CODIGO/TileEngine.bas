@@ -257,7 +257,6 @@ Public Type tFuentesJuego
     Guild As tFuente
     Server As tFuente
     GuildMsg As tFuente
-    Centinela As tFuente
     GMSG As tFuente
     
     ConsejoVesA As tFuente
@@ -2239,39 +2238,38 @@ On Error GoTo ErrHandler
     Set Font = Aurora_Content.Load("Resources/Font/Primary.arfont", eResourceTypeFont)
 
     ' RGBA TODO: NIGHTW -> RGBA(R, G, B, A)
-    FuentesJuego.FuenteBase = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.FuenteBase = CreateFont(Font, 13, RGBA(255, 255, 255, 255))
     
-    FuentesJuego.NickNeutral = CreateFont(Font, 14, RGBA(155, 155, 155, 255))
-    FuentesJuego.NickFactionRoyal = CreateFont(Font, 14, RGBA(0, 128, 255, 255))
-    FuentesJuego.NickFactionLegion = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
+    FuentesJuego.NickNeutral = CreateFont(Font, 12, RGBA(155, 155, 155, 255))
+    FuentesJuego.NickFactionRoyal = CreateFont(Font, 12, RGBA(0, 128, 255, 255))
+    FuentesJuego.NickFactionLegion = CreateFont(Font, 12, RGBA(255, 0, 0, 255))
     
-    FuentesJuego.NickAdmins = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
-    FuentesJuego.NickDios = CreateFont(Font, 14, RGBA(250, 250, 150, 255))
-    FuentesJuego.NickSemidios = CreateFont(Font, 14, RGBA(30, 255, 48, 255))
-    FuentesJuego.NickConsejero = CreateFont(Font, 14, RGBA(30, 150, 48, 255))
-    FuentesJuego.NickAdmins = CreateFont(Font, 14, RGBA(180, 180, 180, 255))
-    FuentesJuego.NickConcilio = CreateFont(Font, 14, RGBA(255, 50, 0, 255))
-    FuentesJuego.NickConsejo = CreateFont(Font, 14, RGBA(240, 195, 255, 255))
-    FuentesJuego.NickNpcs = CreateFont(Font, 14, RGBA(182, 169, 81, 255))
+    FuentesJuego.NickAdmins = CreateFont(Font, 12, RGBA(255, 255, 255, 255))
+    FuentesJuego.NickDios = CreateFont(Font, 12, RGBA(250, 250, 150, 255))
+    FuentesJuego.NickSemidios = CreateFont(Font, 12, RGBA(30, 255, 48, 255))
+    FuentesJuego.NickConsejero = CreateFont(Font, 12, RGBA(30, 150, 48, 255))
+    FuentesJuego.NickAdmins = CreateFont(Font, 12, RGBA(180, 180, 180, 255))
+    FuentesJuego.NickConcilio = CreateFont(Font, 12, RGBA(255, 50, 0, 255))
+    FuentesJuego.NickConsejo = CreateFont(Font, 12, RGBA(240, 195, 255, 255))
+    FuentesJuego.NickNpcs = CreateFont(Font, 12, RGBA(182, 169, 81, 255))
     
-    FuentesJuego.Talk = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
-    FuentesJuego.Fight = CreateFont(Font, 14, RGBA(255, 0, 0, 255))
-    FuentesJuego.Warning = CreateFont(Font, 14, RGBA(32, 51, 233, 255))
-    FuentesJuego.Info = CreateFont(Font, 14, RGBA(65, 190, 156, 255))
-    FuentesJuego.InfoBold = CreateFont(Font, 14, RGBA(49, 190, 156, 255))
-    FuentesJuego.Execution = CreateFont(Font, 14, RGBA(130, 130, 130, 255))
-    FuentesJuego.Party = CreateFont(Font, 14, RGBA(255, 180, 255, 255))
-    FuentesJuego.Poison = CreateFont(Font, 14, RGBA(0, 255, 0, 255))
+    FuentesJuego.Talk = CreateFont(Font, 13, RGBA(255, 255, 255, 255))
+    FuentesJuego.Fight = CreateFont(Font, 13, RGBA(255, 0, 0, 255))
+    FuentesJuego.Warning = CreateFont(Font, 13, RGBA(32, 51, 233, 255))
+    FuentesJuego.Info = CreateFont(Font, 13, RGBA(65, 190, 156, 255))
+    FuentesJuego.InfoBold = CreateFont(Font, 13, RGBA(49, 190, 156, 255))
+    FuentesJuego.Execution = CreateFont(Font, 13, RGBA(130, 130, 130, 255))
+    FuentesJuego.Party = CreateFont(Font, 13, RGBA(255, 180, 255, 255))
+    FuentesJuego.Poison = CreateFont(Font, 3, RGBA(0, 255, 0, 255))
     
-    FuentesJuego.Guild = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
-    FuentesJuego.Server = CreateFont(Font, 14, RGBA(0, 185, 0, 255))
-    FuentesJuego.GuildMsg = CreateFont(Font, 14, RGBA(255, 199, 27, 255))
+    FuentesJuego.Guild = CreateFont(Font, 13, RGBA(255, 255, 255, 255))
+    FuentesJuego.Server = CreateFont(Font, 13, RGBA(0, 185, 0, 255))
+    FuentesJuego.GuildMsg = CreateFont(Font, 13, RGBA(255, 199, 27, 255))
     
-    FuentesJuego.ConsejoVesA = CreateFont(Font, 14, RGBA(0, 200, 255, 255))
-    FuentesJuego.ConcilioVesA = CreateFont(Font, 14, RGBA(255, 50, 0, 255))
-    
-    FuentesJuego.Centinela = CreateFont(Font, 14, RGBA(0, 255, 0, 255))
-    FuentesJuego.GMSG = CreateFont(Font, 14, RGBA(255, 255, 255, 255))
+    FuentesJuego.ConsejoVesA = CreateFont(Font, 13, RGBA(0, 200, 255, 255))
+    FuentesJuego.ConcilioVesA = CreateFont(Font, 13, RGBA(255, 50, 0, 255))
+
+    FuentesJuego.GMSG = CreateFont(Font, 13, RGBA(255, 255, 255, 255))
 
     FuentesJuego.Inventarios = CreateFont(Font, 10, RGBA(255, 255, 255, 255))
     
