@@ -236,11 +236,10 @@ On Error GoTo ErrHandler
             End If
             
         End With
-    End If ' Userindex > 0
+        
+        Call SubirSkill(UserIndex, eSkill.Supervivencia, True, ConstantesBalance.SkillExpNpcKilled)
+    End If
     
-    ' Raise survival skill
-    Call SubirSkill(UserIndex, eSkill.Supervivencia, True, ConstantesBalance.SkillExpNpcKilled)
-           
     'Quitamos el npc
     Call QuitarNPC(NpcIndex)
     
