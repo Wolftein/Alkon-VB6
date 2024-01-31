@@ -2272,6 +2272,8 @@ End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********
 
+Public Const MAX_NICKNAME_SIZE As Integer = 15
+
 Public ULTIMAVERSION As String
 Public OUTDATED_VERSION As String
 

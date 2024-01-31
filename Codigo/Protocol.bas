@@ -16696,6 +16696,11 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
+    If Len(s_name) > MAX_NICKNAME_SIZE Then
+        Call DisconnectWithMessage(UserIndex, "El nombre de tu personaje no puede superar los " & MAX_NICKNAME_SIZE & " caracteres")
+        Exit Sub
+    End If
+    
     If Not Classes(s_Clase).Enabled Then
         Call DisconnectWithMessage(UserIndex, "La clase seleccionada no se encuentra habilitada.")
         Exit Sub
