@@ -1241,8 +1241,6 @@ On Error GoTo ErrHandler
         End Select
         
         If IsAttackSuccessful Then
-            Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
-            
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
                 ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
@@ -2041,6 +2039,8 @@ With Npclist(NpcIndex)
     End If
 End With
 
+Call CastSpellToNpcFX(UserIndex, NpcIndex, SpellIndex)
+
 HechizoEstadoNPC = True
     
 Exit Function
@@ -2090,6 +2090,8 @@ With Npclist(NpcIndex)
         Call CalcularDarExp(UserIndex, NpcIndex, Damage)
         
         Call CheckPets(NpcIndex, UserIndex, False)
+        
+        Call CastSpellToNpcFX(UserIndex, NpcIndex, SpellIndex)
     
         If .Stats.MinHp < 1 Then
             .Stats.MinHp = 0
