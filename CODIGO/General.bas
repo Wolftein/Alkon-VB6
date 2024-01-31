@@ -481,32 +481,32 @@ On Error GoTo ErrHandler
     Dim CharAscii As Integer
         
     If UserPassword = "" Then
-        MsgBox ("Ingrese un password.")
+        Call frmMessageBox.ShowMessage("Ingrese una contraseña")
         Exit Function
     End If
     
     For loopc = 1 To Len(UserPassword)
         CharAscii = Asc(mid$(UserPassword, loopc, 1))
         If Not LegalCharacter(CharAscii, False) Then
-            MsgBox ("Password inválido. El caracter " & Chr$(CharAscii) & " no está permitido.")
+            Call frmMessageBox.ShowMessage("Password inválido. El caracter " & Chr$(CharAscii) & " no está permitido.")
             Exit Function
         End If
     Next loopc
     
     If UserName = "" Then
-        MsgBox ("Ingrese un nombre de personaje.")
+        Call frmMessageBox.ShowMessage("Ingrese un nombre de personaje.")
         Exit Function
     End If
-    
-    If Len(UserName) > MAX_LENGTH_NAME Then
-        MsgBox ("El nombre debe tener " & MAX_LENGTH_NAME & " letras o menos.")
+        
+    If Len(UserName) > MAX_NICKNAME_SIZE Then
+        Call frmMessageBox.ShowMessage("El nombre de tu personaje no puede superar los " & MAX_NICKNAME_SIZE & " caracteres")
         Exit Function
     End If
     
     For loopc = 1 To Len(UserName)
         CharAscii = Asc(mid$(UserName, loopc, 1))
         If Not LegalCharacter(CharAscii, True) Then
-            MsgBox ("Nombre inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
+            Call frmMessageBox.ShowMessage("Nombre inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
             Exit Function
         End If
     Next loopc

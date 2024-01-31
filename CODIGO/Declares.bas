@@ -102,6 +102,8 @@ Public CraftingStoreWeapons As tCurrentOpenStore
 Public CraftingStoreArmors As tCurrentOpenStore
 Public CraftingStoreCarpentry As tCurrentOpenStore
 
+Public Const MAX_NICKNAME_SIZE As Integer = 15
+
 'Error code
 Public Const TOO_FAST As Long = 24036
 Public Const REFUSED As Long = 24061
@@ -1227,8 +1229,5 @@ Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (
 
 Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
-
-Public Const MAX_LENGTH_NAME As Integer = 15
-
 
 

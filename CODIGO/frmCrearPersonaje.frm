@@ -957,6 +957,8 @@ On Error GoTo ErrHandler
     UserEmail = ""
     UserHead = 0
     
+    txtNombre.MaxLength = MAX_NICKNAME_SIZE
+    
     Dim I As Integer
         
     For I = LBound(mDevice) To UBound(mDevice) - 1
@@ -969,7 +971,6 @@ On Error GoTo ErrHandler
     Call ProtectForm(Me)
 #End If
 
-    txtNombre.MaxLength = MAX_LENGTH_NAME
     
     Call modCustomCursors.SetFormCursorDefault(Me)
     
@@ -1094,27 +1095,27 @@ Function CheckData() As Boolean
 On Error GoTo ErrHandler
 
     If AccountConnecting.UserRace = 0 Then
-        MsgBox "Seleccione la raza del personaje."
+        Call frmMessageBox.ShowMessage("Seleccione la raza del personaje.")
         Exit Function
     End If
         
     If AccountConnecting.UserClass = 0 Then
-        MsgBox "Seleccione la clase del personaje."
+        Call frmMessageBox.ShowMessage("Seleccione la clase del personaje.")
         Exit Function
     End If
     
     If AccountConnecting.UserGender = 0 Then
-        MsgBox "Seleccione el género del personaje."
+        Call frmMessageBox.ShowMessage("Seleccione el género del personaje.")
         Exit Function
     End If
     
     If UserHogar = 0 Then
-        MsgBox "Seleccione el pueblo de orígen del personaje."
+        Call frmMessageBox.ShowMessage("Seleccione el pueblo de orígen del personaje.")
         Exit Function
     End If
     
-    If Len(UserName) > MAX_LENGTH_NAME Then
-        MsgBox ("El nombre debe tener " & MAX_LENGTH_NAME & " letras o menos.")
+    If Len(UserName) > MAX_NICKNAME_SIZE Then
+        Call frmMessageBox.ShowMessage("El nombre debe tener " & MAX_NICKNAME_SIZE & " letras o menos.")
         Exit Function
     End If
     
@@ -1183,17 +1184,21 @@ On Error GoTo ErrHandler
             
     If Right$(UserName, 1) = " " Then
         UserName = RTrim$(UserName)
-        MsgBox "Nombre invalido, se han removido los espacios al final del nombre."
     End If
+    
+    If Len(UserName) > MAX_NICKNAME_SIZE Then
+        Call frmMessageBox.ShowMessage("El nombre de tu personaje no puede superar los " & MAX_NICKNAME_SIZE & " caracteres")
+        Exit Sub
+    End If
+    
+    UserHogar = lstHogar.ListIndex + 1
+    
+    If Not CheckData Then Exit Sub
     
     AccountConnecting.UserRace = lstRaza.ListIndex + 1
     AccountConnecting.UserGender = lstGenero.ListIndex + 1
     AccountConnecting.UserClass = ListEnabledClasses(lstProfesion.ListIndex + 1)
-
-    UserHogar = lstHogar.ListIndex + 1
     
-    If Not CheckData Then Exit Sub
-
     bShowTutorial = True
 
     Call modAccount.Prepare_And_Connect(E_MODO.AccountCreateChar)
@@ -1462,7 +1467,11 @@ End Sub
 
 Private Sub txtNombre_Change()
     txtNombre.text = LTrim$(txtNombre.text)
-  
+    
+    If Len(txtNombre.Text) > MAX_NICKNAME_SIZE Then
+        txtNombre.Text = mid$(txtNombre.Text, 0, MAX_NICKNAME_SIZE)
+    End If
+
 End Sub
 
 Private Sub DarCuerpoYCabeza()
