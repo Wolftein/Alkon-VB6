@@ -13,7 +13,7 @@ Begin VB.Form frmGuildBank
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
    Begin ARGENTUM.AOPictureBox picGMemberInv 
-      Height          =   1980
+      Height          =   2475
       Left            =   4695
       TabIndex        =   6
       Top             =   1315
@@ -153,7 +153,7 @@ Begin VB.Form frmGuildBank
    Begin VB.Image ImgDeposit 
       Height          =   590
       Left            =   5280
-      Top             =   3500
+      Top             =   3960
       Width           =   1230
    End
    Begin VB.Image ImgTake 
