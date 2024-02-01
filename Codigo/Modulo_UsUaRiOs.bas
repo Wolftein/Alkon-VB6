@@ -793,6 +793,29 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InvertHeading de Modulo_UsUaRiOs.bas")
 End Function
+Function NextOpenUser() As Integer
+'***************************************************
+'Author: Unknown
+'Last Modification: -
+'
+'***************************************************
+On Error GoTo ErrHandler
+  
+
+    Dim LoopC As Long
+    
+    For LoopC = 1 To MaxUsers + 1
+        If LoopC > MaxUsers Then Exit For
+        If (UserList(LoopC).ConnIDValida = False And UserList(LoopC).flags.UserLogged = False) Then Exit For
+    Next LoopC
+    
+    NextOpenUser = LoopC
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenUser de Modulo_UsUaRiOs.bas")
+End Function
 
 Function NextOpenCharIndex() As Integer
 '***************************************************

@@ -1878,6 +1878,7 @@ Public Type User
     VolverDueloPos As WorldPos
     
     'Outgoing and incoming messages
+    Connection As Long
     ConnIDValida As Boolean
     IP           As String
     IPLong       As Long

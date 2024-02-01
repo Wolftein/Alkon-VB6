@@ -30,16 +30,18 @@ Attribute VB_Name = "TCP"
 Option Explicit
 
 Public Server As Network.Server
-
+Private ConnectionUserIndex() As Integer
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
-
+    Call LogError("OnServerConnect: " & Connection)
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
+        Call LogError("OnServerConnect IpSecurityAceptarNuevaConexion: " & Connection)
         Call Server.Kick(Connection)
         Exit Sub
     End If
     
     If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
+        Call LogError("OnServerConnect IPSecuritySuperaLimiteConexiones: " & Connection)
         Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
         Exit Sub
     End If
@@ -50,34 +52,39 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     '   BIENVENIDO AL SERVIDOR!!!!!!!!
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-
-    UserList(Connection).ConnIDValida = True
     
-    If Connection < MaxUsers Then
-
-        UserList(Connection).IP = GetStringIp(Address)
-        UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
-        UserList(Connection).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
-        
-        
-        Dim I As Long
-        
-        'Busca si esta banneada la ip
-        For I = 1 To BanIps.Count
-            If BanIps.Item(I) = UserList(Connection).IP Then
-                Call SecurityIp.IpRestarConexion(UserList(Connection).IPLong)
-                Call DisconnectWithMessage(Connection, "Su IP se encuentra bloqueada en este servidor.")
-                Exit Sub
-            End If
-        Next I
-        
-        If Connection > LastUser Then LastUser = Connection
-        
-        Call WriteConnectedMessage(Connection)
-    Else
+    Dim UserIndex As Integer
+    UserIndex = NextOpenUser
+    
+    
+    If UserIndex >= MaxUsers Then
         Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
         Exit Sub
     End If
+    
+
+    UserList(UserIndex).ConnIDValida = True
+    UserList(UserIndex).Connection = Connection
+    UserList(UserIndex).IP = GetStringIp(Address)
+    UserList(UserIndex).IPLong = GetLongIp(UserList(Connection).IP)
+    UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
+    
+    ConnectionUserIndex(Connection) = UserIndex
+    
+    Dim I As Long
+    
+    'Busca si esta banneada la ip
+    For I = 1 To BanIps.Count
+        If BanIps.Item(I) = UserList(UserIndex).IP Then
+            Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+            Call DisconnectWithMessage(UserIndex, "Su IP se encuentra bloqueada en este servidor.")
+            Exit Sub
+        End If
+    Next I
+    
+    If UserIndex > LastUser Then LastUser = UserIndex
+    
+    Call WriteConnectedMessage(UserIndex)
 
     Exit Sub
   
@@ -92,16 +99,26 @@ Public Sub OnServerClose(ByVal Connection As Long)
     'Es el mismo user al que está revisando el centinela??
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
-
-    If UserList(Connection).flags.UserLogged Then
-        Call CloseSocketSL(Connection)
-        Call Cerrar_Usuario(Connection)
+Dim UserIndex As Integer
+    
+    UserIndex = ConnectionUserIndex(Connection)
+    
+    Call LogError("OnServerClose: " & Connection & "-" & UserIndex)
+    
+    'Rejected on accept
+    If UserIndex = -1 Then
+        Exit Sub
+    End If
+    
+    If UserList(UserIndex).flags.UserLogged Then
+        Call CloseSocketSL(UserIndex)
+        Call Cerrar_Usuario(UserIndex)
     Else
-        Call CloseSocket(Connection)
+        Call CloseSocket(UserIndex)
     End If
 
-    UserList(Connection).ConnIDValida = False
-
+    UserList(UserIndex).ConnIDValida = False
+    ConnectionUserIndex(Connection) = -1
   Exit Sub
   
 ErrHandler:
@@ -113,11 +130,20 @@ Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reade
 End Sub
 
 Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
-   
     Set Reader = Message
     
-    While (Message.GetAvailable() > 0)
-        HandleIncomingData Connection
+    Dim UserIndex As Integer
+    
+    UserIndex = ConnectionUserIndex(Connection)
+    
+    Call LogError("OnServerRecv: " & Connection & "-" & UserIndex)
+    
+    If UserIndex = -1 Then
+        Exit Sub
+    End If
+    
+    While (Message.GetAvailable() > 0 And UserList(UserIndex).ConnIDValida)
+        HandleIncomingData UserIndex
     Wend
 
     Set Reader = Nothing
@@ -125,6 +151,14 @@ End Sub
 
 Public Sub Listen(ByVal Address As String, ByVal Service As String)
     Set Server = New Network.Server
+    Dim UserIndex As Integer
+    
+    ReDim ConnectionUserIndex(1 To MaxUsers)
+    
+    For UserIndex = 1 To MaxUsers
+        ConnectionUserIndex(UserIndex) = -1
+    Next
+    
     
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
@@ -676,8 +710,8 @@ On Error GoTo ErrHandler
 
 If UserList(UserIndex).ConnIDValida Then
     
-    Server.Flush UserIndex
-    Server.Kick UserIndex
+    Server.Flush UserList(UserIndex).Connection
+    Server.Kick UserList(UserIndex).Connection
     
     UserList(UserIndex).ConnIDValida = False
 End If

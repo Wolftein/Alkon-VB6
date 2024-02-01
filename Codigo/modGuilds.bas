@@ -1127,7 +1127,7 @@ On Error GoTo ErrHandler
             UserIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
             
             If (UserList(UserIndex).ConnIDValida) Then
-                TCP.Send UserIndex, IsUrgent
+                TCP.Send UserList(UserIndex).Connection, IsUrgent
             End If
         Next I
     End If
@@ -1147,7 +1147,7 @@ On Error GoTo ErrHandler
         For I = 1 To .ListeningAdminsCount
             UserIndex = .ListeningAdmins(I)
             If (UserList(UserIndex).ConnIDValida) Then
-                TCP.Send UserIndex, IsUrgent
+                TCP.Send UserList(UserIndex).Connection, IsUrgent
             End If
         Next I
     End With

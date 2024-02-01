@@ -82,7 +82,7 @@ On Error GoTo ErrHandler
     Select Case sndRoute
         Case SendTarget.ToUser
             If UserList(sndIndex).ConnIDValida Then
-                TCP.Send sndIndex, IsUrgent
+                TCP.Send UserList(sndIndex).Connection, IsUrgent
             End If
             
         Case SendTarget.ToPCArea
@@ -95,10 +95,10 @@ On Error GoTo ErrHandler
                         ' Denounces can be desactivated
                         If IsDenounce Then
                             If UserList(LoopC).flags.SendDenounces Then
-                                TCP.Send LoopC, IsUrgent
+                                TCP.Send UserList(LoopC).Connection, IsUrgent
                             End If
                         Else
-                            TCP.Send LoopC, IsUrgent
+                            TCP.Send UserList(LoopC).Connection, IsUrgent
                         End If
                    End If
                 End If
@@ -108,7 +108,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -118,7 +118,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) And (LoopC <> sndIndex) Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -157,7 +157,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoyalCouncil Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -166,7 +166,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.ChaosCouncil Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -175,7 +175,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -184,7 +184,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Or UserList(LoopC).Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -193,7 +193,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Or UserList(LoopC).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -202,7 +202,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -211,7 +211,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -220,7 +220,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                    End If
                 End If
             Next LoopC
@@ -240,7 +240,7 @@ On Error GoTo ErrHandler
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC, IsUrgent
+                                TCP.Send UserList(LoopC).Connection, IsUrgent
                             End If
                        End If
                     End If
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC, IsUrgent
+                                TCP.Send UserList(LoopC).Connection, IsUrgent
                             End If
                        End If
                     End If
@@ -266,7 +266,7 @@ On Error GoTo ErrHandler
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
                             ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
-                            TCP.Send LoopC, IsUrgent
+                            TCP.Send UserList(LoopC).Connection, IsUrgent
                        End If
                     End If
                 End With
@@ -276,7 +276,7 @@ On Error GoTo ErrHandler
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.RoleMaster Or PlayerType.Admin Or PlayerType.Dios) Then
-                        TCP.Send LoopC, IsUrgent
+                        TCP.Send UserList(LoopC).Connection, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -287,7 +287,7 @@ On Error GoTo ErrHandler
                     If .ConnIDValida Then
                         If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC, IsUrgent
+                                TCP.Send UserList(LoopC).Connection, IsUrgent
                             End If
                        End If
                     End If
@@ -299,7 +299,7 @@ On Error GoTo ErrHandler
                 For LoopC = 1 To LastUser
                     If (UserList(LoopC).ConnIDValida) Then
                         If UserList(LoopC).flags.DueloIndex = sndIndex Then
-                            TCP.Send LoopC, IsUrgent
+                            TCP.Send UserList(LoopC).Connection, IsUrgent
                         End If
                     End If
                 Next LoopC
@@ -320,10 +320,10 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String, O
     Dim I       As Long
     
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
-        Call TCP.Send(query(I).Name, IsUrgent)
+        Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
     Next I
     
-    Call TCP.Send(UserIndex, IsUrgent)
+    Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
 End Sub
 
 Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -331,7 +331,7 @@ Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As S
     Dim I       As Long
     
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
-        Call TCP.Send(query(I).Name, IsUrgent)
+        Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
     Next I
 End Sub
 
@@ -342,12 +342,12 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         With UserList(query(I).Name)
             If (.flags.Muerto = 1 Or (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
-                Call TCP.Send(query(I).Name, IsUrgent)
+                Call TCP.Send(.Connection, IsUrgent)
             End If
         End With
     Next I
 
-    Call TCP.Send(UserIndex, IsUrgent)
+    Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
 End Sub
 
 Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -357,12 +357,12 @@ Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As Stri
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         With UserList(query(I).Name)
             If (.Guild.IdGuild = UserList(UserIndex).Guild.IdGuild Or ((.flags.Privilegios And PlayerType.Dios) And (.flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-                Call TCP.Send(query(I).Name, IsUrgent)
+                Call TCP.Send(.Connection, IsUrgent)
             End If
         End With
     Next I
 
-    Call TCP.Send(UserIndex, IsUrgent)
+    Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
 End Sub
 
 Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -372,12 +372,12 @@ Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As Stri
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         With UserList(query(I).Name)
             If (.PartyIndex = UserList(UserIndex).PartyIndex) Then
-                Call TCP.Send(query(I).Name, IsUrgent)
+                Call TCP.Send(.Connection, IsUrgent)
             End If
         End With
     Next I
 
-    Call TCP.Send(UserIndex, IsUrgent)
+    Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
 End Sub
 
 Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -387,13 +387,13 @@ Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdDa
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         With UserList(query(I).Name)
             If (.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) Then
-                Call TCP.Send(query(I).Name, IsUrgent)
+                Call TCP.Send(.Connection, IsUrgent)
             End If
         End With
     Next I
     
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) Then
-        Call TCP.Send(UserIndex, IsUrgent)
+        Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
     End If
 End Sub
 
@@ -402,7 +402,7 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String, Option
     Dim I       As Long
     
     For I = 0 To ModAreas.QueryObservers(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER)
-        Call TCP.Send(query(I).Name, IsUrgent)
+        Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
     Next I
 End Sub
 
@@ -412,7 +412,7 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
     
     For I = 0 To ModAreas.QueryObservers(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER)
         If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero)) Then
-            Call TCP.Send(query(I).Name, IsUrgent)
+            Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
         End If
     Next I
 End Sub
@@ -427,7 +427,7 @@ On Error GoTo ErrHandler
     ItemID = Pack(Map, AreaX, AreaY)
     
     For I = 0 To ModAreas.QueryObservers(ItemID, ENTITY_TYPE_OBJECT, query, ENTITY_TYPE_PLAYER)
-        Call TCP.Send(query(I).Name, IsUrgent)
+        Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
     Next I
     
 ErrHandler:
@@ -449,7 +449,7 @@ On Error GoTo ErrHandler
     
     For I = 0 To ModAreas.QueryObservers(ItemID, ENTITY_TYPE_OBJECT, query, ENTITY_TYPE_PLAYER)
         If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero)) Then
-            Call TCP.Send(query(I).Name, IsUrgent)
+            Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
         End If
     Next I
         
@@ -476,14 +476,14 @@ Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sd
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         With UserList(query(I).Name)
             If ((.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero And Not PlayerType.RoleMaster) = .flags.Privilegios) Then
-                Call TCP.Send(query(I).Name, IsUrgent)
+                Call TCP.Send(.Connection, IsUrgent)
             End If
         End With
     Next I
     
     With UserList(UserIndex)
         If ((.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero And Not PlayerType.RoleMaster) = .flags.Privilegios) Then
-            Call TCP.Send(UserIndex, IsUrgent)
+            Call TCP.Send(.Connection, IsUrgent)
         End If
     End With
 End Sub
@@ -494,12 +494,12 @@ Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As St
     
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         If (UserList(query(I).Name).flags.Privilegios And PlayerType.User) Then
-            Call TCP.Send(query(I).Name, IsUrgent)
+            Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
         End If
     Next I
 
     If (UserList(UserIndex).flags.Privilegios And PlayerType.User) Then
-        Call TCP.Send(UserIndex, IsUrgent)
+        Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
     End If
 End Sub
 
@@ -509,12 +509,12 @@ Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer,
     
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
-            Call TCP.Send(query(I).Name, IsUrgent)
+            Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
         End If
     Next I
 
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
-        Call TCP.Send(UserIndex, IsUrgent)
+        Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
     End If
 End Sub
 

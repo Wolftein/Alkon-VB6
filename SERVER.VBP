@@ -1,10 +1,10 @@
 Type=Exe
 Reference=*\G{2A75196C-D9EB-4129-B803-931327F72D5C}#2.8#0#..\..\..\..\..\..\Program Files (x86)\Common Files\System\ado\msado28.tlb#Microsoft ActiveX Data Objects 2.8 Library
-Reference=*\G{88D89F7C-BB59-4F13-9850-93CBD874039D}#1.5#0#Aurora.Network.dll#Aurora.Network - Aurora Engine - Network
+Reference=*\G{88D89F7C-BB59-4F13-9850-93CBD874039D}#1.5#0#..\client-vb6\Aurora.Network.dll#Aurora.Network - Aurora Engine - Network
 Reference=*\G{2B84961F-42CE-49B1-8EA5-9886D3F17EE8}#1.0#0#Aurora.Collision.dll#Aurora.Collision - Aurora Engine - Collision
-Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0; MSCOMCTL.OCX
-Object={248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0; MSWINSCK.OCX
-Object={F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0; COMDLG32.OCX
+Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0; mscomctl.OCX
+Object={248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0; MSWINSCK.ocx
+Object={F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0; ComDlg32.OCX
 Module=Acciones; Codigo\Acciones.bas
 Module=Admin; Codigo\Admin.bas
 Module=AI; Codigo\AI_NPC.bas
