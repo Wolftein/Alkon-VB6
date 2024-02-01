@@ -829,20 +829,8 @@ On Error Resume Next
             Call HandleAccountLogin(UserIndex)
              
         Case ClientPacketID.AccountLoginChar
-            Dim freq As Currency
-            Dim ret As Long
-            Dim started As Currency
-            Dim ended As Currency
-            
-            ret = QueryPerformanceFrequency(freq)
-            ret = QueryPerformanceCounter(started)
-            
             Call HandleAccountLoginChar(UserIndex)
             
-            ret = QueryPerformanceCounter(ended)
-            
-           Call LogError("Login execution time: " & CalculateExecutionTime(started, ended, freq) & "ms")
-
         Case ClientPacketID.AccountCreateChar
             Call HandleAccountCreateChar(UserIndex)
            

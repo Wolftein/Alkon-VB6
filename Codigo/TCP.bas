@@ -33,20 +33,16 @@ Public Server As Network.Server
 Private ConnectionUserIndex() As Integer
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
-    Call LogError("OnServerConnect: " & Connection)
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
-        Call LogError("OnServerConnect IpSecurityAceptarNuevaConexion: " & Connection)
         Call Server.Kick(Connection)
         Exit Sub
     End If
     
     If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
-        Call LogError("OnServerConnect IPSecuritySuperaLimiteConexiones: " & Connection)
         Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
         Exit Sub
     End If
     
-
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
     '   BIENVENIDO AL SERVIDOR!!!!!!!!
@@ -56,12 +52,10 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     Dim UserIndex As Integer
     UserIndex = NextOpenUser
     
-    
     If UserIndex >= MaxUsers Then
         Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
         Exit Sub
     End If
-    
 
     UserList(UserIndex).ConnIDValida = True
     UserList(UserIndex).Connection = Connection
@@ -95,15 +89,10 @@ ErrHandler:
 End Sub
 
 Public Sub OnServerClose(ByVal Connection As Long)
-    Debug.Print "CHAU CONEXION"
-    'Es el mismo user al que está revisando el centinela??
-    'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
-Dim UserIndex As Integer
-    
+
+    Dim UserIndex As Integer
     UserIndex = ConnectionUserIndex(Connection)
-    
-    Call LogError("OnServerClose: " & Connection & "-" & UserIndex)
     
     'Rejected on accept
     If UserIndex = -1 Then
@@ -133,11 +122,8 @@ Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reade
     Set Reader = Message
     
     Dim UserIndex As Integer
-    
     UserIndex = ConnectionUserIndex(Connection)
-    
-    Call LogError("OnServerRecv: " & Connection & "-" & UserIndex)
-    
+        
     If UserIndex = -1 Then
         Exit Sub
     End If
@@ -158,7 +144,6 @@ Public Sub Listen(ByVal Address As String, ByVal Service As String)
     For UserIndex = 1 To MaxUsers
         ConnectionUserIndex(UserIndex) = -1
     Next
-    
     
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
