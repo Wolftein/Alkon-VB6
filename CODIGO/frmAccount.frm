@@ -477,10 +477,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 On Error GoTo ErrHandler
   
     If KeyCode = vbKeyEscape Then
-        Me.Visible = False
-        Call AccountReset
-        frmConnect.Visible = True
-        Call frmConnect.txtNombre.SetFocus
+        Call CloseFormAndBack
     End If
   
     
@@ -488,6 +485,13 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyUp de frmAccount.frm")
+End Sub
+
+Private Sub CloseFormAndBack()
+    Me.Visible = False
+    Call AccountReset
+    frmConnect.Visible = True
+    Call frmConnect.txtNombre.SetFocus
 End Sub
 
 
@@ -610,6 +614,10 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearPersonaje_Click de frmAccount.frm")
+End Sub
+
+Private Sub imgDisconnect_Click()
+    Call CloseFormAndBack
 End Sub
 
 Private Sub imgDiscord_Click()
