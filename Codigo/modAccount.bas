@@ -969,9 +969,12 @@ On Error GoTo ErrHandler
     
     ' Get those characters which match with the account ID
     sQuery = "SELECT UI.ID_USER, UI.NAME, UI.LAST_POS, UI.BODY, UI.HEAD, UI.WEAPON_ANIM, " & _
-             "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto, UF.Navegando FROM USER_INFO AS UI " & _
+             "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto, UF.Navegando, UI.PUNISHMENT, " & _
+             "UFA.ALIGNMENT, UI.BANNED, GI.ID_GUILD, GI.NAME AS GUILD_NAME FROM USER_INFO AS UI " & _
              "INNER JOIN USER_STATS AS US ON UI.ID_USER = US.ID_USER " & _
              "INNER JOIN USER_FLAGS AS UF ON UI.ID_USER = UF.ID_USER " & _
+             "LEFT JOIN GUILD_INFO AS GI ON UI.GUILD_ID = GI.ID_GUILD " & _
+             "INNER JOIN USER_FACTION AS UFA ON UI.ID_USER = UFA.ID_USER " & _
              "WHERE ID_ACCOUNT = " & CStr(AccountId)
     
     Set rsQuery = ExecuteSql(sQuery)
@@ -995,6 +998,26 @@ On Error GoTo ErrHandler
             ' Flags
             .Muerto = CInt(rsQuery.Fields("MUERTO"))
             .bSailing = CInt(rsQuery.Fields("NAVEGANDO"))
+            
+            ' Guild
+            If Not IsNull(rsQuery.Fields("ID_GUILD")) Then
+                .IdGuild = CLng(rsQuery.Fields("ID_GUILD"))
+            Else
+                .IdGuild = 0
+            End If
+           
+            If Not IsNull(rsQuery.Fields("GUILD_NAME")) Then
+                .GuildName = rsQuery.Fields("GUILD_NAME")
+            Else
+                .GuildName = vbNullString
+            End If
+
+            ' Faction/Alignment
+            .Alignment = CByte(rsQuery.Fields("ALIGNMENT"))
+            
+            ' Punishments
+            .JailRemainingTime = CLng(rsQuery.Fields("PUNISHMENT"))
+            .Banned = CBool(rsQuery.Fields("BANNED"))
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))

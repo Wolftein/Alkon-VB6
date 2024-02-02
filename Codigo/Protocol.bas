@@ -17110,6 +17110,11 @@ On Error GoTo ErrHandler
          Call Writer.WriteBool(CharDetail.Muerto)
          Call Writer.WriteBool(CharDetail.bSailing)
          Call Writer.WriteInt8(CharDetail.Nivel)
+         Call Writer.WriteInt8(CharDetail.Alignment)
+         Call Writer.WriteInt(CharDetail.IdGuild)
+         Call Writer.WriteString8(CharDetail.GuildName)
+         Call Writer.WriteInt(CharDetail.JailRemainingTime)
+         Call Writer.WriteBool(CharDetail.Banned)
          
          Call Writer.WriteInt16(CharDetail.Character.body)
          Call Writer.WriteInt16(CharDetail.Character.head)

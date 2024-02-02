@@ -2076,13 +2076,18 @@ End Type
 
 
 Public Type Char_Acc_Data
-    Id               As Long
-    Nick_Name        As String
-    Character        As Char
-    Nivel            As Byte
-    Pos_Map          As String
-    Muerto           As Boolean
-    bSailing         As Boolean
+    Id                  As Long
+    Nick_Name           As String
+    Alignment           As Byte
+    IdGuild             As Long
+    GuildName           As String
+    Character           As Char
+    Nivel               As Byte
+    Pos_Map             As String
+    Muerto              As Boolean
+    bSailing            As Boolean
+    JailRemainingTime   As Long
+    Banned              As Boolean
 End Type
 
 Public Type npc
