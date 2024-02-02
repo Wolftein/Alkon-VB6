@@ -4634,6 +4634,7 @@ Private Sub HandleAccountShow()
     frmAccount.Caption = Acc_Data.Acc_Name & " - " & App.Title
     'frmAccount.cmdLog.Enabled = CBool(Acc_Data.Acc_Char_Selected)
     frmAccount.Visible = True
+    frmAccount.Show , frmConnect
     frmAccount.SetFocus
 
 End Sub

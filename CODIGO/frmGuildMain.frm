@@ -181,76 +181,56 @@ Private Sub LoadControls()
     Call cButtonInfo.Initialize(ImgInfo, GrhPath & "BotonGuildMainInfo.jpg", _
                                     GrhPath & "BotonGuildMainInfo.jpg", _
                                     GrhPath & "BotonGuildMainInfo.jpg", Me)
-                                    'GrhPath & "BotonGuildMainInfo_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainInfo_Click.jpg", Me)
                                     
     Call cButtonMembers.Initialize(ImgMembers, GrhPath & "BotonGuildMainMembers.jpg", _
                                     GrhPath & "BotonGuildMainMembers.jpg", _
                                     GrhPath & "BotonGuildMainMembers.jpg", Me)
-                                    'GrhPath & "BotonGuildMainMembers_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainMembers_Click.jpg", Me)
                                     
     Call cButtonBank.Initialize(ImgBank, GrhPath & "BotonGuildMainBank.jpg", _
                                     GrhPath & "BotonGuildMainBank.jpg", _
                                     GrhPath & "BotonGuildMainBank.jpg", Me, _
                                     GrhPath & "BotonGuildMainBank_Disabled.jpg")
-                                    'GrhPath & "BotonGuildMainBank_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainBank_Click.jpg", Me)
                                     
     Call cButtonUpgrades.Initialize(ImgUpgrades, GrhPath & "BotonGuildMainUpgrades.jpg", _
                                     GrhPath & "BotonGuildMainUpgrades.jpg", _
                                     GrhPath & "BotonGuildMainUpgrades.jpg", Me, _
                                     GrhPath & "BotonGuildMainUpgrades_Disabled.jpg")
-                                    'GrhPath & "BotonGuildMainUpgrades_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainUpgrades_Click.jpg", Me)
 
     Call cButtonMissions.Initialize(ImgQuests, GrhPath & "BotonGuildMainQuests.jpg", _
                                     GrhPath & "BotonGuildMainQuests.jpg", _
                                     GrhPath & "BotonGuildMainQuests.jpg", Me, _
                                     GrhPath & "BotonGuildMainQuests_Disabled.jpg")
-                                    'GrhPath & "BotonGuildMainQuests_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainQuests_Click.jpg", Me)
                                     
     Call cButtonTrophies.Initialize(ImgTrophies, GrhPath & "BotonGuildMainTrophies.jpg", _
                                     GrhPath & "BotonGuildMainTrophies.jpg", _
                                     GrhPath & "BotonGuildMainTrophies.jpg", Me, _
                                     GrhPath & "BotonGuildMainTrophies_Disabled.jpg")
-                                    'GrhPath & "BotonGuildMainTrophies_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainTrophies_Click.jpg", Me)
                                     
     Call cButtonRelations.Initialize(ImgRelations, GrhPath & "BotonGuildMainRelations.jpg", _
                                     GrhPath & "BotonGuildMainRelations.jpg", _
                                     GrhPath & "BotonGuildMainRelations.jpg", Me, _
                                     GrhPath & "BotonGuildMainRelations_Disabled.jpg")
-                                    'GrhPath & "BotonGuildMainRelations_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainRelations_Click.jpg", Me)
                                     
     Call cButtonSettings.Initialize(ImgGuildSettings, GrhPath & "BotonGuildMainSettings.jpg", _
                                     GrhPath & "BotonGuildMainSettings.jpg", _
                                     GrhPath & "BotonGuildMainSettings.jpg", Me)
-                                    'GrhPath & "BotonGuildMainSettings_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainSettings_Click.jpg", Me)
                                     
                                     
     Call cButtonClose.Initialize(ImgClose, GrhPath & "BotonGuildMainClose.jpg", _
                                     GrhPath & "BotonGuildMainClose.jpg", _
                                     GrhPath & "BotonGuildMainClose.jpg", Me)
-                                    'GrhPath & "BotonGuildMainClose_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
                                    
     Call cButtonBlockBank.Initialize(ImgBlockBank, GrhPath & "BotonGuildBlockBank.jpg", _
                                     GrhPath & "BotonGuildBlockBank.jpg", _
                                     GrhPath & "BotonGuildBlockBank.jpg", Me)
-                                    'GrhPath & "BotonGuildMainClose_Rollover.jpg", _
-                                    'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
                                                                   
-    ' Disabling some options by default as they're not going to be available for now.
     If PlayerData.Guild.BankAvalaible Then
         ImgBlockBank.Visible = False
     Else
         ImgBlockBank.Visible = True
     End If
-
+    
+    ' Disabling some options by default as they're not going to be available for now.
     Call cButtonTrophies.EnableButton(False)
     Call cButtonRelations.EnableButton(False)
     

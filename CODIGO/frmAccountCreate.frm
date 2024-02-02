@@ -188,6 +188,7 @@ On Error GoTo ErrHandler
     Call cCreateAccountButton.Initialize(Me.imgCreateAccount, GrhPath & "BotonCrearCuenta.gif", _
                                          GrhPath & "BotonCrearCuentaRollover.gif", _
                                          GrhPath & "BotonCrearCuentaClick.gif", Me)
+                                         
     Call cCloseButton.Initialize(Me.imgClose, GrhPath & "RegresarRollover.gif", _
                                  GrhPath & "RegresarRollover.gif", _
                                  GrhPath & "RegresarRollover.gif", Me)

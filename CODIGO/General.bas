@@ -1048,7 +1048,6 @@ On Error GoTo errorH
         ServersLst(I).Puerto = CInt(GetVar(f, "S" & I, "PJ"))
         ServersLst(I).PanelPassRecoveryUrl = GetVar(f, "S" & I, "PanelPassRecoveryUrl")
         
-        frmConnect.version = frmConnect.version & " - " & Replace(ServersLst(I).Ip, ".comunidadargentum.com", "", 1, 10, vbTextCompare)
     Next I
         
     CurServer = 1
@@ -1206,7 +1205,10 @@ Public Sub StartGame()
     frmPres.Show vbModal    'Es modal, así que se detiene la ejecución de Main hasta que se desaparece
 #End If
 
+    
     frmConnect.Visible = True
+    frmConnect.Show
+    
     
     'Inicialización de variables globales
     ShowPerformanceData = False
@@ -1284,8 +1286,6 @@ On Error GoTo ErrHandler
     
     Call LoadCustomMousePointerPictures
     Call modCustomCursors.SetFormCursorDefault(frmCargando)
-   
-    frmConnect.version = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     
     '##############
     ' Aurora

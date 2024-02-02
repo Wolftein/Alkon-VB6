@@ -12,7 +12,6 @@ Begin VB.Form frmConnect
    FillColor       =   &H00000040&
    Icon            =   "frmConnect.frx":0000
    KeyPreview      =   -1  'True
-   LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
@@ -35,13 +34,13 @@ Begin VB.Form frmConnect
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   345
+      Height          =   330
       IMEMode         =   3  'DISABLE
       Left            =   3960
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4725
-      Width           =   4050
+      Top             =   4620
+      Width           =   4095
    End
    Begin VB.TextBox txtNombre 
       Alignment       =   2  'Center
@@ -57,11 +56,11 @@ Begin VB.Form frmConnect
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   345
-      Left            =   3975
+      Height          =   330
+      Left            =   3960
       TabIndex        =   0
-      Top             =   3705
-      Width           =   4050
+      Top             =   3660
+      Width           =   4095
    End
    Begin VB.TextBox PortTxt 
       Alignment       =   2  'Center
@@ -109,42 +108,36 @@ Begin VB.Form frmConnect
       Visible         =   0   'False
       Width           =   2445
    End
-   Begin VB.Image imgTeclas 
-      Height          =   375
-      Left            =   9840
-      Top             =   7080
-      Visible         =   0   'False
-      Width           =   1335
+   Begin VB.Image imgWebsiteLink 
+      Height          =   615
+      Left            =   3960
+      Top             =   8160
+      Width           =   4455
    End
    Begin VB.Image imgConectarse 
-      Height          =   780
-      Left            =   6240
+      Appearance      =   0  'Flat
+      Height          =   540
+      Left            =   6555
       Top             =   5640
-      Width           =   1365
+      Width           =   1245
    End
-   Begin VB.Image imgVerForo 
-      Height          =   525
-      Left            =   360
-      Top             =   6000
-      Visible         =   0   'False
-      Width           =   2070
+   Begin VB.Image imgDiscord 
+      Height          =   555
+      Left            =   11160
+      Top             =   8205
+      Width           =   630
    End
    Begin VB.Image imgSalir 
-      Height          =   780
-      Left            =   4440
-      Top             =   6720
-      Width           =   1365
-   End
-   Begin VB.Image imgBorrarPj 
-      Height          =   375
-      Left            =   9840
-      Top             =   6600
-      Width           =   1335
+      Appearance      =   0  'Flat
+      Height          =   540
+      Left            =   5370
+      Top             =   6345
+      Width           =   1245
    End
    Begin VB.Image imgCodigoFuente 
       Height          =   525
       Left            =   360
-      Top             =   6720
+      Top             =   6120
       Visible         =   0   'False
       Width           =   2070
    End
@@ -164,15 +157,17 @@ Begin VB.Form frmConnect
    End
    Begin VB.Image imgRecuperar 
       Height          =   780
-      Left            =   6240
-      Top             =   6720
+      Left            =   2880
+      Top             =   6960
+      Visible         =   0   'False
       Width           =   1365
    End
    Begin VB.Image imgCrearCuenta 
-      Height          =   780
-      Left            =   4440
+      Appearance      =   0  'Flat
+      Height          =   540
+      Left            =   4200
       Top             =   5640
-      Width           =   1365
+      Width           =   1245
    End
    Begin VB.Image imgServArgentina 
       Height          =   795
@@ -185,7 +180,7 @@ Begin VB.Form frmConnect
    Begin VB.Label version 
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
-      Caption         =   "Label1"
+      Caption         =   "Version"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -199,8 +194,8 @@ Begin VB.Form frmConnect
       Height          =   195
       Left            =   240
       TabIndex        =   3
-      Top             =   180
-      Width           =   555
+      Top             =   240
+      Width           =   630
    End
 End
 Attribute VB_Name = "frmConnect"
@@ -251,24 +246,26 @@ Option Explicit
 
 Private cBotonCrearCuenta As clsGraphicalButton
 Private cBotonRecuperarPass As clsGraphicalButton
-Private cBotonManual As clsGraphicalButton
+Private cButtonWebsite As clsGraphicalButton
 Private cBotonReglamento As clsGraphicalButton
 Private cBotonCodigoFuente As clsGraphicalButton
 Private cBotonBorrarPj As clsGraphicalButton
 Private cBotonSalir As clsGraphicalButton
 Private cBotonLeerMas As clsGraphicalButton
-Private cBotonForo As clsGraphicalButton
+Private cButtonDiscord As clsGraphicalButton
 Private cBotonConectarse As clsGraphicalButton
+
 
 Public GettingPort As Boolean
 Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
 
+Private clsFormulario As clsFormMovementManager
+
 Private Sub Form_Activate()
     'On Error Resume Next
 On Error GoTo ErrHandler
   
-    
     If ServersRecibidos Then
         If CurServer <> 0 Then
             IPTxt = ServersLst(1).Ip
@@ -329,28 +326,21 @@ ErrHandler:
 End Sub
 
 Private Sub Form_Load()
-    '[CODE 002]:MatuX
 On Error GoTo ErrHandler
-  
+    Dim ServerEndpointString As String
     EngineRun = False
-    '[END]
     
-'#If Testeo = 1 Then
-    'webNoticias.Visible = False
-'#Else
-'    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
-'#End If
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me, , False
+    
+    version.Caption = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
+    
+    ServerEndpointString = Replace(ServersLst(1).Ip, ".comunidadargentum.com", "", 1, 10, vbTextCompare)
+    ServerEndpointString = Replace(ServerEndpointString, ".alkononline.com.ar", "", 1, 10, vbTextCompare)
+    
+    version = version & " - " & ServerEndpointString
+    
 
-    'PortTxt.Text = Config_Inicio.Puerto
- 
-     '[CODE]:MatuX
-    '
-    '  El código para mostrar la versión se genera acá para
-    ' evitar que por X razones luego desaparezca, como suele
-    ' pasar a veces :)
-       version.Caption = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
-    '[END]'
-    
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaConectar.jpg")
     
     Call LoadButtons
@@ -395,45 +385,44 @@ End Sub
 Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
-    
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonCrearCuenta = New clsGraphicalButton
     Set cBotonRecuperarPass = New clsGraphicalButton
-    Set cBotonManual = New clsGraphicalButton
+    Set cButtonWebsite = New clsGraphicalButton
     Set cBotonReglamento = New clsGraphicalButton
     Set cBotonCodigoFuente = New clsGraphicalButton
     Set cBotonBorrarPj = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
     Set cBotonLeerMas = New clsGraphicalButton
-    Set cBotonForo = New clsGraphicalButton
+    Set cButtonDiscord = New clsGraphicalButton
     Set cBotonConectarse = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
-
-                                    
+                                      
     Call cBotonCrearCuenta.Initialize(imgCrearCuenta, GrhPath & "BotonCrearCuenta.jpg", _
-                                    GrhPath & "BotonCrearCuentaRollover.jpg", _
-                                    GrhPath & "BotonCrearCuentaClick.jpg", Me)
-                                    
-    Call cBotonRecuperarPass.Initialize(imgRecuperar, GrhPath & "BotonRecuperarCuenta.jpg", _
-                                    GrhPath & "BotonRecuperarCuentaRollover.jpg", _
-                                    GrhPath & "BotonRecuperarCuentaClick.jpg", Me)
-                                    
+                                    GrhPath & "BotonCrearCuenta.jpg", _
+                                    GrhPath & "BotonCrearCuenta.jpg", Me)
+                           
                                     
     Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalir.jpg", _
-                                    GrhPath & "BotonSalirRollover.jpg", _
-                                    GrhPath & "BotonSalirClick.jpg", Me)
+                                    GrhPath & "BotonSalir.jpg", _
+                                    GrhPath & "BotonSalir.jpg", Me)
 
                                     
-    Call cBotonConectarse.Initialize(imgConectarse, GrhPath & "BotonConectarse.jpg", _
-                                    GrhPath & "BotonConectarseRollover.jpg", _
-                                    GrhPath & "BotonConectarseClick.jpg", Me)
+    Call cBotonConectarse.Initialize(imgConectarse, GrhPath & "BotonIngresar.jpg", _
+                                    GrhPath & "BotonIngresar.jpg", _
+                                    GrhPath & "BotonIngresar.jpg", Me)
+                                    
+    Call cButtonDiscord.Initialize(imgDiscord, GrhPath & "BotonDiscord.jpg", _
+                                    GrhPath & "BotonDiscord.jpg", _
+                                    GrhPath & "BotonDiscord.jpg", Me)
+                                    
+                                    
+    Call cButtonWebsite.Initialize(imgWebsiteLink, "", "", "", Me)
 
-
-  
   Exit Sub
   
 ErrHandler:
@@ -470,16 +459,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckServers de frmConnect.frm")
 End Sub
 
-'Private Sub imgBorrarPj_Click()
-
-'On Error GoTo errH
-    'Call Shell(App.path & "\RECUPERAR.EXE", vbNormalFocus)
-
-    'Exit Sub
-
-'errH:
-    'Call MsgBox("No se encuentra el programa recuperar.exe", vbCritical, "Argentum Online")
-'End Sub
 
 Private Sub imgCodigoFuente_Click()
 '***********************************
@@ -495,7 +474,7 @@ Private Sub imgCodigoFuente_Click()
 '***********************************
 On Error GoTo ErrHandler
   
-    Call ShellExecute(0, "Open", "https://sourceforge.net/project/downloading.php?group_id=67718&filename=AOServerSrc0.12.2.zip&a=42868900", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://github.com/argentumonline", "", App.path, SW_SHOWNORMAL)
 
   
   Exit Sub
@@ -537,9 +516,19 @@ Public Sub imgCrearCuenta_Click()
     frmAccountCreate.Show , Me
 End Sub
   
+Private Sub imgDiscord_Click()
+On Error GoTo ErrHandler
+    Call ShellExecute(0, "Open", "https://discord.gg/argentumonline", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDiscord_Click de frmConnect.frm")
+End Sub
+
 Private Sub imgManual_Click()
 On Error GoTo ErrHandler
-    Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://manual.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
@@ -557,7 +546,7 @@ End Sub
 
 Private Sub imgReglamento_Click()
 On Error GoTo ErrHandler
-    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/reglamento/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://reglamento.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
@@ -582,14 +571,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgServArgentina_Click de frmConnect.frm")
 End Sub
 
-Private Sub imgVerForo_Click()
+Private Sub imgWebsiteLink_Click()
 On Error GoTo ErrHandler
-    Call ShellExecute(0, "Open", "http://foro.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://www.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgVerForo_Click de frmConnect.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgWebsiteLink_Click de frmConnect.frm")
 End Sub
 
 Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)

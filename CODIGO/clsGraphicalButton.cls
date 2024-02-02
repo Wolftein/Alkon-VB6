@@ -103,8 +103,8 @@ On Error GoTo ErrHandler
     
     With ButtonHolder
         If ShowHandPointer Then
-            .MousePointer = vbCustom
             .MouseIcon = picMouseIcon
+            .MousePointer = vbCustom
         End If
         
         If StartDisabled Then
