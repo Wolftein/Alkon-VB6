@@ -517,13 +517,7 @@ Public Sub imgCrearCuenta_Click()
 End Sub
   
 Private Sub imgDiscord_Click()
-On Error GoTo ErrHandler
-    Call ShellExecute(0, "Open", "https://discord.gg/argentumonline", "", App.path, SW_SHOWNORMAL)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDiscord_Click de frmConnect.frm")
+    Call Mod_General.OpenDiscordLink
 End Sub
 
 Private Sub imgManual_Click()

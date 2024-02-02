@@ -2488,3 +2488,12 @@ Public Sub LoadEnabledClasses()
 
 End Sub
 
+Public Sub OpenDiscordLink()
+On Error GoTo ErrHandler
+    Call ShellExecute(0, "Open", "https://discord.gg/argentumonline", "", App.path, SW_SHOWNORMAL)
+  
+    Exit Sub
+ErrHandler:
+      Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OpenDiscordLink de frmConnect.frm")
+End Sub
+

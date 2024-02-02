@@ -27,12 +27,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   7
-      Left            =   8175
+      Left            =   9285
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   7
-      Top             =   5250
+      Top             =   6360
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -43,12 +43,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   6
-      Left            =   6300
+      Left            =   9285
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   6
-      Top             =   5250
+      Top             =   4815
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -59,12 +59,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   5
-      Left            =   4425
+      Left            =   9285
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   5
-      Top             =   5250
+      Top             =   3270
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -75,12 +75,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   4
-      Left            =   2550
+      Left            =   9285
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   4
-      Top             =   5250
+      Top             =   1725
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -91,12 +91,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   3
-      Left            =   8175
+      Left            =   1440
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   3
-      Top             =   3150
+      Top             =   6360
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -107,12 +107,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   2
-      Left            =   6300
+      Left            =   1440
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   2
-      Top             =   3150
+      Top             =   4800
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -123,12 +123,12 @@ Begin VB.Form frmAccount
       HasDC           =   0   'False
       Height          =   1260
       Index           =   1
-      Left            =   4425
+      Left            =   1440
       ScaleHeight     =   84
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   1
-      Top             =   3150
+      Top             =   3270
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -136,129 +136,324 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
+      ForeColor       =   &H00000000&
       HasDC           =   0   'False
       Height          =   1260
       Index           =   0
-      Left            =   2550
+      Left            =   1440
       ScaleHeight     =   84
       ScaleLeft       =   35
       ScaleMode       =   0  'User
       ScaleWidth      =   84
       TabIndex        =   0
-      Top             =   3150
+      Top             =   1725
       Width           =   1260
    End
-   Begin VB.Image imgCrearPersonaje 
-      Height          =   780
-      Left            =   1200
+   Begin VB.Image imgWebsiteLink 
+      Height          =   615
+      Left            =   3960
       Top             =   8160
-      Width           =   1365
+      Width           =   4455
    End
-   Begin VB.Image imgBorrarPersonaje 
-      Height          =   780
-      Left            =   3120
-      Top             =   8160
-      Width           =   1365
-   End
-   Begin VB.Image imgCambiarContrasena 
-      Height          =   780
-      Left            =   8085
-      Top             =   8160
-      Width           =   2730
-   End
-   Begin VB.Image imgEntrarPersonaje 
-      Height          =   780
-      Left            =   4920
-      Top             =   8160
-      Width           =   2730
-   End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   7
-      Left            =   8250
-      TabIndex        =   15
-      Top             =   6825
-      Width           =   1095
+      Left            =   7140
+      TabIndex        =   23
+      Top             =   7080
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   6
-      Left            =   6375
-      TabIndex        =   14
-      Top             =   6825
-      Width           =   1095
+      Left            =   7140
+      TabIndex        =   22
+      Top             =   5520
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   5
-      Left            =   4500
-      TabIndex        =   13
-      Top             =   6825
-      Width           =   1095
+      Left            =   7140
+      TabIndex        =   21
+      Top             =   3960
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   4
-      Left            =   2625
-      TabIndex        =   12
-      Top             =   6825
-      Width           =   1095
+      Left            =   7140
+      TabIndex        =   20
+      Top             =   2400
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   3
-      Left            =   8250
-      TabIndex        =   11
-      Top             =   4725
-      Width           =   1095
+      Left            =   3030
+      TabIndex        =   19
+      Top             =   7080
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   2
-      Left            =   6375
-      TabIndex        =   10
-      Top             =   4725
-      Width           =   1095
+      Left            =   3030
+      TabIndex        =   18
+      Top             =   5520
+      Width           =   1800
    End
-   Begin VB.Label lblInfoChar 
+   Begin VB.Label lblGuildName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
       ForeColor       =   &H00C0C0C0&
       Height          =   300
       Index           =   1
-      Left            =   4500
-      TabIndex        =   9
-      Top             =   4725
-      Width           =   1095
+      Left            =   3030
+      TabIndex        =   17
+      Top             =   3960
+      Width           =   1800
+   End
+   Begin VB.Label lblGuildName 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "<Guild>"
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   0
+      Left            =   3030
+      TabIndex        =   16
+      Top             =   2400
+      Width           =   1800
+   End
+   Begin VB.Image imgDisconnect 
+      Height          =   570
+      Left            =   5475
+      Top             =   7200
+      Width           =   1260
+   End
+   Begin VB.Image imgCambiarContrasena 
+      Height          =   555
+      Left            =   240
+      Top             =   8205
+      Width           =   630
+   End
+   Begin VB.Image imgDiscord 
+      Height          =   555
+      Left            =   11160
+      Top             =   8205
+      Width           =   630
+   End
+   Begin VB.Image imgCrearPersonaje 
+      Height          =   570
+      Left            =   5475
+      Top             =   4950
+      Width           =   1260
+   End
+   Begin VB.Image imgBorrarPersonaje 
+      Height          =   570
+      Left            =   5475
+      Top             =   5655
+      Width           =   1260
+   End
+   Begin VB.Image imgEntrarPersonaje 
+      Height          =   570
+      Left            =   5475
+      Top             =   3960
+      Width           =   1260
    End
    Begin VB.Label lblInfoChar 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
       ForeColor       =   &H00C0C0C0&
       Height          =   300
+      Index           =   7
+      Left            =   7140
+      TabIndex        =   15
+      Top             =   6840
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   6
+      Left            =   7140
+      TabIndex        =   14
+      Top             =   5280
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   5
+      Left            =   7140
+      TabIndex        =   13
+      Top             =   3720
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   4
+      Left            =   7140
+      TabIndex        =   12
+      Top             =   2160
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   3
+      Left            =   3030
+      TabIndex        =   11
+      Top             =   6840
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   300
+      Index           =   2
+      Left            =   3030
+      TabIndex        =   10
+      Top             =   5280
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   180
+      Index           =   1
+      Left            =   3030
+      TabIndex        =   9
+      Top             =   3720
+      Width           =   1800
+   End
+   Begin VB.Label lblInfoChar 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nick"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   180
       Index           =   0
-      Left            =   2625
+      Left            =   3030
       TabIndex        =   8
-      Top             =   4725
-      Width           =   1095
+      Top             =   2160
+      Width           =   1800
    End
 End
 Attribute VB_Name = "frmAccount"
@@ -272,6 +467,8 @@ Private cBotonEntrarPersonaje    As clsGraphicalButton
 Private cBotonCambiarContrasenia As clsGraphicalButton
 Private cBotonCrearPersonaje     As clsGraphicalButton
 Private cBotonBorrarPersonaje    As clsGraphicalButton
+Private cButtonDisconnect        As clsGraphicalButton
+Private cButtonDiscord           As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -305,33 +502,48 @@ On Error GoTo ErrHandler
     Set cBotonCambiarContrasenia = New clsGraphicalButton
     Set cBotonCrearPersonaje = New clsGraphicalButton
     Set cBotonBorrarPersonaje = New clsGraphicalButton
-                                    
-    Call cBotonEntrarPersonaje.Initialize(imgEntrarPersonaje, DirInterfaces & SELECTED_UI & "BotonEntrarPersonaje.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonEntrarPersonajeRollover.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonEntrarPersonajeClick.jpg", Me)
-                                    
-    Call cBotonCambiarContrasenia.Initialize(imgCambiarContrasena, DirInterfaces & SELECTED_UI & "BotonCambiarContrasenia.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonCambiarContraseniaRollover.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonCambiarContraseniaClick.jpg", Me)
-                                    
-    Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, DirInterfaces & SELECTED_UI & "BotonCrearPersonaje.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonCrearPersonajeRollover.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonCrearPersonajeClick.jpg", Me)
+    Set cButtonDisconnect = New clsGraphicalButton
+    Set cButtonDiscord = New clsGraphicalButton
     
-    Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, DirInterfaces & SELECTED_UI & "BotonBorrarPersonaje.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonBorrarPersonajeRollover.jpg", _
-                                    DirInterfaces & SELECTED_UI & "BotonBorrarPersonajeClick.jpg", Me)
-        
     Set LastButtonPressed = New clsGraphicalButton
     
+                                    
+    Call cBotonEntrarPersonaje.Initialize(imgEntrarPersonaje, DirInterfaces & SELECTED_UI & "BotonIngresar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonIngresar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonIngresar.jpg", Me)
+                                    
+    Call cBotonCambiarContrasenia.Initialize(imgCambiarContrasena, DirInterfaces & SELECTED_UI & "BotonLlaveAmarilla.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonLlaveAmarilla.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonLlaveAmarilla.jpg", Me)
+                                    
+    Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, DirInterfaces & SELECTED_UI & "BotonCrear.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCrear.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCrear.jpg", Me)
+    
+    Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, DirInterfaces & SELECTED_UI & "BotonBorrar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBorrar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBorrar.jpg", Me)
+                                    
+    Call cButtonDisconnect.Initialize(imgDisconnect, DirInterfaces & SELECTED_UI & "BotonDesconectar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonDesconectar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonDesconectar.jpg", Me)
+                                    
+    Call cButtonDiscord.Initialize(imgDiscord, DirInterfaces & SELECTED_UI & "BotonDiscord.jpg", _
+                                        DirInterfaces & SELECTED_UI & "BotonDiscord.jpg", _
+                                        DirInterfaces & SELECTED_UI & "BotonDiscord.jpg", Me)
+            
     
     Dim I As Integer
 
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
         modAccount.mDevice(I) = Aurora_Graphics.CreatePassFromDisplay(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
+        
+        lblGuildName(I).Caption = vbNullString
+        lblInfoChar(I).Caption = vbNullString
     Next I
     
     Call ResetAllInfo(False)
+    
   Exit Sub
   
 ErrHandler:
@@ -400,6 +612,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearPersonaje_Click de frmAccount.frm")
 End Sub
 
+Private Sub imgDiscord_Click()
+    Call Mod_General.OpenDiscordLink
+End Sub
+
 Private Sub imgEntrarPersonaje_Click()
 On Error GoTo ErrHandler
         Call Entrar
@@ -408,6 +624,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEntrarPersonaje_Click de frmAccount.frm")
 End Sub
+
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error GoTo ErrHandler

@@ -4577,6 +4577,12 @@ Private Sub HandleAccountPersonaje()
         .bSailing = Reader.ReadBool()
         .Char_Nivel = Reader.ReadInt8()
         
+        .Alignment = Reader.ReadInt8()
+        .IdGuild = Reader.ReadInt()
+        .GuildName = Reader.ReadString8()
+        .JailRemainingTime = Reader.ReadInt
+        .Banned = Reader.ReadBool
+        
         'Cargo los datos del char.
         With .Char_Character
             .Body = Reader.ReadInt16()

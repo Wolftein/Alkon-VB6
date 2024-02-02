@@ -21,12 +21,17 @@ Public Type Acc_Chars
 End Type
  
 Public Type tAccChars
-       Char_Name             As String
-       Char_Map_Name         As String
-       Char_Nivel            As Byte
-       Char_Muerto           As Boolean
-       Char_Character        As Acc_Chars
-       bSailing              As Boolean
+    Char_Name           As String
+    Char_Map_Name       As String
+    Char_Nivel          As Byte
+    Char_Muerto         As Boolean
+    Char_Character      As Acc_Chars
+    bSailing            As Boolean
+    Alignment           As Byte
+    IdGuild             As Long
+    GuildName           As String
+    JailRemainingTime   As Long
+    Banned              As Boolean
 End Type
  
 Public Type tAccData
@@ -63,6 +68,7 @@ On Error GoTo ErrHandler
     With frmAccount
         .picPJ(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
+        .lblGuildName(nCharSlot - 1).Caption = vbNullString
     End With
   
   Exit Sub
@@ -307,6 +313,18 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Delete de modAccount.bas")
 End Sub
 
+Public Function GetNickColorByAlignment(ByVal Alignment As Byte)
+    Select Case Alignment
+        Case eCharacterAlignment.Neutral
+            GetNickColorByAlignment = RGB(155, 155, 155)
+        Case eCharacterAlignment.FactionRoyal
+            GetNickColorByAlignment = RGB(0, 128, 255)
+        Case eCharacterAlignment.FactionLegion
+            GetNickColorByAlignment = RGB(255, 0, 0)
+    End Select
+
+End Function
+
 Public Sub Draw_Char_Slot(ByVal char_Slot As Byte, ByVal color As Long)
  
 '
@@ -323,6 +341,9 @@ On Error GoTo ErrHandler
         Dim t_Position As Integer
                 
         frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine
+        frmAccount.lblGuildName(char_Slot - 1).Caption = IIf(.GuildName <> vbNullString, "<" & .GuildName & ">", vbNullString)
+        frmAccount.lblInfoChar(char_Slot - 1).ForeColor = GetNickColorByAlignment(.Alignment)
+        frmAccount.lblGuildName(char_Slot - 1).ForeColor = frmAccount.lblInfoChar(char_Slot - 1).ForeColor
 
         'Char muerto?
         If (.Char_Muerto = True) Then
