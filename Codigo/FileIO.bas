@@ -1837,7 +1837,7 @@ Sub CargarBackUp()
             Else
                 tFileName = MapPath & "Mapa" & Map
             End If
-            
+                  
             Call CargarMapa(Map, tFileName)
             
             frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
@@ -1908,7 +1908,7 @@ On Error GoTo errh
 
     Dim X As Long
     Dim Y As Long
-    Dim ByFlags As Byte
+
     Dim npcfile As String
     Dim Leer As clsIniManager
     Dim I As Long
@@ -1920,6 +1920,8 @@ On Error GoTo errh
     Dim PosType As Byte 'Si la posicion es de tierra (0) o agua (1).
     ReDim MapInfo(Map).NpcSpawnPos(0).Pos(0)
     ReDim MapInfo(Map).NpcSpawnPos(1).Pos(0)
+    
+    Dim NpcIndexTest As Integer
     
     hFile = FreeFile
 
@@ -1964,88 +1966,7 @@ On Error GoTo errh
     
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            With MapData(Map, X, Y)
-                '.map file
-                ByFlags = MapReader.ReadInt8
-
-                If ByFlags And 1 Then .Blocked = 1
-
-                .Graphic(1) = MapReader.ReadInt16
-
-                'Layer 2 used?
-                If ByFlags And 2 Then .Graphic(2) = MapReader.ReadInt16
-
-                'Layer 3 used?
-                If ByFlags And 4 Then .Graphic(3) = MapReader.ReadInt16
-
-                'Layer 4 used?
-                If ByFlags And 8 Then .Graphic(4) = MapReader.ReadInt16
-
-                'Trigger used?
-                If ByFlags And 16 Then .Trigger = MapReader.ReadInt16
-
-                '.inf file
-                ByFlags = InfReader.ReadInt8
-
-                If ByFlags And 1 Then
-                    .TileExit.Map = InfReader.ReadInt16
-                    .TileExit.X = InfReader.ReadInt16
-                    .TileExit.Y = InfReader.ReadInt16
-                End If
-
-                If ByFlags And 2 Then
-                    'Get and make NPC
-                     .NpcIndex = InfReader.ReadInt16
-
-                    If .NpcIndex > 0 Then
-                        .NpcIndex = OpenNPC(.NpcIndex, True, Map)
-                        
-                        
-                        Npclist(.NpcIndex).Orig.Map = Map
-                        Npclist(.NpcIndex).Orig.X = X
-                        Npclist(.NpcIndex).Orig.Y = Y
-                        Npclist(.NpcIndex).Pos.Map = Map
-                        Npclist(.NpcIndex).Pos.X = X
-                        Npclist(.NpcIndex).Pos.Y = Y
-
-                        Call MakeNPCChar(True, 0, .NpcIndex, Map, X, Y)
-                    End If
-                End If
-
-                If ByFlags And 4 Then
-                    
-                    'Get and make Object
-                    .ObjInfo.ObjIndex = InfReader.ReadInt16
-                    .ObjInfo.Amount = InfReader.ReadInt16
-                    .ObjInfo.CurrentGrhIndex = ObjData(.ObjInfo.ObjIndex).GrhIndex
-                    
-                    If ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otResource Then
-                        Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
-        
-                        'Max resource qty
-                        '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
-                        .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
-                        .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
-                    End If
-                    
-                    ' TODO: Item and Object separation
-                    Dim Coordinates As WorldPos
-
-                    Coordinates.Map = Map
-                    Coordinates.X = X
-                    Coordinates.Y = Y
-                    Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates, ObjData(.ObjInfo.ObjIndex).SizeWidth, ObjData(.ObjInfo.ObjIndex).SizeHeight)
-                    
-                End If
-                
-                'Se fija si la posicion es valida para un npc de agua o tierra y la guarda por separado.
-                PosType = LegalNpcSpawnPos(Map, X, Y)
-                If PosType > 0 Then
-                    ReDim Preserve MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(0 To UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos) + 1)
-                    MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).X = X
-                    MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).Y = Y
-                End If
-            End With
+            Call LoadMapDataForXAndY(Map, X, Y, MapReader, InfReader)
         Next X
     Next Y
 
@@ -2094,7 +2015,6 @@ On Error GoTo errh
         End If
         
         .NakedLosesEnergy = Leer.GetBooleanOrDefault("Mapa" & Map, "NakedLosesEnergy", True)
-        
         .NakedLosesHealth = Leer.GetBooleanOrDefault("Mapa" & Map, "NakedLosesHealth", False)
         
         .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
@@ -2102,7 +2022,6 @@ On Error GoTo errh
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
         
-            
         ' Can the user open a crafting store/self-worker store in this map?
         .CraftingStoreAllowed = False
         For I = 1 To ConstantesBalance.SelfWorkerMapsQty
@@ -2112,15 +2031,111 @@ On Error GoTo errh
             End If
         Next I
     End With
-
     
     ' If there are any Extractable Resource in the map, the we generate the empty slots needed for respawn
     Call GenerateEmptyResources(Map)
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description & " - NpcIndexTest: " & NpcIndexTest)
 
+End Sub
+
+Private Sub LoadMapDataForXAndY(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByRef MapReader As Network.Reader, ByRef InfReader As Network.Reader)
+
+On Error GoTo ErrHandler
+
+    Dim ByFlags As Byte
+    Dim PosType  As Byte
+    Dim NpcIndexTest As Integer
+    
+    With MapData(Map, X, Y)
+        '.map file
+        ByFlags = MapReader.ReadInt8
+
+        If ByFlags And 1 Then .Blocked = 1
+
+        .Graphic(1) = MapReader.ReadInt16
+
+        'Layer 2 used?
+        If ByFlags And 2 Then .Graphic(2) = MapReader.ReadInt16
+
+        'Layer 3 used?
+        If ByFlags And 4 Then .Graphic(3) = MapReader.ReadInt16
+
+        'Layer 4 used?
+        If ByFlags And 8 Then .Graphic(4) = MapReader.ReadInt16
+
+        'Trigger used?
+        If ByFlags And 16 Then .Trigger = MapReader.ReadInt16
+
+        '.inf file
+        ByFlags = InfReader.ReadInt8
+
+        If ByFlags And 1 Then
+            .TileExit.Map = InfReader.ReadInt16
+            .TileExit.X = InfReader.ReadInt16
+            .TileExit.Y = InfReader.ReadInt16
+        End If
+
+        If ByFlags And 2 Then
+            'Get and make NPC
+            .NpcIndex = InfReader.ReadInt16
+            NpcIndexTest = .NpcIndex
+            
+            If .NpcIndex > 0 Then
+                .NpcIndex = OpenNPC(.NpcIndex, True, Map)
+
+                Npclist(.NpcIndex).Orig.Map = Map
+                Npclist(.NpcIndex).Orig.X = X
+                Npclist(.NpcIndex).Orig.Y = Y
+                Npclist(.NpcIndex).Pos.Map = Map
+                Npclist(.NpcIndex).Pos.X = X
+                Npclist(.NpcIndex).Pos.Y = Y
+
+                Call MakeNPCChar(True, 0, .NpcIndex, Map, X, Y)
+            End If
+        End If
+
+        If ByFlags And 4 Then
+            
+            'Get and make Object
+            .ObjInfo.ObjIndex = InfReader.ReadInt16
+            .ObjInfo.Amount = InfReader.ReadInt16
+            .ObjInfo.CurrentGrhIndex = ObjData(.ObjInfo.ObjIndex).GrhIndex
+            
+            If ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otResource Then
+                Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
+
+                'Max resource qty
+                '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
+            End If
+            
+            ' TODO: Item and Object separation
+            Dim Coordinates As WorldPos
+
+            Coordinates.Map = Map
+            Coordinates.X = X
+            Coordinates.Y = Y
+            Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates, ObjData(.ObjInfo.ObjIndex).SizeWidth, ObjData(.ObjInfo.ObjIndex).SizeHeight)
+            
+        End If
+        
+        'Se fija si la posicion es valida para un npc de agua o tierra y la guarda por separado.
+        PosType = LegalNpcSpawnPos(Map, X, Y)
+        If PosType > 0 Then
+            ReDim Preserve MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(0 To UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos) + 1)
+            MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).X = X
+            MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).Y = Y
+        End If
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description & " - NpcIndexTest: " & NpcIndexTest)
 End Sub
 
 

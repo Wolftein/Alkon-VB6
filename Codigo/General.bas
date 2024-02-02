@@ -2230,7 +2230,7 @@ On Error GoTo ErrHandler
     
     Dim NpcNumber As Long
     For NpcNumber = 1 To NumNpcsDat
-        
+       
         If Leer.KeyExists("NPC" & NpcNumber) Then
             With NpcData(NpcNumber)
                 .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
@@ -2304,7 +2304,7 @@ On Error GoTo ErrHandler
                 NumQuests = Val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
                 .NumQuests = NumQuests
                 
-                If NumQuests <> 0 Then
+                If NumQuests > 0 Then
                     ReDim .Quest(1 To NumQuests) As Integer
                     
                     For LoopC = 1 To NumQuests
@@ -2357,8 +2357,9 @@ On Error GoTo ErrHandler
                     .Spells(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
                 Next LoopC
                 
-                If .NPCtype = eNPCType.Entrenador Then
-                    .NroCriaturas = Val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+                .NroCriaturas = Val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+                If .NPCtype = eNPCType.Entrenador And .NroCriaturas > 0 Then
+                    
                     ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
                     For LoopC = 1 To .NroCriaturas
                         .Criaturas(LoopC).NpcIndex = Leer.GetValue("NPC" & NpcNumber, "CI" & LoopC)
@@ -2456,7 +2457,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargaNpcsDat de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") cargando NPC " & NpcNumber & " en Sub CargaNpcsDat de General.bas")
 End Sub
 
 Sub PasarSegundo()

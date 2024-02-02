@@ -1382,8 +1382,9 @@ On Error GoTo ErrHandler
             .Spells(LoopC) = NpcData(NpcNumber).Spells(LoopC)
         Next LoopC
         
-        If .NPCtype = eNPCType.Entrenador Then
-            .NroCriaturas = NpcData(NpcNumber).NroCriaturas
+        .NroCriaturas = NpcData(NpcNumber).NroCriaturas
+        If .NPCtype = eNPCType.Entrenador And NpcData(NpcNumber).NroCriaturas > 0 Then
+
             ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
             For LoopC = 1 To .NroCriaturas
                 .Criaturas(LoopC).NpcIndex = NpcData(NpcNumber).Criaturas(LoopC).NpcIndex
