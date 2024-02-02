@@ -1882,8 +1882,8 @@ Private Sub HandleUpdateGold()
     UserGLD = Reader.ReadInt32()
    
     frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
-
     frmMain.GldLbl.Caption = UserGLD
+    
     If PlayerData.Guild.IdGuild > 0 Then
         frmGuildBank.LblUserGold.Caption = UserGLD
     End If
@@ -3111,13 +3111,7 @@ On Error GoTo ErrHandler:
         UserEstado = 0
     End If
     
-    If UserGLD >= CLng(UserLvl) * 10000 Then
-        'Changes color
-        frmMain.GldLbl.ForeColor = &HFF& 'Red
-    Else
-        'Changes color
-        frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
-    End If
+    frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
     Exit Sub
     
     
