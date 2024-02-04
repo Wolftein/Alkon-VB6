@@ -2358,7 +2358,7 @@ On Error GoTo ErrHandler
     skill = GetSkills(UserIndex, eSkill.Apuñalar)
     
     If VictimUserIndex <> 0 Then
-        StabChance = Int(skill * (Classes(UserList(UserIndex).clase).ClassMods.StabChance - 5) / 100 + 5)
+        StabChance = Int(Classes(UserList(UserIndex).clase).ClassMods.StabChance / 2 + skill * Classes(UserList(UserIndex).clase).ClassMods.StabChance / 200)
     Else
         StabChance = Classes(UserList(UserIndex).clase).ClassMods.StabChance
     End If
