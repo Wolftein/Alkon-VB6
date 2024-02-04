@@ -440,8 +440,7 @@ ErrHandler:
 End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
-                           ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByVal Hogar As eCiudad, _
-                           ByVal head As Integer, ByVal nAccountID As Long)
+                           ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByVal head As Integer, ByVal nAccountID As Long)
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -453,8 +452,8 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 '*************************************************
 On Error GoTo ErrHandler
   
-
 Dim I As Long
+Dim Hogar As eCiudad
 
 With UserList(UserIndex)
     .flags.Muerto = 0
@@ -575,43 +574,6 @@ ErrHandler:
   Err.Raise Err.Number
 End Sub
 
-Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
-                   ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal head As Integer)
-'*************************************************
-'Author: Unknown
-'Last modified: 3/12/2009
-'Conecta un nuevo Usuario
-'23/01/2007 Pablo (ToxicWaste) - Agregue ResetFaccion al crear usuario
-'24/01/2007 Pablo (ToxicWaste) - Agregue el nuevo mana inicial de los magos.
-'12/02/2007 Pablo (ToxicWaste) - Puse + 1 de const al Elfo normal.
-'20/04/2007 Pablo (ToxicWaste) - Puse -1 de fuerza al Elfo.
-'09/01/2008 Pablo (ToxicWaste) - Ahora los modificadores de Raza se controlan desde Balance.dat
-'11/19/2009: Pato - Modifico la mana inicial del bandido.
-'11/19/2009: Pato - Asigno los valores iniciales de ExpSkills y EluSkills.
-'03/12/2009: Budi - Optimización del código.
-'02/06/2014: D'Artagnan - Code splitted in many functions.
-'*************************************************
-On Error GoTo ErrHandler
-  
-    
-    ' Look for valid input values.
-    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserClase, UserSexo, head) Then
-        Exit Sub
-    End If
-    
-    ' Store user information.
-    Call CreateCharacter(UserIndex, Name, Password, UserRaza, UserSexo, UserClase, UserEmail, Hogar, head)
-      
-    'Open User
-    Call ConnectUser(UserIndex, Name, Password, Name, True)
-  
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConnectNewUser de TCP.bas")
-  Err.Raise Err.Number
-End Sub
 
 Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)
 '***************************************************

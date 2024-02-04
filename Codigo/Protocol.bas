@@ -232,7 +232,6 @@ End Enum
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
     Whisper                 '\
@@ -510,7 +509,7 @@ On Error Resume Next
     
     IsLoggedUser = UserList(UserIndex).flags.UserLogged
     IsLoggedUserRequired = Not (PacketID = ClientPacketID.LoginExistingChar _
-        Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
+        Or PacketID = ClientPacketID.AccountCreate _
         Or PacketID = ClientPacketID.AccountLogin Or PacketID = ClientPacketID.AccountLoginChar Or _
         PacketID = ClientPacketID.AccountDeleteChar Or PacketID = ClientPacketID.AccountRecover Or _
         PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword)
@@ -533,9 +532,6 @@ On Error Resume Next
     Select Case PacketID
         Case ClientPacketID.LoginExistingChar       'OLOGIN
             Call HandleLoginExistingChar(UserIndex)
-        
-        Case ClientPacketID.LoginNewChar            'NLOGIN
-            Call HandleLoginNewChar(UserIndex)
         
         Case ClientPacketID.Talk                    ';
             Call HandleTalk(UserIndex)
@@ -1661,96 +1657,6 @@ ErrHandler:
 
     Err.Raise Err.Number
 
-End Sub
-
-''
-' Handles the "LoginNewChar" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleLoginNewChar(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim UserName As String
-    Dim Password As String
-    Dim version As String
-    Dim race As eRaza
-    Dim gender As eGenero
-    Dim homeland As eCiudad
-    Dim Class As eClass
-    Dim head As Integer
-    Dim mail As String
-    
-#If EnableSecurity Then
-    Dim MD5 As String
-#End If
-    
-    With UserList(UserIndex)
-        
-        If PuedeCrearPersonajes = 0 Then
-            Call DisconnectWithMessage(UserIndex, "La creación de personajes en este servidor se ha deshabilitado.")
-            Exit Sub
-        End If
-        
-        If ServerSoloGMs <> 0 Then
-            Call DisconnectWithMessage(UserIndex, "Servidor restringido a administradores. Consulte la página oficial o el foro oficial para más información.")
-            Exit Sub
-        End If
-        
-        If aClon.MaxPersonajes(UserList(UserIndex).IP) Then
-            Call DisconnectWithMessage(UserIndex, "Has creado demasiados personajes.")
-            Exit Sub
-        End If
-        
-        UserName = Reader.ReadString8()
-        
-        Password = Reader.ReadString8()
-        
-        'Convert version number to string
-        version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-
-#If EnableSecurity Then
-        MD5 = Reader.ReadString8()
-#End If
-
-        race = Reader.ReadInt8()
-        gender = Reader.ReadInt8()
-        Class = Reader.ReadInt8()
-        head = Reader.ReadInt16
-        mail = Reader.ReadString8()
-        homeland = Reader.ReadInt8()
-      
-    #If SeguridadTesteo Then
-        If Not PermiteIngresarUser(UserIndex, Reader.ReadString8()) Then
-            Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
-        Else
-    #ElseIf EnableSecurity Then
-        If Not MD5ok(MD5) Then
-            Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
-        Else
-    #End If
-            
-            If Not VersionOK(version) Then
-                Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
-            Else
-                Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, head)
-            End If
-    #If EnableSecurity Then
-        End If
-    #End If
-    End With
-    
-    Exit Sub
-
-ErrHandler:
-
-    Err.Raise Err.Number
 End Sub
 
 ''

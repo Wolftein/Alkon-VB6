@@ -335,7 +335,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal SessionId As I
     End If
 
     ' Append user info into the database.
-    Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, nHome, nHead, aActiveSessions(SessionId).nAccountID)
+    Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, nHead, aActiveSessions(SessionId).nAccountID)
     
     UserList(UserIndex).AccountCharNames(CharSlot) = sName
     
