@@ -18,31 +18,8 @@ Begin VB.Form frmCrearPersonaje
    StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tAnimacion 
       Interval        =   1000
-      Left            =   5160
-      Top             =   720
-   End
-   Begin VB.ComboBox lstAlienacion 
-      BackColor       =   &H00000000&
-      Enabled         =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":030A
-      Left            =   9000
-      List            =   "frmCrearPersonaje.frx":0314
-      Style           =   2  'Dropdown List
-      TabIndex        =   5
-      Top             =   1920
-      Visible         =   0   'False
-      Width           =   2625
+      Left            =   600
+      Top             =   360
    End
    Begin VB.ComboBox lstProfesion 
       BackColor       =   &H00000000&
@@ -57,12 +34,12 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":0327
-      Left            =   3630
-      List            =   "frmCrearPersonaje.frx":0329
+      ItemData        =   "frmCrearPersonaje.frx":030A
+      Left            =   4680
+      List            =   "frmCrearPersonaje.frx":030C
       Style           =   2  'Dropdown List
-      TabIndex        =   3
-      Top             =   4095
+      TabIndex        =   2
+      Top             =   4080
       Width           =   2625
    End
    Begin VB.ComboBox lstGenero 
@@ -78,11 +55,11 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":032B
-      Left            =   3630
-      List            =   "frmCrearPersonaje.frx":0335
+      ItemData        =   "frmCrearPersonaje.frx":030E
+      Left            =   4680
+      List            =   "frmCrearPersonaje.frx":0318
       Style           =   2  'Dropdown List
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   4635
       Width           =   2625
    End
@@ -99,33 +76,12 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":0348
-      Left            =   3630
-      List            =   "frmCrearPersonaje.frx":034A
-      Style           =   2  'Dropdown List
-      TabIndex        =   2
-      Top             =   3555
-      Width           =   2625
-   End
-   Begin VB.ComboBox lstHogar 
-      BackColor       =   &H00000000&
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":034C
-      Left            =   450
-      List            =   "frmCrearPersonaje.frx":034E
+      ItemData        =   "frmCrearPersonaje.frx":032B
+      Left            =   4680
+      List            =   "frmCrearPersonaje.frx":032D
       Style           =   2  'Dropdown List
       TabIndex        =   1
-      Top             =   5235
+      Top             =   3525
       Width           =   2625
    End
    Begin VB.TextBox txtNombre 
@@ -134,7 +90,7 @@ Begin VB.Form frmCrearPersonaje
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -142,12 +98,12 @@ Begin VB.Form frmCrearPersonaje
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Left            =   3690
+      Height          =   300
+      Left            =   3900
       MaxLength       =   15
       TabIndex        =   0
-      Top             =   2940
-      Width           =   4605
+      Top             =   2880
+      Width           =   4095
    End
    Begin VB.PictureBox picPJ 
       Appearance      =   0  'Flat
@@ -156,12 +112,12 @@ Begin VB.Form frmCrearPersonaje
       ClipControls    =   0   'False
       ForeColor       =   &H80000008&
       Height          =   975
-      Left            =   7050
+      Left            =   1440
       ScaleHeight     =   65
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   41
-      TabIndex        =   6
-      Top             =   3930
+      TabIndex        =   4
+      Top             =   4185
       Width           =   615
    End
    Begin VB.PictureBox picHead 
@@ -172,12 +128,12 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   2
-      Left            =   7680
+      Left            =   2115
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   14
-      Top             =   3525
+      TabIndex        =   12
+      Top             =   3315
       Visible         =   0   'False
       Width           =   360
    End
@@ -189,12 +145,12 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   1
-      Left            =   7185
+      Left            =   1560
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   15
-      Top             =   3525
+      TabIndex        =   13
+      Top             =   3315
       Visible         =   0   'False
       Width           =   360
    End
@@ -206,235 +162,242 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   0
-      Left            =   6720
+      Left            =   1005
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   13
-      Top             =   3525
+      TabIndex        =   11
+      Top             =   3315
       Visible         =   0   'False
       Width           =   360
    End
-   Begin VB.Image imgOrigin 
-      Appearance      =   0  'Flat
-      Height          =   1440
-      Left            =   990
-      Top             =   3090
-      Width           =   1515
+   Begin VB.Image imgWebsiteLink 
+      Height          =   615
+      Left            =   3960
+      Top             =   8160
+      Width           =   4455
+   End
+   Begin VB.Image imgDiscord 
+      Height          =   525
+      Left            =   11175
+      Top             =   8235
+      Width           =   600
    End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   5
       Left            =   11040
-      Top             =   4470
+      Top             =   4575
       Width           =   225
    End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   4
       Left            =   10815
-      Top             =   4470
+      Top             =   4575
       Width           =   225
    End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   3
       Left            =   10590
-      Top             =   4470
+      Top             =   4575
       Width           =   225
    End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   2
       Left            =   10365
-      Top             =   4470
+      Top             =   4575
       Width           =   225
    End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   1
       Left            =   10140
-      Top             =   4470
+      Top             =   4575
       Width           =   225
    End
    Begin VB.Image imgArmasStar 
       Height          =   195
       Index           =   5
       Left            =   11040
-      Top             =   4155
+      Top             =   4245
       Width           =   225
    End
    Begin VB.Image imgArmasStar 
       Height          =   195
       Index           =   4
       Left            =   10815
-      Top             =   4155
+      Top             =   4245
       Width           =   225
    End
    Begin VB.Image imgArmasStar 
       Height          =   195
       Index           =   3
       Left            =   10590
-      Top             =   4155
+      Top             =   4245
       Width           =   225
    End
    Begin VB.Image imgArmasStar 
       Height          =   195
       Index           =   2
       Left            =   10365
-      Top             =   4155
+      Top             =   4245
       Width           =   225
    End
    Begin VB.Image imgEscudosStar 
       Height          =   195
       Index           =   5
       Left            =   11040
-      Top             =   3840
+      Top             =   3915
       Width           =   225
    End
    Begin VB.Image imgEscudosStar 
       Height          =   195
       Index           =   4
       Left            =   10815
-      Top             =   3840
+      Top             =   3915
       Width           =   225
    End
    Begin VB.Image imgEscudosStar 
       Height          =   195
       Index           =   3
       Left            =   10590
-      Top             =   3840
+      Top             =   3915
       Width           =   225
    End
    Begin VB.Image imgEscudosStar 
       Height          =   195
       Index           =   2
       Left            =   10365
-      Top             =   3840
+      Top             =   3915
       Width           =   225
    End
    Begin VB.Image imgVidaStar 
       Height          =   195
       Index           =   5
       Left            =   11040
-      Top             =   3525
+      Top             =   3585
       Width           =   225
    End
    Begin VB.Image imgVidaStar 
       Height          =   195
       Index           =   4
       Left            =   10815
-      Top             =   3525
+      Top             =   3585
       Width           =   225
    End
    Begin VB.Image imgVidaStar 
       Height          =   195
       Index           =   3
       Left            =   10590
-      Top             =   3525
+      Top             =   3585
       Width           =   225
    End
    Begin VB.Image imgVidaStar 
       Height          =   195
       Index           =   2
       Left            =   10365
-      Top             =   3525
+      Top             =   3585
       Width           =   225
    End
    Begin VB.Image imgMagiaStar 
       Height          =   195
       Index           =   5
       Left            =   11040
-      Top             =   3210
+      Top             =   3255
       Width           =   225
    End
    Begin VB.Image imgMagiaStar 
       Height          =   195
       Index           =   4
       Left            =   10815
-      Top             =   3210
+      Top             =   3255
       Width           =   225
    End
    Begin VB.Image imgMagiaStar 
       Height          =   195
       Index           =   3
       Left            =   10590
-      Top             =   3210
+      Top             =   3255
       Width           =   225
    End
    Begin VB.Image imgMagiaStar 
       Height          =   195
       Index           =   2
       Left            =   10365
-      Top             =   3210
+      Top             =   3255
       Width           =   225
    End
    Begin VB.Image imgArmasStar 
       Height          =   195
       Index           =   1
       Left            =   10140
-      Top             =   4155
+      Top             =   4245
       Width           =   225
    End
    Begin VB.Image imgEscudosStar 
       Height          =   195
       Index           =   1
       Left            =   10140
-      Top             =   3840
+      Top             =   3915
       Width           =   225
    End
    Begin VB.Image imgVidaStar 
       Height          =   195
       Index           =   1
       Left            =   10140
-      Top             =   3525
+      Top             =   3585
       Width           =   225
    End
    Begin VB.Image imgMagiaStar 
       Height          =   195
       Index           =   1
       Left            =   10140
-      Top             =   3210
+      Top             =   3255
       Width           =   225
    End
    Begin VB.Image imgEvasionStar 
       Height          =   195
       Index           =   5
-      Left            =   11040
-      Top             =   2895
+      Left            =   11070
+      Top             =   2925
       Width           =   225
    End
    Begin VB.Image imgEvasionStar 
       Height          =   195
       Index           =   4
-      Left            =   10815
-      Top             =   2895
+      Left            =   10845
+      Top             =   2925
       Width           =   225
    End
    Begin VB.Image imgEvasionStar 
       Height          =   195
       Index           =   3
-      Left            =   10590
-      Top             =   2895
+      Left            =   10620
+      Top             =   2925
       Width           =   225
    End
    Begin VB.Image imgEvasionStar 
       Height          =   195
       Index           =   2
-      Left            =   10365
-      Top             =   2895
+      Left            =   10395
+      Top             =   2925
       Width           =   225
    End
    Begin VB.Image imgEvasionStar 
       Height          =   195
       Index           =   1
-      Left            =   10140
-      Top             =   2895
+      Left            =   10170
+      Top             =   2925
       Width           =   225
    End
    Begin VB.Label lblEspecialidad 
       Alignment       =   2  'Center
+      BackColor       =   &H008080FF&
       BackStyle       =   0  'Transparent
+      Caption         =   "Especialidad"
       BeginProperty Font 
          Name            =   "MS Serif"
          Size            =   8.25
@@ -445,51 +408,11 @@ Begin VB.Form frmCrearPersonaje
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Left            =   9150
-      TabIndex        =   16
-      Top             =   5280
-      Width           =   2190
-   End
-   Begin VB.Line Line1 
-      BorderColor     =   &H000000FF&
-      BorderStyle     =   3  'Dot
-      Index           =   3
-      Visible         =   0   'False
-      X1              =   478
-      X2              =   504
-      Y1              =   259
-      Y2              =   259
-   End
-   Begin VB.Line Line1 
-      BorderColor     =   &H000000FF&
-      BorderStyle     =   3  'Dot
-      Index           =   2
-      Visible         =   0   'False
-      X1              =   478
-      X2              =   504
-      Y1              =   234
-      Y2              =   234
-   End
-   Begin VB.Line Line1 
-      BorderColor     =   &H000000FF&
-      BorderStyle     =   3  'Dot
-      Index           =   1
-      Visible         =   0   'False
-      X1              =   503
-      X2              =   503
-      Y1              =   235
-      Y2              =   259
-   End
-   Begin VB.Line Line1 
-      BorderColor     =   &H000000FF&
-      BorderStyle     =   3  'Dot
-      Index           =   0
-      Visible         =   0   'False
-      X1              =   478
-      X2              =   478
-      Y1              =   235
-      Y2              =   259
+      Height          =   210
+      Left            =   9180
+      TabIndex        =   14
+      Top             =   5325
+      Width           =   2160
    End
    Begin VB.Label lblAtributoFinal 
       BackStyle       =   0  'Transparent
@@ -507,7 +430,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   5
       Left            =   7680
-      TabIndex        =   12
+      TabIndex        =   10
       Top             =   5355
       Width           =   225
    End
@@ -527,7 +450,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   4
       Left            =   6795
-      TabIndex        =   11
+      TabIndex        =   9
       Top             =   5355
       Width           =   225
    End
@@ -547,7 +470,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   3
       Left            =   5880
-      TabIndex        =   10
+      TabIndex        =   8
       Top             =   5355
       Width           =   225
    End
@@ -567,7 +490,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   2
       Left            =   4980
-      TabIndex        =   9
+      TabIndex        =   7
       Top             =   5355
       Width           =   225
    End
@@ -587,7 +510,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   1
       Left            =   4080
-      TabIndex        =   8
+      TabIndex        =   6
       Top             =   5355
       Width           =   225
    End
@@ -606,86 +529,80 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H00FFFFFF&
       Height          =   1320
       Left            =   3075
-      TabIndex        =   7
+      TabIndex        =   5
       Top             =   6300
       Width           =   5880
    End
    Begin VB.Image imgVolver 
-      Height          =   420
-      Left            =   4995
-      Top             =   8250
-      Width           =   1650
+      Height          =   525
+      Left            =   840
+      Top             =   6780
+      Width           =   1230
    End
    Begin VB.Image imgCrear 
-      Height          =   1560
-      Left            =   9375
-      Top             =   6420
-      Width           =   2250
+      Height          =   525
+      Left            =   9840
+      Top             =   6780
+      Width           =   1230
    End
    Begin VB.Image imgGenero 
       Height          =   180
-      Left            =   4620
-      Top             =   4455
+      Left            =   5580
+      Top             =   4440
       Width           =   630
    End
    Begin VB.Image imgClase 
       Height          =   180
-      Left            =   4710
-      Top             =   3915
+      Left            =   5640
+      Top             =   3870
       Width           =   480
    End
    Begin VB.Image imgRaza 
       Height          =   180
-      Left            =   4710
-      Top             =   3360
+      Left            =   5640
+      Top             =   3315
       Width           =   480
-   End
-   Begin VB.Image imgPuebloOrigen 
-      Height          =   225
-      Left            =   1110
-      Top             =   5040
-      Width           =   1290
    End
    Begin VB.Image imgEspecialidad 
       Height          =   240
-      Left            =   9720
+      Left            =   9480
       Top             =   5010
-      Width           =   1065
+      Width           =   1425
    End
    Begin VB.Image imgArcos 
       Height          =   255
-      Left            =   9150
-      Top             =   4455
-      Width           =   615
+      Left            =   9420
+      Top             =   4545
+      Width           =   495
    End
    Begin VB.Image imgArmas 
       Height          =   255
-      Left            =   9150
-      Top             =   4140
-      Width           =   615
+      Left            =   9390
+      Top             =   4215
+      Width           =   525
    End
    Begin VB.Image imgEscudos 
       Height          =   255
-      Left            =   9090
-      Top             =   3825
-      Width           =   720
+      Left            =   9270
+      Top             =   3885
+      Width           =   660
    End
    Begin VB.Image imgVida 
       Height          =   255
-      Left            =   9240
-      Top             =   3510
-      Width           =   420
+      Left            =   9540
+      Top             =   3540
+      Width           =   390
    End
    Begin VB.Image imgMagia 
       Height          =   255
-      Left            =   9150
-      Top             =   3210
-      Width           =   600
+      Left            =   9420
+      Top             =   3240
+      Width           =   510
    End
    Begin VB.Image imgEvasion 
       Height          =   255
-      Left            =   9120
-      Top             =   2880
+      Left            =   9300
+      Top             =   2910
       Width           =   660
    End
    Begin VB.Image imgConstitucion 
@@ -696,9 +613,9 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.Image imgCarisma 
       Height          =   240
-      Left            =   6540
+      Left            =   6615
       Top             =   5100
-      Width           =   690
+      Width           =   630
    End
    Begin VB.Image imgInteligencia 
       Height          =   240
@@ -714,69 +631,43 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.Image imgFuerza 
       Height          =   240
-      Left            =   3870
+      Left            =   3930
       Top             =   5100
-      Width           =   675
-   End
-   Begin VB.Image imgF 
-      Height          =   270
-      Left            =   2175
-      Top             =   1155
-      Width           =   270
-   End
-   Begin VB.Image imgM 
-      Height          =   270
-      Left            =   1710
-      Top             =   1155
-      Width           =   270
-   End
-   Begin VB.Image imgD 
-      Height          =   270
-      Left            =   1245
-      Top             =   1170
-      Width           =   270
+      Width           =   525
    End
    Begin VB.Image imgNombre 
       Height          =   270
-      Left            =   4770
-      Top             =   2655
-      Width           =   2475
+      Left            =   4530
+      Top             =   2520
+      Width           =   2715
    End
-   Begin VB.Image DirPJ 
-      Height          =   210
-      Index           =   1
-      Left            =   7590
-      Picture         =   "frmCrearPersonaje.frx":0350
-      Top             =   4275
+   Begin VB.Image picCharacterRight 
+      Height          =   270
+      Left            =   2295
+      Top             =   4485
       Visible         =   0   'False
-      Width           =   240
+      Width           =   270
    End
-   Begin VB.Image DirPJ 
-      Height          =   210
-      Index           =   0
-      Left            =   6885
-      Picture         =   "frmCrearPersonaje.frx":0408
-      Top             =   4275
+   Begin VB.Image picCharacterLeft 
+      Height          =   270
+      Left            =   915
+      Top             =   4485
       Visible         =   0   'False
-      Width           =   240
+      Width           =   270
    End
-   Begin VB.Image HeadPJ 
-      Height          =   210
-      Index           =   1
-      Left            =   8055
-      Picture         =   "frmCrearPersonaje.frx":048C
-      Top             =   3600
+   Begin VB.Image picHeadRight 
+      Height          =   270
+      Left            =   2625
+      Top             =   3375
       Visible         =   0   'False
-      Width           =   240
+      Width           =   270
    End
-   Begin VB.Image HeadPJ 
-      Height          =   210
-      Index           =   0
-      Left            =   6495
-      Picture         =   "frmCrearPersonaje.frx":0544
-      Top             =   3600
+   Begin VB.Image picHeadLeft 
+      Height          =   270
+      Left            =   600
+      Top             =   3375
       Visible         =   0   'False
-      Width           =   240
+      Width           =   270
    End
    Begin VB.Image Image1 
       Height          =   3120
@@ -789,7 +680,7 @@ Begin VB.Form frmCrearPersonaje
    Begin VB.Image imgHogar 
       Height          =   480
       Left            =   5640
-      Picture         =   "frmCrearPersonaje.frx":05C8
+      Picture         =   "frmCrearPersonaje.frx":032F
       Top             =   9120
       Visible         =   0   'False
       Width           =   480
@@ -861,6 +752,14 @@ Private cBotonGenero As clsGraphicalButton
 Private cBotonAlineacion As clsGraphicalButton
 Private cBotonVolver As clsGraphicalButton
 Private cBotonCrear As clsGraphicalButton
+Private cButtonHeadLeft As clsGraphicalButton
+Private cButtonHeadRight As clsGraphicalButton
+
+Private cButtonBodyLeft As clsGraphicalButton
+Private cButtonBodyRight As clsGraphicalButton
+
+Private cButtonDiscord As clsGraphicalButton
+
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -874,9 +773,6 @@ Private Enum eHelp
     ieNombre
     ieConfirmPasswd
     ieAtributos
-    ieD
-    ieM
-    ieF
     ieFuerza
     ieAgilidad
     ieInteligencia
@@ -896,7 +792,7 @@ Private Enum eHelp
     ieAlineacion
 End Enum
 
-Private vHelp(25) As String
+Private vHelp(21) As String
 Private vEspecialidades() As String
 
 Private Type tModRaza
@@ -935,8 +831,6 @@ Private mDevice(0 To 3) As Long
 
 Private Sub Form_Load()
 On Error GoTo ErrHandler
-
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearPersonaje.jpg")
   
     Cargando = True
     Call LoadCharInfo
@@ -953,7 +847,6 @@ On Error GoTo ErrHandler
     
     PlayerData.Gender = 0
     PlayerData.Race = 0
-    UserHogar = 0
     UserEmail = ""
     UserHead = 0
     
@@ -970,6 +863,11 @@ On Error GoTo ErrHandler
 #If EnableSecurity Then
     Call ProtectForm(Me)
 #End If
+
+    ' Select the 3 dropdowns default elements
+    lstRaza.ListIndex = 0
+    lstProfesion.ListIndex = 0
+    lstGenero.ListIndex = 0
 
     
     Call modCustomCursors.SetFormCursorDefault(Me)
@@ -1012,6 +910,8 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
+    Me.Picture = LoadPicture(GrhPath & "VentanaCrearPersonaje.jpg")
+    
     Set cBotonPasswd = New clsGraphicalButton
     Set cBotonMail = New clsGraphicalButton
     Set cBotonNombre = New clsGraphicalButton
@@ -1040,19 +940,43 @@ On Error GoTo ErrHandler
     Set cBotonVolver = New clsGraphicalButton
     Set cBotonCrear = New clsGraphicalButton
     
+    Set cButtonHeadLeft = New clsGraphicalButton
+    Set cButtonHeadRight = New clsGraphicalButton
+    Set cButtonBodyLeft = New clsGraphicalButton
+    Set cButtonBodyRight = New clsGraphicalButton
+    
+    Set cButtonDiscord = New clsGraphicalButton
+    
     Set LastButtonPressed = New clsGraphicalButton
                               
-    Call cBotonVolver.Initialize(imgVolver, GrhPath & "BotonCrearPersonajesRegresar.jpg", GrhPath & "BotonCrearPersonajesRegresarRollover.jpg", _
-                                    GrhPath & "BotonCrearPersonajesRegresarClick.jpg", Me, _
-                                    GrhPath & "BotonCrearPersonajesRegresarDisabled.jpg")
+    Call cBotonVolver.Initialize(ImgVolver, GrhPath & "BotonVolver.jpg", GrhPath & "BotonVolver.jpg", _
+                                    GrhPath & "BotonVolver.jpg", Me)
                                     
-    Call cBotonCrear.Initialize(imgCrear, GrhPath & "BotonCrearPersonajes.gif", GrhPath & "BotonCrearPersonajesRollover.gif", _
-                                   GrhPath & "BotonCrearPersonajesClick.gif", Me, _
-                                   GrhPath & "BotonCrearPersonajesDisabled.gif")
+    Call cBotonCrear.Initialize(ImgCrear, GrhPath & "BotonCrear.jpg", GrhPath & "BotonCrear.jpg", _
+                                   GrhPath & "BotonCrear.jpg", Me)
+                                   
+    Call cButtonDiscord.Initialize(imgDiscord, GrhPath & "BotonDiscord.jpg", GrhPath & "BotonDiscord.jpg", _
+                                   GrhPath & "BotonDiscord.jpg", Me)
+                                   
+                                   
+    Call cButtonHeadLeft.Initialize(picHeadLeft, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                   GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
+                                   
+    Call cButtonHeadRight.Initialize(picHeadRight, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                   GrhPath & "BotonFlechaDerecha_2.jpg", Me)
+                                   
+    Call cButtonBodyLeft.Initialize(picCharacterLeft, GrhPath & "BotonFlechaIzquierda_2.jpg", GrhPath & "BotonFlechaIzquierda_2.jpg", _
+                                   GrhPath & "BotonFlechaIzquierda_2.jpg", Me)
+                                   
+    Call cButtonBodyRight.Initialize(picCharacterRight, GrhPath & "BotonFlechaDerecha_2.jpg", GrhPath & "BotonFlechaDerecha_2.jpg", _
+                                   GrhPath & "BotonFlechaDerecha_2.jpg", Me)
 
     Set picFullStar = LoadPicture(GrhPath & "EstrellaSimple.jpg")
     Set picHalfStar = LoadPicture(GrhPath & "EstrellaMitad.jpg")
     Set picGlowStar = LoadPicture(GrhPath & "EstrellaBrillante.jpg")
+    
+    
+    
 
   
   Exit Sub
@@ -1070,12 +994,6 @@ On Error GoTo ErrHandler
     
     For I = LBound(ListEnabledClasses) To EnabledClassesQty
         lstProfesion.AddItem ListaClases(ListEnabledClasses(I))
-    Next I
-    
-    lstHogar.Clear
-    
-    For I = LBound(Ciudades()) To UBound(Ciudades())
-        lstHogar.AddItem Ciudades(I)
     Next I
     
     lstRaza.Clear
@@ -1109,11 +1027,6 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    If UserHogar = 0 Then
-        Call frmMessageBox.ShowMessage("Seleccione el pueblo de orígen del personaje.")
-        Exit Function
-    End If
-    
     If Len(UserName) > MAX_NICKNAME_SIZE Then
         Call frmMessageBox.ShowMessage("El nombre debe tener " & MAX_NICKNAME_SIZE & " letras o menos.")
         Exit Function
@@ -1128,21 +1041,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckData de frmCrearPersonaje.frm")
 End Function
 
-Private Sub DirPJ_Click(Index As Integer)
-On Error GoTo ErrHandler
-  
-    Select Case Index
-        Case 0
-            Dir = CheckDir(Dir + 1)
-        Case 1
-            Dir = CheckDir(Dir - 1)
-    End Select
 
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DirPJ_Click de frmCrearPersonaje.frm")
-End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     ClearLabel
@@ -1157,21 +1056,6 @@ Private Sub Form_Unload(Cancel As Integer)
     
 End Sub
 
-Private Sub HeadPJ_Click(Index As Integer)
-On Error GoTo ErrHandler
-  
-    Select Case Index
-        Case 0
-            UserHead = CheckCabeza(UserHead - 1)
-        Case 1
-            UserHead = CheckCabeza(UserHead + 1)
-    End Select
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadPJ_Click de frmCrearPersonaje.frm")
-End Sub
 
 Private Sub ImgCrear_Click()
 
@@ -1190,8 +1074,6 @@ On Error GoTo ErrHandler
         Call frmMessageBox.ShowMessage("El nombre de tu personaje no puede superar los " & MAX_NICKNAME_SIZE & " caracteres")
         Exit Sub
     End If
-    
-    UserHogar = lstHogar.ListIndex + 1
     
     If Not CheckData Then Exit Sub
     
@@ -1221,17 +1103,6 @@ Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, X As Sin
     lblHelp.Caption = vHelp(eHelp.ieAtributos)
 End Sub
 
-Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieD)
-End Sub
-
-Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieM)
-End Sub
-
-Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieF)
-End Sub
 
 Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieFuerza)
@@ -1277,10 +1148,6 @@ Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, 
     lblHelp.Caption = vHelp(eHelp.ieVida)
 End Sub
 
-Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.iePuebloOrigen)
-End Sub
-
 Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieRaza)
 End Sub
@@ -1321,6 +1188,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCrearPersonaje.frm")
 End Sub
 
+
 Private Sub lstGenero_Click()
     AccountConnecting.UserGender = lstGenero.ListIndex + 1
 On Error GoTo ErrHandler
@@ -1333,26 +1201,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstGenero_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub lstHogar_Click()
-    Dim strText As String
-On Error GoTo ErrHandler
-  
-    strText = lstHogar.text
-    If strText = "Arghâl" Then
-        strText = "Arghal"
-    End If
-    imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & strText & ".bmp")
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstHogar_Click de frmCrearPersonaje.frm")
-End Sub
-
 Private Sub lstProfesion_Click()
-
-'    Image1.Picture = LoadPicture(App.path & "\graficos\" & lstProfesion.Text & ".jpg")
-'
 On Error GoTo ErrHandler
   
     AccountConnecting.UserClass = lstProfesion.ListIndex + 1
@@ -1391,6 +1240,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstRaza_Click de frmCrearPersonaje.frm")
 End Sub
 
+Private Sub picCharacterLeft_Click()
+On Error GoTo ErrHandler
+    Call CheckDir(1)
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picCharacterLeft_Click de frmCrearPersonaje.frm")
+End Sub
+
+Private Sub picCharacterRight_Click()
+On Error GoTo ErrHandler
+    Call CheckDir(0)
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picCharacterRight_Click de frmCrearPersonaje.frm")
+End Sub
+
 Private Sub picHead_Click(Index As Integer)
 On Error GoTo ErrHandler
 
@@ -1424,6 +1289,26 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawHead de frmCrearPersonaje.frm")
+End Sub
+
+Private Sub picHeadLeft_Click()
+On Error GoTo ErrHandler
+
+    Call CheckCabeza(-1)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picHeadLeft_Click de frmCrearPersonaje.frm")
+End Sub
+
+Private Sub picHeadRight_Click()
+On Error GoTo ErrHandler
+
+    Call CheckCabeza(2)
+    
+  Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ErrHandler de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub tAnimacion_Timer()
@@ -1543,19 +1428,15 @@ On Error GoTo ErrHandler
     
     bVisible = UserHead <> 0 And UserBody <> 0
     
-    HeadPJ(0).Visible = bVisible
-    HeadPJ(1).Visible = bVisible
-    DirPJ(0).Visible = bVisible
-    DirPJ(1).Visible = bVisible
+    picHeadLeft.Visible = bVisible
+    picHeadRight.Visible = bVisible
+    picCharacterLeft.Visible = bVisible
+    picCharacterRight.Visible = bVisible
     
     For PicIndex = 0 To 2
         picHead(PicIndex).Visible = bVisible
     Next PicIndex
     
-    For LineIndex = 0 To 3
-        Line1(LineIndex).Visible = bVisible
-    Next LineIndex
-
     currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
@@ -1713,9 +1594,6 @@ On Error GoTo ErrHandler
     vHelp(eHelp.ieNombre) = "Sé cuidadoso al seleccionar el nombre de tu personaje. Argentum es un juego de rol, un mundo mágico y fantástico, y si seleccionás un nombre obsceno o con connotación política, los administradores borrarán tu personaje y no habrá ninguna posibilidad de recuperarlo."
     vHelp(eHelp.ieConfirmPasswd) = "La contraseña que utilizarás para conectar tu personaje al juego."
     vHelp(eHelp.ieAtributos) = "Son las cualidades que definen tu personaje."
-    vHelp(eHelp.ieD) = "Son los atributos que obtuviste al azar. Presioná la esfera roja para volver a tirarlos."
-    vHelp(eHelp.ieM) = "Son los modificadores por raza que influyen en los atributos de tu personaje."
-    vHelp(eHelp.ieF) = "Los atributos finales de tu personaje, de acuerdo a la raza que elegiste."
     vHelp(eHelp.ieFuerza) = "De ella dependerá qué tan potentes serán tus golpes, tanto con armas de cuerpo a cuerpo, a distancia o sin armas."
     vHelp(eHelp.ieAgilidad) = "Este atributo intervendrá en qué tan bueno seas, tanto evadiendo como acertando golpes, respecto de otros personajes como de las criaturas a las q te enfrentes."
     vHelp(eHelp.ieInteligencia) = "Influirá de manera directa en cuánto maná ganarás por nivel."
@@ -1728,7 +1606,6 @@ On Error GoTo ErrHandler
     vHelp(eHelp.ieArmas) = "Evalúa la habilidad en el combate cuerpo a cuerpo con armas."
     vHelp(eHelp.ieArcos) = "Evalúa la habilidad en el combate a distancia con arcos. "
     vHelp(eHelp.ieEspecialidad) = "Indica la fortaleza de un personaje en torno a sus habilidades."
-    vHelp(eHelp.iePuebloOrigen) = "Define el hogar de tu personaje. Sin embargo, el personaje nacerá en Nemahuak, la ciudad de los novatos."
     vHelp(eHelp.ieRaza) = "De la raza que elijas dependerá cómo se modifiquen los atributos. Podés cambiar de raza para poder visualizar cómo se modifican los distintos atributos."
     vHelp(eHelp.ieClase) = "La clase influirá en las características principales que tenga tu personaje, asi como en las magias e items que podrá utilizar. Las estrellas que ves abajo te mostrarán en qué habilidades se destaca la misma."
     vHelp(eHelp.ieGenero) = "Indica si el personaje será masculino o femenino. Esto influye en los items que podrá equipar."

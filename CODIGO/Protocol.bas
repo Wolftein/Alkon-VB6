@@ -276,7 +276,6 @@ Private LAST_CLIENT_PACKET_ID As Byte
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
     Whisper                 '\
@@ -5210,54 +5209,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginExistingChar de Protocol.bas")
-End Sub
-
-''
-' Writes the "LoginNewChar" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteLoginNewChar(ByVal Class As Byte, ByVal Gender As Byte, ByVal Race As Byte)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "LoginNewChar" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-
-        Call Writer.WriteInt8(ClientPacketID.LoginNewChar)
-        
-        Call Writer.WriteString8(UserName)
-        
-        Call Writer.WriteString8(UserPassword)
-        
-        Call Writer.WriteInt8(App.Major)
-        Call Writer.WriteInt8(App.Minor)
-        Call Writer.WriteInt8(App.Revision)
-
-
-#If EnableSecurity Then
-        Call Writer.WriteString8(MD5HushYo)
-#End If
-    Call Writer.WriteInt8(Race)
-        Call Writer.WriteInt8(Gender)
-        Call Writer.WriteInt8(Class)
-        Call Writer.WriteInt16(UserHead)
-        
-        Call Writer.WriteString8(UserEmail)
-        
-        Call Writer.WriteInt8(UserHogar)
-        
-#If SeguridadTesteo Then
-        Call Writer.WriteString8(getCode)
-#End If
-
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginNewChar de Protocol.bas")
 End Sub
 
 ''
