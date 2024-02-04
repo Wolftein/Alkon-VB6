@@ -1175,7 +1175,7 @@ End Sub
 Private Sub CerrarVentana()
 On Error GoTo ErrHandler
   
-    Call Engine_Audio.PlayMusic("2.mp3")
+    Call Engine_Audio.PlayMusic(MP3_Inicio & ".mp3")
     bShowTutorial = False
 
     Unload Me

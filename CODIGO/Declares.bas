@@ -169,7 +169,7 @@ Public Const GNOMO_M_ULTIMA_CABEZA As Integer = 484
 Public Const GNOMO_M_CUERPO_DESNUDO As Integer = 260
 
 'Musica
-Public Const MP3_Inicio As Byte = 101
+Public Const MP3_Inicio As Byte = 1
 
 Public RawServersList As String
 

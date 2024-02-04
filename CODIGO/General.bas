@@ -2100,7 +2100,7 @@ On Error GoTo ErrHandler
     Call frmMain.hlst.Clean
     
     ' Connection screen midi
-    Call Engine_Audio.PlayMusic("2.mp3")
+    Call Engine_Audio.PlayMusic(MP3_Inicio & ".mp3")
 
   Exit Sub
   
