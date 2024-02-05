@@ -8071,6 +8071,13 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEditChar de Protocol.bas")
 End Sub
 
+Public Sub WriteRequestStatsBosses()
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.RequestStatsBosses)
+        
+    Call modNetwork.Send(False)
+End Sub
+
 ''
 ' Writes the "RequestCharInfo" message to the outgoing data buffer.
 '

@@ -466,6 +466,7 @@ Public Enum eGMCommands
     KillNPC                 '/RMATA
     WarnUser                '/ADVERTENCIA
     EditChar                '/MOD
+    RequestStatsBosses
     RequestCharInfo         '/INFO
     RequestCharStats        '/STAT
     RequestCharGold         '/BAL
