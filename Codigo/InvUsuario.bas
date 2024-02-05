@@ -62,7 +62,7 @@ ErrHandler:
     Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
-Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 14/01/2010 (ZaMa)
@@ -70,38 +70,33 @@ Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Intege
 '***************************************************
 
 On Error GoTo manejador
-
     
     ClasePuedeUsarItem = True
     
     'Admins can use ANYTHING!
     If UserList(UserIndex).flags.Privilegios And PlayerType.User Then
-        
+    
+        If MasteryAllowToEquipItem(UserIndex, ObjIndex) Then
+            ClasePuedeUsarItem = True
+            Exit Function
+        End If
         
         If ObjData(ObjIndex).ClaseProhibida(1) <> 0 Then
             Dim I As Integer
             For I = 1 To NUMCLASES
                 If ObjData(ObjIndex).ClaseProhibida(I) = UserList(UserIndex).clase Then
                     ClasePuedeUsarItem = False
-                    sMotivo = "Tu clase no puede usar este objeto."
-                    Exit For
+                    Exit Function
                 End If
             Next I
         End If
         
-        ' Check if the use has a mastery that allows to bypass the prohibited class
-        If Not ClasePuedeUsarItem Then
-            ClasePuedeUsarItem = MasteryAllowToEquipItem(UserIndex, ObjIndex)
-            
-            If ClasePuedeUsarItem Then sMotivo = vbNullString
-        
-        End If
     End If
 
 Exit Function
 
 manejador:
-    LogError ("Error en ClasePuedeUsarItem")
+    LogError ("Error para objeto " & ObjIndex & " en ClasePuedeUsarItem de InvUsuario.bas")
 End Function
 
 Sub QuitarNewbieObj(ByVal UserIndex As Integer)
@@ -969,7 +964,7 @@ ErrHandler:
 
 End Sub
 
-Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 14/01/2010 (ZaMa)
@@ -985,9 +980,7 @@ On Error GoTo ErrHandler
     Else
         SexoPuedeUsarItem = True
     End If
-    
-    If Not SexoPuedeUsarItem Then sMotivo = "Tu género no puede usar este objeto."
-    
+        
     Exit Function
 ErrHandler:
     Call LogError("SexoPuedeUsarItem")
@@ -1082,15 +1075,35 @@ On Error GoTo ErrHandler
         ObjIndex = .Invent.Object(Slot).ObjIndex
         Obj = ObjData(ObjIndex)
         
+        If Obj.ItemGM And Not EsGm(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Sólo los Game Masters pueden equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
+       
+        If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Tu clase no puede equipar este objeto", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
-        If Obj.ItemGM And Not EsGm(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Sólo los Game Masters pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+        If Not SexoPuedeUsarItem(UserIndex, ObjIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Tu género no puede equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Tu raza no puede equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Not FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
+            Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -1098,189 +1111,139 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para equipar este objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-                
+                        
         Select Case Obj.ObjType
             Case eOBJType.otWeapon, eOBJType.otTool
-               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
-                    'Si esta equipado lo quita
-                    If .Invent.Object(Slot).Equipped Then
-                        'Quitamos del inv el item
-                        Call Desequipar(UserIndex, Slot, False)
-                        
-                        ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
-                            If BerzerkConditionMet(UserIndex) Then
-                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
-                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
-                            End If
-                        End If
-                        
-                        'Animacion por defecto
-                        If .flags.Mimetizado Then
-                            .OrigChar.WeaponAnim = ConstantesGRH.NingunArma
-                        Else
-                            .Char.WeaponAnim = ConstantesGRH.NingunArma
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                        End If
-                        
-                        Exit Sub
-                    End If
+                'Si esta equipado lo quita
+                If .Invent.Object(Slot).Equipped Then
+                    'Quitamos del inv el item
+                    Call Desequipar(UserIndex, Slot, False)
                     
-                    'Quitamos el elemento anterior
-                    If .Invent.WeaponEqpObjIndex > 0 Then
-                        Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                    End If
-                    
-                    If Obj.TwoHanded = 1 And .Invent.EscudoEqpObjIndex > 0 Then
-                        Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-                    End If
-                    
-                    
-                    .Invent.Object(Slot).Equipped = 1
-                    .Invent.WeaponEqpObjIndex = ObjIndex
-                    .Invent.WeaponEqpSlot = Slot
-                    
-                    ' Berserk
-                    If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
-                        Dim berserkEnabled As Boolean
-                        berserkEnabled = BerzerkConditionMet(UserIndex)
-                        If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) <> berserkEnabled Then
-                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
-                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
+                    ' Enable the berserk if it mets the requirements.
+                    If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                        If BerzerkConditionMet(UserIndex) Then
+                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
                         End If
                     End If
                     
-                    'El sonido solo se envia si no lo produce un admin invisible
-                    If Not (.flags.AdminInvisible = 1) Then _
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.SacarArma, .Pos.X, .Pos.Y, .Char.CharIndex))
-                    
+                    'Animacion por defecto
                     If .flags.Mimetizado Then
-                        .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
+                        .OrigChar.WeaponAnim = ConstantesGRH.NingunArma
                     Else
-                        .Char.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
+                        .Char.WeaponAnim = ConstantesGRH.NingunArma
                         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
-               Else
-                    Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    
                     Exit Sub
-               End If
+                End If
+                
+                'Quitamos el elemento anterior
+                If .Invent.WeaponEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
+                End If
+                
+                If Obj.TwoHanded = 1 And .Invent.EscudoEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+                End If
+                
+                
+                .Invent.Object(Slot).Equipped = 1
+                .Invent.WeaponEqpObjIndex = ObjIndex
+                .Invent.WeaponEqpSlot = Slot
+                
+                ' Berserk
+                If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                    Dim berserkEnabled As Boolean
+                    berserkEnabled = BerzerkConditionMet(UserIndex)
+                    If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) <> berserkEnabled Then
+                        Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
+                        Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, berserkEnabled)
+                    End If
+                End If
+                
+                'El sonido solo se envia si no lo produce un admin invisible
+                If Not (.flags.AdminInvisible = 1) Then _
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.SacarArma, .Pos.X, .Pos.Y, .Char.CharIndex))
+                
+                If .flags.Mimetizado Then
+                    .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
+                Else
+                    .Char.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                End If
             
             Case eOBJType.otAnillo
-               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
-                        'Si esta equipado lo quita
-                        If .Invent.Object(Slot).Equipped Then
-                            'Quitamos del inv el item
-                            Call Desequipar(UserIndex, Slot, True)
-                            Exit Sub
-                        End If
-                        
-                        'Quitamos el elemento anterior
-                        If .Invent.AnilloEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.AnilloEqpSlot, True)
-                        End If
-                
-                        .Invent.Object(Slot).Equipped = 1
-                        .Invent.AnilloEqpObjIndex = ObjIndex
-                        .Invent.AnilloEqpSlot = Slot
-                        
-               Else
-                    Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                'Si esta equipado lo quita
+                If .Invent.Object(Slot).Equipped Then
+                    'Quitamos del inv el item
+                    Call Desequipar(UserIndex, Slot, True)
                     Exit Sub
-               End If
-            
+                End If
+                
+                'Quitamos el elemento anterior
+                If .Invent.AnilloEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.AnilloEqpSlot, True)
+                End If
+        
+                .Invent.Object(Slot).Equipped = 1
+                .Invent.AnilloEqpObjIndex = ObjIndex
+                .Invent.AnilloEqpSlot = Slot
             Case eOBJType.otFlechas
-               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
-                        
-                        'Si esta equipado lo quita
-                        If .Invent.Object(Slot).Equipped Then
-                            'Quitamos del inv el item
-                            Call Desequipar(UserIndex, Slot, True)
-                            Exit Sub
-                        End If
-                        
-                        'Quitamos el elemento anterior
-                        If .Invent.MunicionEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.MunicionEqpSlot, True)
-                        End If
-                
-                        .Invent.Object(Slot).Equipped = 1
-                        .Invent.MunicionEqpObjIndex = ObjIndex
-                        .Invent.MunicionEqpSlot = Slot
-                        
-               Else
-                    Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                'Si esta equipado lo quita
+                If .Invent.Object(Slot).Equipped Then
+                    'Quitamos del inv el item
+                    Call Desequipar(UserIndex, Slot, True)
                     Exit Sub
-               End If
+                End If
+                
+                'Quitamos el elemento anterior
+                If .Invent.MunicionEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.MunicionEqpSlot, True)
+                End If
+        
+                .Invent.Object(Slot).Equipped = 1
+                .Invent.MunicionEqpObjIndex = ObjIndex
+                .Invent.MunicionEqpSlot = Slot
             
             Case eOBJType.otArmadura
-                ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
+                'Si esta equipado lo quita
+                If .Invent.Object(Slot).Equipped Then
+                    Call Desequipar(UserIndex, Slot, True)
+                    Exit Sub
+                End If
                 
-                'Nos aseguramos que puede usarla
-                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                   SexoPuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                   CheckRazaUsaRopa(UserIndex, ObjIndex, sMotivo) And _
-                   FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
-                    
-                    'Si esta equipado lo quita
-                    If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot, True)
-                        Exit Sub
-                    End If
-                    
-                    'Nos fijamos si es armadura de segunda jerarquia
-                    If (Obj.Real = 2) Or (Obj.Caos = 2) Then
-                        'Si no tiene armadura real equipada, entonces no tenemos nada que hacer
-                        If .Invent.ArmourEqpObjIndex > 0 Then
-                            If (ObjData(.Invent.ArmourEqpObjIndex).Real = 0) And _
-                                (ObjData(.Invent.ArmourEqpObjIndex).Caos = 0) Then
-                                
-                                Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                        Else
+                'Nos fijamos si es armadura de segunda jerarquia
+                If (Obj.Real = 2) Or (Obj.Caos = 2) Then
+                    'Si no tiene armadura real equipada, entonces no tenemos nada que hacer
+                    If .Invent.ArmourEqpObjIndex > 0 Then
+                        If (ObjData(.Invent.ArmourEqpObjIndex).Real = 0) And _
+                            (ObjData(.Invent.ArmourEqpObjIndex).Caos = 0) Then
+                            
                             Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
-                        
-                        'Quita el anterior
-                        If .Invent.FactionArmourEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot, True)
-                        End If
-                        
-                        'Lo equipa
-                        .Invent.Object(Slot).Equipped = 1
-                        .Invent.FactionArmourEqpObjIndex = ObjIndex
-                        .Invent.FactionArmourEqpSlot = Slot
-                        
-                        'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
-                        If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
-                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
-                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Or _
-                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
-                        
-                            If .flags.Mimetizado Then
-                                .OrigChar.body = GetBodyForUser(UserIndex, ObjIndex)
-                            Else
-                                If .flags.Navegando = 0 Then
-                                    .Char.body = GetBodyForUser(UserIndex, ObjIndex)
-                                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                                End If
-                            End If
-                        End If
                     Else
-                        'Quita el anterior
-                        If .Invent.ArmourEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, True)
-                        End If
-                
-                        'Lo equipa
-                        .Invent.Object(Slot).Equipped = 1
-                        .Invent.ArmourEqpObjIndex = ObjIndex
-                        .Invent.ArmourEqpSlot = Slot
-                        
+                        Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                    
+                    'Quita el anterior
+                    If .Invent.FactionArmourEqpObjIndex > 0 Then
+                        Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot, True)
+                    End If
+                    
+                    'Lo equipa
+                    .Invent.Object(Slot).Equipped = 1
+                    .Invent.FactionArmourEqpObjIndex = ObjIndex
+                    .Invent.FactionArmourEqpSlot = Slot
+                    
+                    'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
+                    If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.Clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.Clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.Clase, .raza).Caos(eTipoDefArmors.ieMax) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.Clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
+                    
                         If .flags.Mimetizado Then
                             .OrigChar.body = GetBodyForUser(UserIndex, ObjIndex)
                         Else
@@ -1289,111 +1252,112 @@ On Error GoTo ErrHandler
                                 Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                             End If
                         End If
-                            
-                        .flags.Desnudo = 0
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
+                    'Quita el anterior
+                    If .Invent.ArmourEqpObjIndex > 0 Then
+                        Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, True)
+                    End If
+            
+                    'Lo equipa
+                    .Invent.Object(Slot).Equipped = 1
+                    .Invent.ArmourEqpObjIndex = ObjIndex
+                    .Invent.ArmourEqpSlot = Slot
+                    
+                    If .flags.Mimetizado Then
+                        .OrigChar.body = GetBodyForUser(UserIndex, ObjIndex)
+                    Else
+                        If .flags.Navegando = 0 Then
+                            .Char.body = GetBodyForUser(UserIndex, ObjIndex)
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        End If
+                    End If
+                        
+                    .flags.Desnudo = 0
                 End If
             
             Case eOBJType.otCASCO
-                ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
-                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
-                    'Si esta equipado lo quita
-                    If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot, False)
-                        If .flags.Mimetizado Then
-                            .OrigChar.CascoAnim = ConstantesGRH.NingunCasco
-                        ElseIf .flags.Navegando = 0 Then
-                            .Char.CascoAnim = ConstantesGRH.NingunCasco
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                        End If
-                        Exit Sub
-                    End If
-            
-                    'Quita el anterior
-                    If .Invent.CascoEqpObjIndex > 0 Then
-                        Call Desequipar(UserIndex, .Invent.CascoEqpSlot, False)
-                    End If
-            
-                    'Lo equipa
-                    
-                    .Invent.Object(Slot).Equipped = 1
-                    .Invent.CascoEqpObjIndex = ObjIndex
-                    .Invent.CascoEqpSlot = Slot
+                'Si esta equipado lo quita
+                If .Invent.Object(Slot).Equipped Then
+                    Call Desequipar(UserIndex, Slot, False)
                     If .flags.Mimetizado Then
-                        .OrigChar.CascoAnim = Obj.CascoAnim
-                    Else
-                        .Char.CascoAnim = Obj.CascoAnim
+                        .OrigChar.CascoAnim = ConstantesGRH.NingunCasco
+                    ElseIf .flags.Navegando = 0 Then
+                        .Char.CascoAnim = ConstantesGRH.NingunCasco
                         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
+                End If
+        
+                'Quita el anterior
+                If .Invent.CascoEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.CascoEqpSlot, False)
+                End If
+        
+                'Lo equipa
+                
+                .Invent.Object(Slot).Equipped = 1
+                .Invent.CascoEqpObjIndex = ObjIndex
+                .Invent.CascoEqpSlot = Slot
+                If .flags.Mimetizado Then
+                    .OrigChar.CascoAnim = Obj.CascoAnim
+                Else
+                    .Char.CascoAnim = Obj.CascoAnim
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                 End If
             
             Case eOBJType.otESCUDO
-                 ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
-                
-                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
-                     FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
+               'Si esta equipado lo quita
+               If .Invent.Object(Slot).Equipped Then
+                   Call Desequipar(UserIndex, Slot, False)
+                   If .flags.Mimetizado Then
+                       .OrigChar.ShieldAnim = ConstantesGRH.NingunEscudo
+                   ElseIf .flags.Navegando = 0 Then
+                       .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+                       Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                   End If
+                    ' Enable the berserk if it mets the requirements.
+                   If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                       If BerzerkConditionMet(UserIndex) Then
+                           Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
+                           Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
+                       End If
+                   End If
+                   Exit Sub
+                End If
         
-                    'Si esta equipado lo quita
-                    If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot, False)
-                        If .flags.Mimetizado Then
-                            .OrigChar.ShieldAnim = ConstantesGRH.NingunEscudo
-                        ElseIf .flags.Navegando = 0 Then
-                            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                        End If
-                         ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) And Not HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
-                            If BerzerkConditionMet(UserIndex) Then
-                                Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, True)
-                                Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, True)
-                            End If
-                        End If
-                        Exit Sub
-                     End If
-             
-                     'Quita el anterior
-                     If .Invent.EscudoEqpObjIndex > 0 Then
-                         Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-                     End If
+                'Quita el anterior
+                If .Invent.EscudoEqpObjIndex > 0 Then
+                    Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+                End If
+               
+               If .Invent.WeaponEqpObjIndex > 0 Then
+                   If ObjData(.Invent.WeaponEqpObjIndex).TwoHanded = 1 Then
+                       Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
+                   End If
+               End If
+               
+               'Lo equipa
+               .Invent.Object(Slot).Equipped = 1
+               .Invent.EscudoEqpObjIndex = ObjIndex
+               .Invent.EscudoEqpSlot = Slot
+                
+                If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
+                   If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
+                       Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
+                       Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
+                   End If
+                End If
+                
+                If .flags.Mimetizado Then
+                    .OrigChar.ShieldAnim = Obj.ShieldAnim
                     
-                    If .Invent.WeaponEqpObjIndex > 0 Then
-                        If ObjData(.Invent.WeaponEqpObjIndex).TwoHanded = 1 Then
-                            Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                        End If
-                    End If
+                ElseIf .flags.Navegando = 0 Then
+                   .Char.ShieldAnim = Obj.ShieldAnim
                     
-                    'Lo equipa
-                    .Invent.Object(Slot).Equipped = 1
-                    .Invent.EscudoEqpObjIndex = ObjIndex
-                    .Invent.EscudoEqpSlot = Slot
-                     
-                     If HasPassiveAssigned(UserIndex, ePassiveSpells.Berserk) Then
-                        If HasPassiveActivated(UserIndex, ePassiveSpells.Berserk) Then
-                            Call ActivatePassive(UserIndex, ePassiveSpells.Berserk, False)
-                            Call SendBerserkEffect(UserIndex, ePassiveSpells.Berserk, False)
-                        End If
-                     End If
-                     
-                     If .flags.Mimetizado Then
-                         .OrigChar.ShieldAnim = Obj.ShieldAnim
-                         
-                     ElseIf .flags.Navegando = 0 Then
-                        .Char.ShieldAnim = Obj.ShieldAnim
-                         
-                        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                        Call WriteUpdateUserStats(UserIndex)
-                     End If
-                 Else
-                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
-                     Exit Sub
-                 End If
+                   Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                   Call WriteUpdateUserStats(UserIndex)
+                End If
                  
             Case eOBJType.otMochilas
                 If .flags.Muerto = 1 Then
@@ -1458,7 +1422,7 @@ ErrHandler:
     
 End Function
 
-Public Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Public Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 14/01/2010 (ZaMa)
@@ -1468,18 +1432,16 @@ Public Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Intege
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-    
-    
         If ObjData(ItemIndex).RazaProhibida(1) <> 0 Then
             Dim I As Integer
             For I = 1 To NUMRAZAS
                 If ObjData(ItemIndex).RazaProhibida(I) = .raza Then
                     CheckRazaUsaRopa = False
-                    sMotivo = "Tu raza no puede usar este objeto."
                     Exit Function
                 End If
             Next I
         End If
+        
         CheckRazaUsaRopa = True
     End With
     
@@ -1934,7 +1896,7 @@ On Error GoTo ErrHandler
                 'Verifica si esta aproximado al agua antes de permitirle navegar
                 Dim sMessage As String
                 
-                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMessage) Then
+                If ClasePuedeUsarItem(UserIndex, ObjIndex) Then
                     If EsGm(UserIndex) Or _
                         (UserAreaHasWater(UserIndex) And .flags.Navegando = 0) Or _
                         (UserAreaHasLand(UserIndex) And .flags.Navegando = 1) Then
@@ -1943,7 +1905,7 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte a la costa para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, sMessage, FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar este objeto", FontTypeNames.FONTTYPE_INFO)
                 End If
     
             Case eOBJType.otTrigger
@@ -1955,8 +1917,8 @@ On Error GoTo ErrHandler
                 
                 ' Can use it?
                 Dim Motivo As String
-                If Not ClasePuedeUsarItem(UserIndex, ObjIndex, Motivo) Then
-                    Call WriteConsoleMsg(UserIndex, Motivo, FontTypeNames.FONTTYPE_INFO)
+                If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then
+                    Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar este objeto", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 

@@ -410,7 +410,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de modDB_CharLoad.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") para personaje con ID " & UserId & " en Sub LoadCharFromDB de modDB_CharLoad.bas")
 End Function
 
 Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByRef Rs As Recordset)

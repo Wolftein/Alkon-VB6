@@ -1340,13 +1340,9 @@ On Error GoTo ErrHandler
             If UserList(VictimaIndex).flags.Navegando = 0 Then
                 Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessageCreateFX(UserList(VictimaIndex).Char.CharIndex, ConstantesFX.FxSangre, 0))
             End If
-            
-            'Pablo (ToxicWaste): Guantes de Hurto del Bandido en acción
-            If .clase = eClass.Bandit Then
-                Call DoDesequipar(AtacanteIndex, VictimaIndex)
-                
+               
             'y ahora, el ladrón puede llegar a paralizar con el golpe.
-            ElseIf .clase = eClass.Thief Then
+            If .Clase = eClass.Thief Then
                 Call DoHandInmo(AtacanteIndex, VictimaIndex)
             End If
             
@@ -1373,11 +1369,7 @@ On Error GoTo ErrHandler
             Call WriteMultiMessage(VictimaIndex, eMessages.UserAttackedSwing, AtacanteIndex)
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, True)
         End If
-        
-        If .clase = eClass.Thief Then
-            Call Desarmar(AtacanteIndex, VictimaIndex)
-        End If
-        
+               
     End With
     
     UsuarioAtacaUsuario = True
