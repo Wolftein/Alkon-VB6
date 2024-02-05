@@ -1117,6 +1117,9 @@ With UserList(UserIndex)
         Case eGMCommands.EditChar                '/MOD
             Call HandleEditChar(UserIndex)
         
+        Case eGMCommands.RequestStatsBosses
+            Call HandleRequestStatsBosses(UserIndex)
+        
         Case eGMCommands.RequestCharInfo         '/INFO
             Call HandleRequestCharInfo(UserIndex)
         
@@ -7485,6 +7488,30 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEditUser de Protocol.bas")
 End Sub
 
+Private Sub HandleRequestStatsBosses(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+
+    If UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
+        Dim I As Integer
+        Dim J As Integer
+        Dim BossInfoString As String
+        
+        For I = 1 To UBound(BossData)
+            With BossData(I)
+                BossInfoString = "Boss Info: " & NpcData(BossData(I).NpcIndex).Name & IIf(BossData(I).Alive, " (Activo)", " (Inactivo)") & vbCrLf & _
+                                "-   NPCs: " & CStr(.CurAmount) & "/" & CStr(.Amount)
+                                
+                Call WriteConsoleMsg(UserIndex, BossInfoString, FONTTYPE_INFO)
+            End With
+        Next I
+    End If
+    
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStatsBosses de Protocol.bas")
+End Sub
 
 ''
 ' Handles the "RequestCharInfo" message.
