@@ -1242,7 +1242,7 @@ End Sub
 
 Private Sub picCharacterLeft_Click()
 On Error GoTo ErrHandler
-    Call CheckDir(1)
+    Dir = CheckDir(Dir - 1)
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picCharacterLeft_Click de frmCrearPersonaje.frm")
@@ -1250,7 +1250,7 @@ End Sub
 
 Private Sub picCharacterRight_Click()
 On Error GoTo ErrHandler
-    Call CheckDir(0)
+    Dir = CheckDir(Dir + 1)
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picCharacterRight_Click de frmCrearPersonaje.frm")
@@ -1294,7 +1294,7 @@ End Sub
 Private Sub picHeadLeft_Click()
 On Error GoTo ErrHandler
 
-    Call CheckCabeza(-1)
+    UserHead = CheckCabeza(UserHead - 1)
     
     Exit Sub
 ErrHandler:
@@ -1304,7 +1304,7 @@ End Sub
 Private Sub picHeadRight_Click()
 On Error GoTo ErrHandler
 
-    Call CheckCabeza(2)
+    UserHead = CheckCabeza(UserHead + 1)
     
   Exit Sub
 ErrHandler:

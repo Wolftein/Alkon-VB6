@@ -239,9 +239,8 @@ ErrHandler:
 End Sub
 
 Private Sub cantidad_Change()
-    If Val(cantidad.Text) < 1 Then
 On Error GoTo ErrHandler
-  
+    If Val(cantidad.Text) < 1 Then
         cantidad.Text = 1
     End If
     
@@ -254,11 +253,13 @@ On Error GoTo ErrHandler
             'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
             'Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text))  'No mostramos numeros reales
             Call InvComNpc.SelectItem(InvComNpc.SelectedItem)
+            Call picInvNpc_Click
         End If
     Else
         If InvComUsu.SelectedItem <> 0 Then
             'Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(InvComUsu.SelectedItem), Val(cantidad.Text))  'No mostramos numeros reales
             Call InvComUsu.SelectItem(InvComUsu.SelectedItem)
+            Call picInvUser_Click
         End If
     End If
   

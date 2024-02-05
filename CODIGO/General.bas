@@ -1876,6 +1876,9 @@ On Error GoTo ErrHandler
         green = CByte(m * iFuerza)
     End If
     
+    If green < 114 Then green = 114
+    
+    
     getStrenghtColor = RGB(red, green, 0)
 
   
@@ -1894,6 +1897,8 @@ On Error GoTo ErrHandler
     m = 255 / MAXATRIBUTOS
     
     If m * iAgilidad > 255 Then green = 255 Else green = CByte(m * iAgilidad)
+    
+    If green < 114 Then green = 114
     
     getDexterityColor = RGB(255, green, 0)
     
