@@ -1103,12 +1103,6 @@ ErrHandler:
 End Function
 
 Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 24/05/2011 (Amraphen)
-'13/02/2011: Amraphen - Ahora se quita la stamina en el sub UsuarioAtacaNPC.
-'24/05/2011: Amraphen - Ahora se envía la animación del pj al golpear.
-'***************************************************
 On Error GoTo ErrHandler
     
     If Not EsGm(UserIndex) Then

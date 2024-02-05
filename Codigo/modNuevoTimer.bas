@@ -70,6 +70,7 @@ On Error GoTo ErrHandler
         
         If Actualizar Then
             .Counters.TimerLanzarSpell = TActual
+            .Counters.TimerPuedeAtacar = TActual
             .Stats.UserHechizos(SpellIndex).LastUsedAt = TActual
         End If
         IntervaloPermiteLanzarSpell = True
@@ -98,6 +99,7 @@ If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= ServerConfiguratio
     If Actualizar Then
         UserList(UserIndex).Counters.TimerPuedeAtacar = TActual
         UserList(UserIndex).Counters.TimerGolpeUsar = TActual
+        
     End If
     IntervaloPermiteAtacar = True
 Else

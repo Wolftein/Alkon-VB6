@@ -3019,6 +3019,11 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
+                If .flags.CastedSpellNumber <= 0 Then
+                    Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
                 If Not EsGm(UserIndex) Then
                 
                     'Check bow's interval
@@ -3034,14 +3039,12 @@ On Error GoTo ErrHandler
                     
                 End If
 
-
-                If .flags.CastedSpellNumber > 0 Then
                     Call LanzarHechizo(.flags.CastedSpellNumber, UserIndex) ', X, Y)
                     .flags.CastedSpellNumber = 0
                     .flags.CastedSpellIndex = 0
-                Else
-                    Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
-                End If
+                
+                .Counters.TimerPuedeAtacar = GetTickCount
+
             
             Case eSkill.Robar
                 'Does the map allow us to steal here?
