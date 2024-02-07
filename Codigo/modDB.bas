@@ -183,3 +183,12 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExecuteSQLScript de modDB.bas")
 End Sub
+
+
+Public Function GetStringOr(ByRef RsField As ADODB.Field, ByRef DefaultValue As String)
+    If Not IsNull(RsField) Then
+        GetStringOr = CStr(RsField)
+    Else
+        GetStringOr = DefaultValue
+    End If
+End Function

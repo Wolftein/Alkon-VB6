@@ -1824,13 +1824,13 @@ On Error GoTo ErrHandler
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            "CONN_DATE, " & _
-            "CONN_TIME, " & _
+            "CONNECTION_DATE, " & _
+            "DISCONNECTION_DATE, " & _
             "IP " & _
         "FROM " & _
-            "USER_CONECTIONS " & _
+            "USER_CONNECTIONS " & _
         "WHERE " & _
-            "USER_INDEX = '" & CStr(UserId) & "' " & _
+            "ID_USER = '" & CStr(UserId) & "' " & _
             "AND IP <> '' " & _
         "ORDER BY " & _
             "ID_EVENT DESC " & _
@@ -1849,9 +1849,9 @@ On Error GoTo ErrHandler
             iCounter = iCounter + 1
 
             sLista = sLista & vbCrLf & _
-                iCounter & " - " & CStr(Rs.Fields("IP")) & " - " & _
-                    CStr(Rs.Fields("CONN_DATE")) & " " & _
-                    CStr(Rs.Fields("CONN_TIME"))
+                iCounter & " - " & CStr(Rs.Fields("IP")) & " - C: " & _
+                    CStr(Rs.Fields("CONNECTION_DATE")) & " | D: " & _
+                    modDB.GetStringOr(Rs.Fields("DISCONNECTION_DATE"), "")
             
             .MoveNext
         Wend

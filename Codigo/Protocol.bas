@@ -10525,21 +10525,23 @@ On Error GoTo ErrHandler
                 validCheck = (UserDarPrivilegioLevel(UserName) And Priv) = 0 Or (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
             End If
             
-            If validCheck Then
-                Call LogGM(.Name, "/LASTIP " & UserName)
-
-                Dim UserId As Long
-                UserId = GetUserID(UserName)
-                
-                If UserId <> 0 Then
-                    Call SendUserIps(UserIndex, UserId, UserName)
-                Else
-                    Call WriteConsoleMsg(UserIndex, "El usuario """ & UserName & """ no existe.", FontTypeNames.FONTTYPE_INFO)
-                End If
-
-            Else
+            If Not validCheck Then
                 Call WriteConsoleMsg(UserIndex, UserName & " es de mayor jerarquía que vos.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
             End If
+            
+            Call LogGM(.Name, "/LASTIP " & UserName)
+
+            Dim UserId As Long
+            UserId = GetUserID(UserName)
+            
+            If UserId <= 0 Then
+                Call WriteConsoleMsg(UserIndex, "El usuario """ & UserName & """ no existe.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            Call SendUserIps(UserIndex, UserId, UserName)
+            
         End If
     End With
 
