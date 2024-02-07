@@ -121,7 +121,7 @@ Public Sub DeleteEmitter(ByVal Emitter As Audio_Emitter, ByVal Immediately As Bo
     
 End Sub
 
-Public Sub PlayMusic(ByVal fileName As String, Optional ByVal Repeat As Boolean = False, Optional ByVal Fade As Boolean = True)
+Public Sub PlayMusic(ByVal fileName As String, Optional ByVal Repeat As Boolean = True, Optional ByVal Fade As Boolean = True)
 
     fileName = "Resources://MP3/" & fileName ' TODO: Wolftein -> should be normalized outside this function
 
