@@ -21,7 +21,7 @@ Attribute VB_Name = "Engine_Audio"
 
 Option Explicit
 
-Private Const EFFECT_FADE_TIME As Long = 1750 ' it takes 1.75sec to fade in/out between music
+Private Const EFFECT_FADE_TIME As Long = 2250 ' it takes 1.75sec to fade in/out between music
 
 Private Const CHANNEL_MUSIC     As Long = 0
 Private Const CHANNEL_EFFECT    As Long = 1
