@@ -3078,6 +3078,9 @@ Public Type tServerConfigurationType
     PassiveSkills() As tPassiveSkillsConfiguration
     PassiveSkillsQty As Long
     
+    StartPositionsQty As Integer
+    StartPositions() As WorldPos
+    
 End Type
 
 Public ServerConfiguration As tServerConfigurationType

@@ -475,6 +475,8 @@ With UserList(UserIndex)
     .Guild.IdGuild = 0
     .Guild.RoleId = 0
     
+    .Pos = GetRandomCharacterStartPosition()
+    
     ' Set attributes from
     Call RecalculateUserAttributes(UserIndex)
 
@@ -516,7 +518,7 @@ With UserList(UserIndex)
     .Stats.ELV = 1
     
     .Stats.RankingPoints = ConstantesBalance.PlayerRankingStartingPoints
-        
+            
     '============ HECHIZOS ============
     For I = 1 To Classes(.clase).StartingSpellsQty
         .Stats.UserHechizos(I).SpellNumber = Classes(.clase).StartingSpells(I)
@@ -927,31 +929,23 @@ With UserList(UserIndex)
     
     Dim mapa As Integer
     mapa = .Pos.Map
-    
-    'Posicion de comienzo
-    If mapa = 0 Then
-        .Pos = Nemahuak
-        mapa = Nemahuak.Map
-    Else
-    
-        If Not MapaValido(mapa) Then
-            Call WriteErrorMsg(UserIndex, "El PJ se encuenta en un mapa inválido.")
-            Call CloseSocket(UserIndex)
-            Exit Function
-        End If
-        
-        ' If map has different initial coords, update it
-        Dim StartMap As Integer
-        StartMap = MapInfo(mapa).StartPos.Map
-        If StartMap <> 0 Then
-            If MapaValido(StartMap) Then
-                .Pos = MapInfo(mapa).StartPos
-                mapa = StartMap
-            End If
-        End If
-        
+
+    If Not MapaValido(mapa) Then
+        Call WriteErrorMsg(UserIndex, "El PJ se encuenta en un mapa inválido.")
+        Call CloseSocket(UserIndex)
+        Exit Function
     End If
     
+    ' If map has different initial coords, update it
+    Dim StartMap As Integer
+    StartMap = MapInfo(mapa).StartPos.Map
+    If StartMap <> 0 Then
+        If MapaValido(StartMap) Then
+            .Pos = MapInfo(mapa).StartPos
+            mapa = StartMap
+        End If
+    End If
+
     'Tratamos de evitar en lo posible el "Telefrag". Solo 1 intento de loguear en pos adjacentes.
     'Codigo por Pablo (ToxicWaste) y revisado por Nacho (Integer), corregido para que realmente ande y no tire el server por Juan Martín Sotuyo Dodero (Maraxus)
     If MapData(mapa, .Pos.X, .Pos.Y).UserIndex <> 0 Or MapData(mapa, .Pos.X, .Pos.Y).NpcIndex <> 0 Then

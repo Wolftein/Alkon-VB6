@@ -2926,3 +2926,16 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de General.bas")
 End Function
 
+
+Public Function GetRandomCharacterStartPosition() As WorldPos
+    Dim RandNumb As Integer
+    If ServerConfiguration.StartPositionsQty <= 0 Then
+        GetRandomCharacterStartPosition = Nemahuak
+        Exit Function
+    End If
+    
+    
+    RandNumb = RandomNumber(1, ServerConfiguration.StartPositionsQty)
+    GetRandomCharacterStartPosition = ServerConfiguration.StartPositions(RandNumb)
+
+End Function

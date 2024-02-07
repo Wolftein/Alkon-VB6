@@ -129,8 +129,7 @@ On Error GoTo ErrHandler
     End With
     
     ConectarNuevoPersonaje = CharacterCreated
- 
-  
+
   Exit Function
   
 ErrHandler:

@@ -2523,7 +2523,9 @@ On Error GoTo ErrHandler
     
     IdleOff = Val(IniManager.GetValue("INIT", "IdleOff"))
     
-        Set IniManager = Nothing
+    Call LoadStartupPositions
+    
+    Set IniManager = Nothing
     Call MD5sCarga
     
     Set ConsultaPopular = New ConsultasPopulares
@@ -2544,6 +2546,40 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
+End Sub
+
+Sub LoadStartupPositions()
+    Dim I As Integer
+    Dim TmpString As String
+    Dim TmpArr() As String
+    
+    ServerConfiguration.StartPositionsQty = Val(GetVar(DatPath & "Ciudades.dat", "STARTUP", "StartPositions"))
+    
+    If ServerConfiguration.StartPositionsQty <= 0 Then
+        ServerConfiguration.StartPositionsQty = 0
+        Erase ServerConfiguration.StartPositions
+        Exit Sub
+    End If
+
+    ReDim ServerConfiguration.StartPositions(1 To ServerConfiguration.StartPositionsQty)
+    For I = 1 To ServerConfiguration.StartPositionsQty
+        With ServerConfiguration.StartPositions(I)
+            TmpString = GetVar(DatPath & "Ciudades.dat", "STARTUP", "StartPosition" & I)
+        
+            TmpArr = Split(TmpString, "-")
+            
+            If UBound(TmpArr) <> 2 Then
+                MsgBox ("Error cargando Start Positions de Ciudades.dat")
+                End
+            End If
+            
+            .Map = TmpArr(0)
+            .X = TmpArr(1)
+            .Y = TmpArr(2)
+        
+        End With
+    Next I
+
 End Sub
 
 
@@ -3377,3 +3413,4 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPassiveSkillsConfig de FileIO.bas")
 End Sub
+
