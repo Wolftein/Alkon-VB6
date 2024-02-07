@@ -230,8 +230,8 @@ On Error GoTo ErrHandler
             If InStr(1, TmpString, ",") > 0 Then
                 TempCsv = Split(TmpString, ",")
                 
-                .ReservedNames(I).AccountEmail = Trim$(TempCsv(0))
-                .ReservedNames(I).GuildName = Trim$(TempCsv(1))
+                .ReservedNames(I).AccountEmail = UCase(Trim$(TempCsv(0)))
+                .ReservedNames(I).GuildName = UCase(Trim$(TempCsv(1)))
                 
             Else
                 .ReservedNames(I).AccountEmail = vbNullString
@@ -2407,10 +2407,13 @@ End Function
 Public Function CanUseGuildNameByReservation(ByRef AccountEmail As String, ByRef GuildName As String)
     Dim I As Integer
     
+    AccountEmail = UCase(Trim$(AccountEmail))
+    GuildName = UCase(Trim$(AccountEmail))
+    
     For I = 1 To GuildConfiguration.ReservedNamesQty
         With GuildConfiguration.ReservedNames(I)
             If .GuildName = GuildName Then
-                CanUseGuildNameByReservation = (Trim$(.AccountEmail) = Trim$(AccountEmail))
+                CanUseGuildNameByReservation = (.AccountEmail = AccountEmail)
                 Exit Function
             End If
         End With
