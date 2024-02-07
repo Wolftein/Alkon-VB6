@@ -16536,6 +16536,7 @@ On Error GoTo ErrHandler
         .nSessionId = SessionIndex
         .AccountId = aActiveSessions(SessionIndex).nAccountID
         .AccountName = aActiveSessions(SessionIndex).sAccountName
+        .AccountEmail = aActiveSessions(SessionIndex).AccountEmail
         
         If modAccount.ConnectChar(UserIndex, CharSlot) Then
             ' Remove token once used.
@@ -18457,6 +18458,11 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        If Not modGuild_Functions.CanUseGuildNameByReservation(.AccountEmail, GuildName) Then
+            Call WriteConsoleMsg(UserIndexLeader, "No puedes crear un clan con ese nombre ya que es un nombre reservado", FONTTYPE_INFO, info)
+            Exit Sub
+        End If
+                        
         If UserList(UserIndexLeader).Faccion.ArmadaReal = 1 Then
             Alignment = eGuildAlignment.Real
         ElseIf UserList(UserIndexLeader).Faccion.FuerzasCaos = 1 Then
@@ -18464,8 +18470,6 @@ On Error GoTo ErrHandler
         Else
             Alignment = eGuildAlignment.Neutral
         End If
-        
-        
         
         CreatedGuildIndex = CreateGuildFromDB(GuildName, .Id, Alignment, ConstantesBalance.GuildRankingStartingPoints)
         

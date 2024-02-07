@@ -1853,6 +1853,8 @@ Public Type User
 
     AccountName As String
     AccountId As Long
+    AccountEmail As String
+    
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -1869,7 +1871,7 @@ Public Type User
     clase As eClass
     raza As eRaza
     Genero As eGenero
-    Email As String
+    
     Hogar As eCiudad
         
     Invent As Inventario
@@ -3173,6 +3175,11 @@ Public Type GuildConfUpgradeType
     UpgradeEffect As GuildUpgradeEffectType
 End Type
 
+Public Type tGuildReservedEmail
+    AccountEmail As String
+    GuildName As String
+End Type
+
 Public Type GuildConfigurationType
     MemberQty As Integer
     BankSlotQty As Integer
@@ -3194,6 +3201,12 @@ Public Type GuildConfigurationType
     GuildUpgradeGroup() As GuildUpgradeGroupConfig
     GuildUpgradesList() As GuildConfUpgradeType
     InvitationLifeTimeInMinutes As Integer
+    
+    InvalidNamesQty As Long
+    InvalidNames() As String
+    
+    ReservedNamesQty As Integer
+    ReservedNames() As tGuildReservedEmail
 End Type
 
 Public GuildConfiguration As GuildConfigurationType

@@ -253,21 +253,23 @@ On Error GoTo ErrHandler
     Dim sToken As String
     Dim AccountId As Long
     Dim AccountSessionId As Integer
+    Dim AccountEmail As String
+    
     AccountSessionId = -1
     
     ' valid?
-    If Not AccountLogin_Validate(AccountId, AccountName, sPassword, sError, bCheckPassword) Then
+    If Not AccountLogin_Validate(AccountId, AccountName, sPassword, AccountEmail, sError, bCheckPassword) Then
         Call DisconnectWithMessage(UserIndex, sError)
         Exit Function
     End If
 
     If sPreviousToken = "" Then
-        AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName)
+        AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName, AccountEmail)
     Else
         ' Check if the previous token corresponds to an active session. If not, create a new one.
         ' This is to reuse the slot and avoid going the list of sessions to find a new one.
         If Not modSession.IsTokenValid(sPreviousToken, UserIndex, AccountSessionId) Then
-            AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName)
+            AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName, AccountEmail)
             Call LogError(AccountName & ": Token inválido. Creando token nuevo: " & AccountSessionId & " (" & aActiveSessions(AccountSessionId).ServerTempCode & ")")
         End If
     End If
@@ -288,7 +290,7 @@ On Error GoTo ErrHandler
     ' NIGHTW TODO END: Sessions
 
     ' Generate a new ServerCode and send it to the client
-    Call modSession.SetAccountDataToSession(AccountSessionId, AccountId, AccountName)
+    Call modSession.SetAccountDataToSession(AccountSessionId, AccountId, AccountName, AccountEmail)
     Call modSession.RegenerateSessionServerCode(AccountSessionId)
     Call modSession.RecreateToken(AccountSessionId)
     Call WriteSendSessionToken(UserIndex, AccountSessionId)
@@ -591,7 +593,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountInfo_Validate de modAccount.bas")
 End Function
  
-Public Function AccountLogin_Validate(ByRef AccountId As Long, ByRef AccountName As String, ByRef sPassword As String, _
+Public Function AccountLogin_Validate(ByRef AccountId As Long, ByRef AccountName As String, ByRef sPassword As String, ByRef AccountEmail As String, _
                                       ByRef sError As String, Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -641,6 +643,7 @@ On Error GoTo ErrHandler
     End If
 
     AccountId = AccountData.ID
+    AccountEmail = AccountData.Email
     AccountLogin_Validate = True
                
   

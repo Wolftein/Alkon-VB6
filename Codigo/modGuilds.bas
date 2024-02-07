@@ -120,8 +120,13 @@ On Error GoTo ErrHandler
         Next X
     
     End If
-
-        
+    
+    
+    ' Load guild invalid names
+    Call LoadInvalidNames
+    
+    ' Load guild reserved names
+    Call LoadReservedNames
         
     End With
   
@@ -129,6 +134,117 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildConst de modGuild_Functions.bas")
+End Sub
+
+Public Sub LoadInvalidNames()
+On Error GoTo ErrHandler
+  
+    With GuildConfiguration
+        
+        Dim TmpArray() As String
+        Dim TmpString As String
+        Dim I As Long, N As Integer
+        Dim FileName As String
+        
+        FileName = DatPath & "GuildInvalidNames.txt"
+        
+        If Not FileExist(FileName, vbNormal) Then
+            .InvalidNamesQty = 0
+            Erase .InvalidNames
+            Exit Sub
+        End If
+        
+        N = FreeFile(1)
+        
+        Open FileName For Binary As #N
+        
+        TmpString = Space$(LOF(N))
+        Get #N, , TmpString
+        Close #N
+        
+        TmpArray() = Split(TmpString, vbCrLf)
+        
+        If UBound(TmpArray) < 0 Then
+            .InvalidNamesQty = 0
+            Erase .InvalidNames
+            Exit Sub
+        End If
+        
+        .InvalidNamesQty = UBound(TmpArray) + 1
+        
+        ReDim .InvalidNames(1 To .InvalidNamesQty)
+        
+        For I = 1 To .InvalidNamesQty
+            .InvalidNames(I) = Trim$(TmpArray(I - 1))
+        Next
+
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadInvalidNames de modGuild_Functions.bas")
+    
+End Sub
+
+Public Sub LoadReservedNames()
+On Error GoTo ErrHandler
+  
+    With GuildConfiguration
+        
+        Dim TmpArray() As String
+        Dim TempCsv() As String
+        Dim TmpString As String
+        Dim I As Long, N As Integer
+        Dim FileName As String
+        
+        FileName = DatPath & "GuildReservedNames.txt"
+        
+        If Not FileExist(FileName, vbNormal) Then
+             .ReservedNamesQty = 0
+             Erase .ReservedNames
+            Exit Sub
+        End If
+        
+        N = FreeFile(1)
+        
+        Open FileName For Binary As #N
+        
+        TmpString = Space$(LOF(N))
+        Get #N, , TmpString
+        Close #N
+        
+        TmpArray() = Split(TmpString, vbCrLf)
+        
+        If UBound(TmpArray) < 0 Then
+            .ReservedNamesQty = 0
+            Erase .ReservedNames
+            Exit Sub
+        End If
+        
+        .ReservedNamesQty = UBound(TmpArray) + 1
+        
+        ReDim .ReservedNames(1 To .ReservedNamesQty)
+        
+        For I = 1 To .ReservedNamesQty
+            TmpString = Trim$(TmpArray(I - 1))
+            If InStr(1, TmpString, ",") > 0 Then
+                TempCsv = Split(TmpString, ",")
+                
+                .ReservedNames(I).AccountEmail = Trim$(TempCsv(0))
+                .ReservedNames(I).GuildName = Trim$(TempCsv(1))
+                
+            Else
+                .ReservedNames(I).AccountEmail = vbNullString
+                .ReservedNames(I).GuildName = vbNullString
+            End If
+        Next
+
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadInvalidNames de modGuild_Functions.bas")
+    
 End Sub
 
 Sub LoadGuilds()
@@ -2285,4 +2401,21 @@ Public Function GetRoleIndexFromRoleId(ByVal GuildIndex, ByVal RoleId As Long) A
         End If
     Next I
     
+End Function
+
+
+Public Function CanUseGuildNameByReservation(ByRef AccountEmail As String, ByRef GuildName As String)
+    Dim I As Integer
+    
+    For I = 1 To GuildConfiguration.ReservedNamesQty
+        With GuildConfiguration.ReservedNames(I)
+            If .GuildName = GuildName Then
+                CanUseGuildNameByReservation = (Trim$(.AccountEmail) = Trim$(AccountEmail))
+                Exit Function
+            End If
+        End With
+        
+    Next I
+    
+    CanUseGuildNameByReservation = True
 End Function

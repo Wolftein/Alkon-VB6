@@ -21,6 +21,16 @@ Begin VB.Form frmServidor
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdReloadGuildReservedNames 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "GuildNam. Res."
+      Height          =   375
+      Left            =   3360
+      Style           =   1  'Graphical
+      TabIndex        =   35
+      Top             =   1920
+      Width           =   1455
+   End
    Begin VB.CommandButton cmdQuests 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Quests"
@@ -321,13 +331,13 @@ Begin VB.Form frmServidor
       End
       Begin VB.CommandButton cmdRecargarNombresInvalidos 
          BackColor       =   &H00FFC0C0&
-         Caption         =   "NombresInvalidos.txt"
+         Caption         =   "Nomb Inval."
          Height          =   375
          Left            =   1680
          Style           =   1  'Graphical
          TabIndex        =   5
          Top             =   1800
-         Width           =   3015
+         Width           =   1455
       End
       Begin VB.CommandButton cmdRecargarNPCs 
          BackColor       =   &H00FFC0C0&
@@ -415,6 +425,10 @@ Private Sub cmdQuests_Click()
     Call ReloadCurrentQuests
 End Sub
 
+Private Sub cmdReloadGuildReservedNames_Click()
+    Call modGuild_Functions.LoadReservedNames
+End Sub
+
 Private Sub cmdReloadGuilds_Click()
     Call LoadGuilds
 End Sub
@@ -436,6 +450,7 @@ End Sub
 Private Sub cmdSocketStatus_Click()
     frmSocketStatus.Show
 End Sub
+
 
 Private Sub Form_Load()
     cmdResetSockets.Visible = True

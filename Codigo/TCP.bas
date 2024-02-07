@@ -465,7 +465,10 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Faccion.Alignment = eCharacterAlignment.Neutral
     
-    .Email = vbNullString
+    .AccountId = -1
+    .AccountName = vbNullString
+    .AccountEmail = vbNullString
+    
     .Hogar = Hogar
     .AccountId = nAccountID
     
@@ -1376,13 +1379,16 @@ On Error GoTo ErrHandler
         .Pos.X = 0
         .Pos.Y = 0
         .clase = 0
-        .Email = vbNullString
         .Genero = 0
         .Hogar = 0
         .raza = 0
+        
+        .AccountId = -1
+        .AccountName = vbNullString
+        .AccountEmail = vbNullString
             
         For LoopC = 1 To 8
-            UserList(UserIndex).AccountCharNames(LoopC) = vbNullString
+            .AccountCharNames(LoopC) = vbNullString
         Next LoopC
         
         .nSessionId = -1
@@ -1690,6 +1696,7 @@ Dim I As Long
 With UserList(UserIndex)
 
     .AccountName = vbNullString
+    .AccountEmail = vbNullString
     .AccountId = 0
     .ClientTempCode = vbNullString
     .nSessionId = -1

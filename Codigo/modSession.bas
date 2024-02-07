@@ -40,6 +40,7 @@ Private Type Session
     ' Account info.
     nAccountID As Long
     sAccountName As String
+    AccountEmail As String
     asAccountCharNames(1 To MAX_ACCOUNT_CHARS) As SessionCharacter
     nCharCount As Integer
     Token As String
@@ -72,7 +73,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
 End Function
 
-Public Function GetNewSession(ByVal UserIndex As Integer, ByRef ClientTempCode As String, ByRef AccountName As String) As Integer
+Public Function GetNewSession(ByVal UserIndex As Integer, ByRef ClientTempCode As String, ByRef AccountName As String, ByRef AccountEmail As String) As Integer
 On Error GoTo ErrHandler
 
     Dim SessionPreviousID As Integer
@@ -91,6 +92,7 @@ On Error GoTo ErrHandler
                 .ClientTempCode = ClientTempCode
                 .ServerTempCode = RandomString(ServerConfiguration.Session.TokenSize)
                 .sAccountName = AccountName
+                .AccountEmail = AccountEmail
                 .TokenGeneratedAtTick = GetTickCount()
                 
                 SessionPreviousID = I
@@ -178,11 +180,12 @@ ErrHandler:
     Call LogError("Error al limpiar el slot de sesión: " & SessionIndex)
 End Function
 
-Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal accountId As Integer, ByRef AccountName As String)
+Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal AccountId As Integer, ByRef AccountName As String, ByRef AccountEmail As String)
     
     With aActiveSessions(SessionIndex)
         .nAccountID = AccountId
         .sAccountName = AccountName
+        .AccountEmail = AccountEmail
     End With
     
 End Sub
@@ -219,6 +222,7 @@ On Error GoTo ErrHandler:
         .nAccountID = 0
         .nCharCount = 0
         .sAccountName = vbNullString
+        .AccountEmail = vbNullString
         .ServerTempCode = vbNullString
         .Token = vbNullString
     End With
@@ -261,6 +265,7 @@ On Error GoTo ErrHandler
         .nAccountID = -1
         .nCharCount = 0
         .sAccountName = vbNullString
+        .AccountEmail = vbNullString
         .ServerTempCode = vbNullString
         'Erase .asAccountCharNames
         .Token = vbNullString
