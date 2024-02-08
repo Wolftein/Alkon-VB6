@@ -84,11 +84,11 @@ On Error GoTo ErrHandler
     Dim skill As Integer
     
     With UserList(UserIndex)
-        Suerte = 10 + GetSkills(UserIndex, eSkill.Ocultarse) * Classes(.clase).ClassMods.HidingChance
+        Suerte = 5 + GetSkills(UserIndex, eSkill.Ocultarse) * Classes(.Clase).ClassMods.HidingChance
 
         If Suerte > RandomNumber(1, 100) Then
             .flags.Oculto = 1
-            Suerte = (GetSkills(UserIndex, eSkill.Ocultarse) * ServerConfiguration.Intervals.IntervaloOculto / 200 + ServerConfiguration.Intervals.IntervaloOculto / 2) * Classes(.clase).ClassMods.HidingDuration
+            Suerte = (GetSkills(UserIndex, eSkill.Ocultarse) * ServerConfiguration.Intervals.IntervaloOculto / 125 + ServerConfiguration.Intervals.IntervaloOculto / 5) * Classes(.Clase).ClassMods.HidingDuration
             .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte))
             
             ' Disable berserk

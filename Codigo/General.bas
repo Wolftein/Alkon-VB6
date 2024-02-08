@@ -1142,8 +1142,7 @@ Public Sub LogError(Desc As String)
 
     Desc = "AO: S - " & Desc
     Call OutputDebugString(Desc)
-    'Call SaveErrorDB(Desc)
-
+    
 End Sub
 
 Public Sub LogErrorDB(Desc As String, Sql As String)
