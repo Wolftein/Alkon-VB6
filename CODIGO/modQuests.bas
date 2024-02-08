@@ -393,9 +393,9 @@ Public Sub RefreshObjectives()
     
     LineCount = 0
 
-    FontCompleted = &HFF1EFF30
-    FontPending = &HFFFF0000
-    FontTimeColor = &HFFFFFFFF
+    FontCompleted = RGBA(70, 200, 68, 255)
+    FontPending = RGBA(228, 113, 131, 255)
+    FontTimeColor = RGBA(210, 227, 122, 255)
         
     If PlayerData.Guild.Quest.Id <= 0 Then Exit Sub
     If PlayerData.Guild.Quest.CurrentStage <= 0 Then Exit Sub
@@ -419,7 +419,7 @@ Public Sub RefreshObjectives()
         If .NpcsKillsQuantity > 0 Then
             For I = 1 To PlayerData.Guild.Quest.CurrentStageProgress.NpcKilledQty
                 FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) < .NpcKill(I).Quantity, FontPending, FontCompleted)
-                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & "/" & .NpcKill(I).Quantity & " - Test NPC " & I, FontColor)
+                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & "/" & .NpcKill(I).Quantity & " - " & GameMetadata.Npcs(.NpcKill(I).NpcIndex).Name, FontColor)
                 
                 If UpdateFormGuildQuestObjective Then
                      Call frmGuildQuestActive.QuestObjectives.SetNpcKill(.NpcKill(I).NpcIndex, PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I), .NpcKill(I).Quantity, GameMetadata.Npcs(.NpcKill(I).NpcIndex).MiniatureFileName)
@@ -433,7 +433,7 @@ Public Sub RefreshObjectives()
             'Exceptional for
             For I = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
                 FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity < PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity, FontPending, FontCompleted)
-                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity & "/" & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " - Test Object " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex, FontColor)
+                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity & "/" & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " - " & GameMetadata.Objs(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex).Name, FontColor)
                 
                 If UpdateFormGuildQuestObjective Then
                     Call frmGuildQuestActive.QuestObjectives.SetItem(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex, PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity, PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity)
@@ -477,7 +477,7 @@ Public Sub RefreshObjectives()
         PlayerData.Guild.Quest.CurrentStageProgress.RequirementsCompleted = CurrentRequirementCompleted
           
         If .EndNpc.NpcIndex > 0 And CurrentRequirementCompleted Then
-            Call AddLineToQuestObjectiveText("Hablar con " & .EndNpc.NpcIndex, FontPending)
+            Call AddLineToQuestObjectiveText("Hablar con " & GameMetadata.Npcs(.EndNpc.NpcIndex).Name, FontPending)
             
             If UpdateFormGuildQuestObjective Then
                 Call frmGuildQuestActive.QuestObjectives.SetTalk(.EndNpc.NpcIndex, False)
