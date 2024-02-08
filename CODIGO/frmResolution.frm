@@ -14,27 +14,27 @@ Begin VB.Form frmResolution
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7688
-   ScaleMode       =   0  'User
-   ScaleWidth      =   6840
+   ScaleHeight     =   123
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   456
    StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgCheck 
-      Height          =   195
-      Left            =   320
-      Top             =   1380
-      Width           =   195
+      Height          =   210
+      Left            =   315
+      Top             =   1260
+      Width           =   225
    End
    Begin VB.Image imgNo 
-      Height          =   330
-      Left            =   5520
-      Top             =   1200
-      Width           =   1035
+      Height          =   540
+      Left            =   2040
+      Top             =   1080
+      Width           =   1200
    End
    Begin VB.Image imgYes 
-      Height          =   330
-      Left            =   4320
-      Top             =   1200
-      Width           =   1035
+      Height          =   540
+      Left            =   3600
+      Top             =   1080
+      Width           =   1200
    End
 End
 Attribute VB_Name = "frmResolution"
@@ -44,10 +44,14 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
+Private clsFormulario As clsFormMovementManager
+
 Private cBotonSi As clsGraphicalButton
 Private cBotonNo As clsGraphicalButton
 Private cBotonCheck As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
+
+
 Private checked As Boolean
 Private imgTemp As Picture
 
@@ -59,6 +63,9 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaResolucion.jpg")
     checked = False
 On Error GoTo ErrHandler
+
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
   
     Call LoadButtons
     
@@ -82,25 +89,29 @@ On Error GoTo ErrHandler
     Set cBotonCheck = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonSi.Initialize(imgYes, GrhPath & "BotonResolucionSi.jpg", _
-                                        GrhPath & "BotonResolucionSiRollover.jpg", _
-                                        GrhPath & "BotonResolucionSiClick.jpg", Me)
+    Call cBotonSi.Initialize(imgYes, GrhPath & "BotonSi.jpg", _
+                                        GrhPath & "BotonSi.jpg", _
+                                        GrhPath & "BotonSi.jpg", Me)
                                         
-    Call cBotonNo.Initialize(imgNo, GrhPath & "BotonResolucionNo.jpg", _
-                                        GrhPath & "BotonResolucionNoRollover.jpg", _
-                                        GrhPath & "BotonResolucionNoClick.jpg", Me)
+    Call cBotonNo.Initialize(imgNo, GrhPath & "BotonNo.jpg", _
+                                        GrhPath & "BotonNo.jpg", _
+                                        GrhPath & "BotonNo.jpg", Me)
                                         
     Call cBotonSi.SoundEnabled(False)
     Call cBotonNo.SoundEnabled(False)
     Call cBotonCheck.SoundEnabled(False)
     Call LastButtonPressed.SoundEnabled(False)
                                                                
-    Set imgTemp = LoadPicture(GrhPath & "BotonCheckbox.jpg")
+    Set imgTemp = LoadPicture(GrhPath & "CheckEnabled.jpg")
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmResolution.frm")
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
 End Sub
 
 Private Sub imgCheck_Click()

@@ -77,6 +77,7 @@ Begin VB.Form frmCargando
    Begin VB.Label lblStatus 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "..."
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   12

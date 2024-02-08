@@ -1274,11 +1274,6 @@ ErrHandler:
 End Sub
 
 Private Sub LoadInitialConfig()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 15/03/2011
-'15/03/2011: ZaMa - Initialize classes lazy way.
-'***************************************************
 On Error GoTo ErrHandler
   
     frmCargando.Show
@@ -1301,7 +1296,8 @@ On Error GoTo ErrHandler
     Call LoadClientSetup
     
     If GameConfig.Extras.bAskForResolutionChange Then
-        frmResolution.Show vbModal
+        Load frmResolution
+        frmResolution.Show vbModal, frmCargando
         
         Call SaveGameConfig
     End If
