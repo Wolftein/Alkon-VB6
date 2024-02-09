@@ -23,7 +23,7 @@ steps:
       rootFolderOrFile: '$(Build.SourcesDirectory)'
       includeRootFolder: true
       archiveType: 'zip'
-      archiveFile: '$(Build.ArtifactStagingDirectory)/output/$(SrcOutputArtifactName)'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/output_src/$(SrcOutputArtifactName)'
       replaceExistingArchive: true
 
   - task: DownloadBuildArtifacts@1
@@ -119,4 +119,12 @@ steps:
     inputs:
       PathtoPublish: '$(Build.ArtifactStagingDirectory)/output/'
       ArtifactName: '$(OutputArtifactName)'
+      publishLocation: 'Container'
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publishing Src Artifacts'
+    #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/output_src/'
+      ArtifactName: '$(SrcOutputArtifactName)'
       publishLocation: 'Container'
