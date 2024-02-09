@@ -3843,7 +3843,7 @@ Private Sub HandleSetInvisible()
 '***************************************************
 
     Dim CharIndex As Integer
-    
+
     CharIndex = Reader.ReadInt16()
     
 #If EnableSecurity Then
@@ -3854,8 +3854,9 @@ Private Sub HandleSetInvisible()
     End If
 #Else
     charlist(CharIndex).invisible = Reader.ReadBool()
-    charlist(CharIndex).UseInvisibilityAlpha = Reader.ReadBool()
 #End If
+
+    charlist(CharIndex).UseInvisibilityAlpha = Reader.ReadBool()
 
 End Sub
 
