@@ -30,7 +30,7 @@ Attribute VB_Name = "TCP"
 Option Explicit
 
 Public Server As Network.Server
-Private ConnectionUserIndex() As Integer
+Public ConnectionUserIndex() As Integer
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
