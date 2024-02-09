@@ -12,8 +12,20 @@ pool: Default
 variables:
 - name: OutputArtifactName
   value: ao-client-vb6_$(Build.SourceBranchName).zip
+- name: SrcOutputArtifactName
+  value: ao-client-vb6_$(Build.SourceBranchName)_src.zip
 
 steps:
+
+  - task: ArchiveFiles@2
+    displayName: 'Compressing Source Folder'
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)'
+      includeRootFolder: true
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/output/$(SrcOutputArtifactName)'
+      replaceExistingArchive: true
+
   - task: DownloadBuildArtifacts@1
     inputs:
       buildType: 'specific'
@@ -102,6 +114,7 @@ steps:
       replaceExistingArchive: true
       
   - task: PublishBuildArtifacts@1
+    displayName: 'Publishing Artifacts'
     #condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
       PathtoPublish: '$(Build.ArtifactStagingDirectory)/output/'
