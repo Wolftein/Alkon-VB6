@@ -1198,11 +1198,11 @@ Public Sub StartGame()
     
 
 #If Testeo <> 1 Then
-    Dim PresPath As String
-    PresPath = DirGraficos & "Presentacion" & RandomNumber(1, 4) & ".jpg"
+    'Dim PresPath As String
+    'PresPath = DirGraficos & "Presentacion" & RandomNumber(1, 4) & ".jpg"
     
-    frmPres.Picture = LoadPicture(PresPath)
-    frmPres.Show vbModal    'Es modal, así que se detiene la ejecución de Main hasta que se desaparece
+    'frmPres.Picture = LoadPicture(PresPath)
+    'frmPres.Show vbModal    'Es modal, así que se detiene la ejecución de Main hasta que se desaparece
 #End If
 
     

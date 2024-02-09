@@ -1925,7 +1925,7 @@ Private Sub Form_Unload(Cancel As Integer)
 On Error GoTo ErrHandler
   
 #If Testeo = 0 Then
-    modMusicHook.DelMusicHook
+    'modMusicHook.DelMusicHook
 #End If
       
     Dim cs As Integer
