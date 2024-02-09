@@ -22,7 +22,7 @@ Public Type INFOHEADER
     lngFileSizeUncompressed As Long 'How big is the file compressed
     
 #If EnableSecurity Then
-    lngCheckSum As Long
+    'lngCheckSum As Long
 #End If
 End Type
 
