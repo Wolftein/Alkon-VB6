@@ -1257,6 +1257,7 @@ Public Sub StartGame()
         Call CheckSecurity
 #End If
 
+        Call Aurora_Graphics.Flush
         ' If there is anything to be sent, we send it and poll all network events
         Call modNetwork.Flush
         Call modNetwork.Poll

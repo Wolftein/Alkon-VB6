@@ -1506,16 +1506,16 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
 
     Set CurrentUIDeviceCamera = New Graphic_Camera
     
-    Set Aurora_Audio = Kernel.GetAudioService
-    Set Aurora_Content = Kernel.GetContentService
-    Set Aurora_Graphics = Kernel.GetGraphicService
+    Set Aurora_Audio = Kernel.Audio
+    Set Aurora_Content = Kernel.Content
+    Set Aurora_Graphics = Kernel.Graphics
 
     ' Initialize Content Manager
     Aurora_Content.AddLocator "Textures", New clsContentLocatorPacked
     Aurora_Content.AddSystemLocator "Resources", App.path & "/" 'TODO: Nightw: Change "/" for "/Resources/" and move the resources inside this folder
         
     ' Initialize Renderer
-    Set Aurora_Renderer = Kernel.GetGraphicRenderer()
+    Set Aurora_Renderer = Kernel.Renderer
 
     ' Initialize Techniques
     Set g_Technique_1 = Aurora_Content.Load("Resources://Resources/Pipeline/Sprite.effect", eResourceTypePipeline)
