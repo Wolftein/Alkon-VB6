@@ -232,7 +232,7 @@ On Error GoTo ErrHandler
             End If
             
              If GuildHasQuest(.Guild.GuildIndex) Then
-                Call GuildQuestUpdateStatus(.guild.GuildIndex, UserIndex, 1, eQuestRequirement.NpcKill, MiNPC.Numero, 1)
+                Call modQuestSystem.GuildQuestUpdateStatus(.Guild.GuildIndex, UserIndex, 1, eQuestRequirement.NpcKill, MiNPC.Numero, 1)
             End If
             
         End With

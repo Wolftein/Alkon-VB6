@@ -1675,7 +1675,7 @@ On Error GoTo ErrHandler:
         
         ' Update guild quest status
         If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
-            Call GuildQuestUpdateStatus(UserList(AttackerIndex).guild.GuildIndex, AttackerIndex, VictimIndex, eQuestRequirement.UserKill, 1, 1)
+            Call modQuestSystem.GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, VictimIndex, eQuestRequirement.UserKill, 1, 1)
         End If
         
     End With
