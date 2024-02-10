@@ -857,7 +857,7 @@ On Error GoTo ErrHandler
     If Not Loading Then _
         Call Engine_Audio.PlayInterface(SND_CLICK)
         
-    Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://manual.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
@@ -885,7 +885,7 @@ On Error GoTo ErrHandler
     If Not Loading Then _
         Call Engine_Audio.PlayInterface(SND_CLICK)
     
-    Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://www.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
