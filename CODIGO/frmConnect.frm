@@ -335,10 +335,10 @@ On Error GoTo ErrHandler
     
     version.Caption = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     
-    ServerEndpointString = Replace(ServersLst(1).Ip, ".comunidadargentum.com", "", 1, 10, vbTextCompare)
-    ServerEndpointString = Replace(ServerEndpointString, ".alkononline.com.ar", "", 1, 10, vbTextCompare)
+    'ServerEndpointString = Replace(ServersLst(1).Ip, ".comunidadargentum.com", "", 1, 10, vbTextCompare)
+    'ServerEndpointString = Replace(ServerEndpointString, ".alkononline.com.ar", "", 1, 10, vbTextCompare)
     
-    version = version & " - " & ServerEndpointString
+    'version = version & " - " & ServerEndpointString
     
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaConectar.jpg")
