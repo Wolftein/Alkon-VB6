@@ -23,7 +23,7 @@ Attribute VB_Name = "modGuild_Functions"
 Option Explicit
 
 Public Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
-Private Const INVITATION_MAX_COUNT = 200
+Public Const INVITATION_MAX_COUNT = 200
 Private Const INVITATION_DEFAULT_LIFE_TIME_IN_MINUTES = 10
 Sub LoadGuildConfiguration()
 

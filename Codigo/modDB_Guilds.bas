@@ -151,8 +151,12 @@ On Error GoTo ErrHandler
             'quest status
             Set Rs = Rs.NextRecordset()
             Call LoadGuildQuestStatus(GuildIndex, Rs)
-    
+            
+            
+            ReDim .Invitations(modGuild_Functions.INVITATION_MAX_COUNT)
         End If
+        
+        
     End With
 
   Exit Sub
