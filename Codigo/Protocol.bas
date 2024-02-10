@@ -1556,6 +1556,7 @@ With UserList(UserIndex)
     If .Hogar <= 0 Then
         Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "No tienes ningún hogar guardado. Habla con un Gobernador para guardar tu hogar.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
     End If
     
     If .flags.DueloIndex > 0 Then
