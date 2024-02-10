@@ -29,7 +29,7 @@ Option Explicit
 
 ''
 'cantidad maxima de parties en el servidor
-Public Const MAX_PARTIES As Integer = 300
+Public Const MAX_PARTIES As Integer = 600
 
 ''
 'Si esto esta en True, la exp sale por cada golpe que le da
@@ -106,12 +106,20 @@ On Error GoTo ErrHandler
     'staff members aren't allowed to party anyone.
         Call WriteConsoleMsg(UserIndex, "¡Los miembros del staff no pueden crear partys!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         PuedeCrearParty = False
+        Exit Function
     'ElseIf CInt(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma)) * UserList(UserIndex).Stats.UserSkills(eSkill.Liderazgo) < 100 Then
     '    Call WriteConsoleMsg(UserIndex, "Tu carisma no es suficiente para liderar una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     '    PuedeCrearParty = False
     ElseIf UserList(UserIndex).flags.Muerto = 1 Then
         Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY)
         PuedeCrearParty = False
+        Exit Function
+    End If
+    
+    If UserList(UserIndex).Stats.ELV < ConstantesBalance.MinCrearPartyLevel Then
+        Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para crear o ingresar a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        PuedeCrearParty = False
+        Exit Function
     End If
   
   Exit Function
@@ -132,6 +140,12 @@ On Error GoTo ErrHandler
 Dim tInt As Integer
 
 With UserList(UserIndex)
+
+    If UserList(UserIndex).Stats.ELV < ConstantesBalance.MinCrearPartyLevel Then
+        Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para crear o ingresar a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        Exit Sub
+    End If
+
     If .PartyIndex = 0 Then
         If .flags.Muerto = 0 Then
             tInt = mdParty.NextParty

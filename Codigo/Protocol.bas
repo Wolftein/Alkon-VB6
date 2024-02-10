@@ -3504,7 +3504,7 @@ On Error GoTo ErrHandler
             
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
@@ -3605,7 +3605,7 @@ On Error GoTo ErrHandler
         
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
@@ -4691,7 +4691,7 @@ On Error GoTo ErrHandler
             'Does the NPC want to trade??
             If Npclist(.flags.TargetNpc).Comercia = 0 Then
                 If LenB(Npclist(.flags.TargetNpc).Desc) <> 0 Then
-                    Call WriteChatOverHead(UserIndex, "No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                    Call WriteChatOverHead(UserIndex, "No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 End If
                 
                 Exit Sub
@@ -4894,7 +4894,7 @@ On Error GoTo ErrHandler
         
         If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
             If .Faccion.ArmadaReal = 0 Then
-                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -4902,13 +4902,13 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales más y te daré una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales más y te daré una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             Else
                 Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, y ya has matado los suficientes como para merecerte una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             End If
         Else
             If .Faccion.FuerzasCaos = 0 Then
-                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -4916,9 +4916,9 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos más y te daré una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos más y te daré una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             Else
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que estás en condiciones de merecer una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que estás en condiciones de merecer una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             End If
         End If
     End With
@@ -4960,13 +4960,13 @@ On Error GoTo ErrHandler
         
         If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
              If .Faccion.ArmadaReal = 0 Then
-                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaArmadaReal(UserIndex)
         Else
              If .Faccion.FuerzasCaos = 0 Then
-                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaCaos(UserIndex)
@@ -5467,16 +5467,16 @@ On Error GoTo ErrHandler
             
             ' Normal npcs don't speak
             If TargetNpcType <> eNPCType.Comun And TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
-                Call WriteChatOverHead(UserIndex, "No tengo ningún interés en apostar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "No tengo ningún interés en apostar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             End If
             
         ' Validate amount
         ElseIf Amount < 1 Then
-            Call WriteChatOverHead(UserIndex, "El mínimo de apuesta es 1 moneda.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El mínimo de apuesta es 1 moneda.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         
         ' Validate amount
         ElseIf Amount > 5000 Then
-            Call WriteChatOverHead(UserIndex, "El máximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El máximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         
         ' Validate user gold
         ElseIf .Stats.GLD < Amount Then
@@ -5485,7 +5485,7 @@ On Error GoTo ErrHandler
         Else
             If RandomNumber(1, 100) <= 47 Then
                 .Stats.GLD = .Stats.GLD + Amount
-                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 
                 Apuestas.Perdidas = Apuestas.Perdidas + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Perdidas", CStr(Apuestas.Perdidas))
@@ -5581,7 +5581,7 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.Banco Then
              .Stats.Banco = .Stats.Banco - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
@@ -5747,12 +5747,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             .Stats.Banco = .Stats.Banco + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -10163,7 +10163,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10241,7 +10241,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -11938,7 +11938,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -17815,7 +17815,7 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= BovedaCuenta(.flags.AccountBank).Oro Then
              BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
@@ -17869,12 +17869,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateAccBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -19762,20 +19762,24 @@ On Error GoTo ErrHandler
         Dim razon As String
         Dim PI As Integer
     
-        PI = UserList(UserIndex).PartyIndex
-        
         UserName = Reader.ReadString8()
         tUser = NameIndex(UserName)
-
-        rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
-        If UserName = "" And UserList(UserIndex).flags.TargetUser = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Debe seleccionar a alguien para invitar al grupo.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        If UserList(UserIndex).Stats.ELV < ConstantesBalance.MinCrearPartyLevel Then
+            Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para crear o ingresar a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Sub
         End If
         
-        If tUser = 0 And UserList(UserIndex).flags.TargetUser = 0 Then
-            Call WriteConsoleMsg(UserIndex, UserName & " no se encuentra conectado.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        PI = UserList(UserIndex).PartyIndex
+        rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
+        
+        If UserList(UserIndex).flags.Muerto Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If UserName = "" And UserList(UserIndex).flags.TargetUser = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Debe seleccionar a alguien para invitar al grupo.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Sub
         End If
         
@@ -19783,13 +19787,13 @@ On Error GoTo ErrHandler
             tUser = UserList(UserIndex).flags.TargetUser
         End If
         
-        If (UserList(tUser).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu grupo a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
+        If tUser <= 0 Then
+            Call WriteConsoleMsg(UserIndex, UserName & " no se encuentra conectado.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Sub
         End If
         
-        If UserList(UserIndex).flags.Muerto Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        If (UserList(tUser).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu grupo a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
