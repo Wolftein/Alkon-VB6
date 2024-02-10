@@ -1553,6 +1553,11 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
+    If .Hogar <= 0 Then
+        Call EndTravel(UserIndex, False)
+        Call WriteConsoleMsg(UserIndex, "No tienes ningún hogar guardado. Habla con un Gobernador para guardar tu hogar.", FontTypeNames.FONTTYPE_INFO)
+    End If
+    
     If .flags.DueloIndex > 0 Then
         Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "No puedes usar este comando durante un duelo.", FontTypeNames.FONTTYPE_INFO)
