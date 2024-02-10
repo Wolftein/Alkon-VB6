@@ -100,6 +100,8 @@ On Error GoTo ErrHandler
     Dim I As Byte
     Dim BossIndex As Byte
     
+    If NpcIndex <= 0 Then Exit Sub
+    
     BossIndex = GetBossIndexFromMap(Npclist(NpcIndex).Pos.Map)
     If BossIndex <= 0 Then Exit Sub
     
@@ -121,7 +123,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckBossSpawn del Módulo modBosses")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") para Npc: " & NpcIndex & " en Sub CheckBossSpawn del Módulo modBosses")
 End Sub
 
 Public Sub SpawnBoss(ByVal BossIndex As Integer)

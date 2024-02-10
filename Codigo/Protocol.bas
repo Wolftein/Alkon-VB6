@@ -19767,9 +19767,12 @@ On Error GoTo ErrHandler
         Dim rank As Integer
         Dim razon As String
         Dim PI As Integer
+        Dim CommandCaster As String
+        
     
         UserName = Reader.ReadString8()
         tUser = NameIndex(UserName)
+        CommandCaster = UserList(UserIndex).Name
         
         If UserList(UserIndex).Stats.ELV < ConstantesBalance.MinCrearPartyLevel Then
             Call WriteConsoleMsg(UserIndex, "Tu nivel es muy bajo para crear o ingresar a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
@@ -19834,7 +19837,7 @@ On Error GoTo ErrHandler
 
 ErrHandler:
 
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyInviteMember de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") por " & CommandCaster & " y target " & UserName & " en Sub HandlePartyInviteMember de Protocol.bas")
 End Sub
 
 Public Sub WritePartyInvitation(ByVal UserIndex As Integer, ByVal UserIndexRequest As Integer, ByVal UserNameRequest As String)

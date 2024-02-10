@@ -2364,14 +2364,10 @@ On Error GoTo ErrHandler
     If VictimUserIndex <> 0 Then
         Damage = Round(Damage * Classes(UserList(UserIndex).clase).ClassMods.StabDamageMultiplier, 0)
         
-        Call LogError("Damage before: " & Damage)
-        
         ' If the Attacker is facing the same direction as the enemy we can safely assume it is doing a backstab
         If UserList(UserIndex).Char.heading = UserList(VictimUserIndex).Char.heading Then
             Damage = Damage + Porcentaje(Damage, UserList(UserIndex).Masteries.Boosts.AddBackstabDamageBonusPerc)
         End If
-        
-        Call LogError("Damage After: " & Damage)
         
         With UserList(VictimUserIndex)
         

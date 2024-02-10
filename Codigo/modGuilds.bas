@@ -2404,7 +2404,7 @@ Public Function GetRoleIndexFromRoleId(ByVal GuildIndex, ByVal RoleId As Long) A
 End Function
 
 
-Public Function CanUseGuildNameByReservation(ByRef AccountEmail As String, ByRef GuildName As String)
+Public Function CanUseGuildNameByReservation(ByVal AccountEmail As String, ByVal GuildName As String)
     Dim I As Integer
     
     AccountEmail = UCase(Trim$(AccountEmail))

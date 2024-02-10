@@ -1469,7 +1469,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function OpenNPC de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") para Npc " & NpcNumber & " en mapa " & Map & " en Function OpenNPC de MODULO_NPCs.bas")
 End Function
 
 Public Sub DoFollow(ByVal NpcIndex As Integer, ByVal UserName As String)
