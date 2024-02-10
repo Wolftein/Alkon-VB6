@@ -2408,7 +2408,7 @@ Public Function CanUseGuildNameByReservation(ByRef AccountEmail As String, ByRef
     Dim I As Integer
     
     AccountEmail = UCase(Trim$(AccountEmail))
-    GuildName = UCase(Trim$(AccountEmail))
+    GuildName = UCase(Trim$(GuildName))
     
     For I = 1 To GuildConfiguration.ReservedNamesQty
         With GuildConfiguration.ReservedNames(I)
