@@ -67,7 +67,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     UserList(UserIndex).ConnIDValida = True
     UserList(UserIndex).Connection = Connection
     UserList(UserIndex).IP = GetStringIp(Address)
-    UserList(UserIndex).IPLong = GetLongIp(UserList(Connection).IP)
+    UserList(UserIndex).IPLong = Address
     UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
     
     ConnectionUserIndex(Connection) = UserIndex

@@ -242,8 +242,9 @@ Private Sub AddNewIpLimiteConexiones(ByVal IP As Long, ByVal Index As Long)
     'Debug.Print "agrega conexion a " & ip
     'Debug.Print "(Declaraciones.MaxUsers - Index) = " & (Declaraciones.MaxUsers - Index)
     '4) Corro todo el array para arriba
-    Call CopyMemory(MaxConTables(Index + 2), MaxConTables(Index), (MaxConTablesEntry - Index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
 On Error GoTo ErrHandler
+    Call CopyMemory(MaxConTables(Index + 2), MaxConTables(Index), (MaxConTablesEntry - Index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
+
   
     MaxConTables(Index) = IP
 
