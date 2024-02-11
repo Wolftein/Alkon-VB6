@@ -45,7 +45,7 @@ Private IpTables()      As Long 'USAMOS 2 LONGS: UNO DE LA IP, SEGUIDO DE UNO DE
 Private EntrysCounter   As Long
 Private MaxValue        As Long
 Private Multiplicado    As Long 'Cuantas veces multiplike el EntrysCounter para que me entren?
-Private Const IntervaloEntreConexiones As Long = 5000
+Private Const IntervaloEntreConexiones As Long = 3000
 
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 'Declaraciones para maximas conexiones por usuario
@@ -53,7 +53,7 @@ Private Const IntervaloEntreConexiones As Long = 5000
 Private MaxConTables()      As Long
 Private MaxConTablesEntry   As Long     'puntero a la ultima insertada
 
-Private Const LIMITECONEXIONESxIP As Long = 10
+Private Const LIMITECONEXIONESxIP As Long = 20
 
 Private Enum e_SecurityIpTabla
     IP_INTERVALOS = 1

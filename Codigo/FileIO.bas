@@ -2386,6 +2386,9 @@ On Error GoTo ErrHandler
     PuedeCrearPersonajes = Val(IniManager.GetValue("INIT", "PuedeCrearPersonajes"))
     ServerSoloGMs = Val(IniManager.GetValue("init", "ServerSoloGMs"))
     HappyHour = Val(IniManager.GetValue("init", "HappyHour"))
+
+    ServerConfiguration.IpTablesSecurityEnabled = GetBooleanOrDefault(IniManager.GetValue("INIT", "IpTablesSecurityEnabled"), True)
+    ServerConfiguration.IpTablesSecurityLogFailedEnabled = GetBooleanOrDefault(Val(IniManager.GetValue("INIT", "IpTablesSecurityEnabled")), False)
     
     lNumHappyDays = 0
     Dim lDay As Long
@@ -2394,9 +2397,7 @@ On Error GoTo ErrHandler
         HappyHourDays(lDay) = Val(IniManager.GetValue("init", "HappyDay" & lNumHappyDays))
     Next lDay
     
-    
     ServerConfiguration.UseExternalAccountValidation = Val(IniManager.GetValue("INIT", "UseExternalAccountValidation"))
-    
 
     ArmaduraImperial1 = Val(IniManager.GetValue("INIT", "ArmaduraImperial1"))
     ArmaduraImperial2 = Val(IniManager.GetValue("INIT", "ArmaduraImperial2"))
@@ -3414,3 +3415,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPassiveSkillsConfig de FileIO.bas")
 End Sub
 
+Public Function GetBooleanOrDefault(ByRef Value As String, ByVal DefaultValue As Boolean)
+    If Value = vbNullString Or Not IsNumeric(Value) Then
+        GetBooleanOrDefault = DefaultValue
+    Else
+        GetBooleanOrDefault = CBool(Value)
+    End If
+End Function

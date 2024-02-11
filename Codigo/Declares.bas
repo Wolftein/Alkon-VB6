@@ -3073,6 +3073,9 @@ Public Type tServerConfigurationType
     LogToDebuggerWindow As Boolean
     UseExternalAccountValidation As Boolean
     
+    IpTablesSecurityLogFailedEnabled As Boolean
+    IpTablesSecurityEnabled As Boolean
+        
     Intervals As tServerIntervals
     
     PassiveSkills() As tPassiveSkillsConfiguration

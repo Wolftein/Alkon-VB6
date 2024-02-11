@@ -33,14 +33,21 @@ Public Server As Network.Server
 Public ConnectionUserIndex() As Integer
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
-    If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
-        Call Server.Kick(Connection)
-        Exit Sub
-    End If
     
-    If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
-        Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
-        Exit Sub
+    If ServerConfiguration.IpTablesSecurityEnabled Then
+        If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
+            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IpSecurityAceptarNuevaConexion - " & Address)
+            
+            Call Server.Kick(Connection)
+            Exit Sub
+        End If
+        
+        If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
+            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IPSecuritySuperaLimiteConexiones - " & Address)
+            
+            Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
+            Exit Sub
+        End If
     End If
     
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -106,7 +113,9 @@ On Error GoTo ErrHandler
         Call CloseSocket(UserIndex)
     End If
 
-    Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+    If ServerConfiguration.IpTablesSecurityEnabled Then
+        Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+    End If
         
     UserList(UserIndex).ConnIDValida = False
     ConnectionUserIndex(Connection) = -1
