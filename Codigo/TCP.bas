@@ -70,7 +70,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     'Busca si esta banneada la ip
     For I = 1 To BanIps.Count
         If BanIps.Item(I) = UserList(UserIndex).IP Then
-            Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+            'Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
             Call DisconnectWithMessage(UserIndex, "Su IP se encuentra bloqueada en este servidor.")
             Exit Sub
         End If
@@ -98,7 +98,7 @@ On Error GoTo ErrHandler
     If UserIndex = -1 Then
         Exit Sub
     End If
-    
+        
     If UserList(UserIndex).flags.UserLogged Then
         Call CloseSocketSL(UserIndex)
         Call Cerrar_Usuario(UserIndex)
@@ -106,12 +106,14 @@ On Error GoTo ErrHandler
         Call CloseSocket(UserIndex)
     End If
 
+    Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+        
     UserList(UserIndex).ConnIDValida = False
     ConnectionUserIndex(Connection) = -1
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnClose de cSession.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnServerClose de cSession.cls")
 End Sub
 
 Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
@@ -607,7 +609,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 
 On Error GoTo ErrHandler
     With UserList(UserIndex)
-        Call SecurityIp.IpRestarConexion(.IPLong)
+        'Call SecurityIp.IpRestarConexion(.IPLong)
          
         If .ConnIDValida Then
             Call CloseSocketSL(UserIndex)
