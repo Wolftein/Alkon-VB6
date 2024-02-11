@@ -1381,9 +1381,10 @@ On Error GoTo ErrorHandler
             Call RefreshCharStatus(UserIndex, False)
         End If
         
-        '<<<< Paralisis >>>>
-        If .flags.Paralizado = 1 Then
+        '<<<< Paralisis & Inmo >>>>
+        If .flags.Paralizado = 1 Or .flags.Inmovilizado Then
             .flags.Paralizado = 0
+            .flags.Inmovilizado = 0
             .flags.Putrefaccion = 0
             .flags.Petrificado = 0
             Call WriteParalizeOK(UserIndex)
