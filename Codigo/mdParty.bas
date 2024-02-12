@@ -498,26 +498,30 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If .PartyIndex = 0 Then
-            If Not Parties(PI).PuedeEntrar(NewMember, Reason, ReasonNewMember) Then
-                Call WriteConsoleMsg(leader, Reason, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                Call WriteConsoleMsg(NewMember, ReasonNewMember, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                Exit Sub
-            End If
+        If .PartyIndex > 0 Then
+            Call SendData(SendTarget.ToUser, NewMember, _
+                PrepareMessageConsoleMsg("Ya te encuentras en un grupo, retirate del grupo para poder ingresar a uno nuevo.", _
+                FontTypeNames.FONTTYPE_PARTY))
+            Exit Sub
         End If
-   
+        
+        If Not Parties(PI).PuedeEntrar(NewMember, Reason, ReasonNewMember) Then
+            Call WriteConsoleMsg(leader, Reason, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Call WriteConsoleMsg(NewMember, ReasonNewMember, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
         If Parties(PI).NuevoMiembro(NewMember) Then
             Call Parties(PI).MandarMensajeAConsola(UserList(leader).Name & _
                 " ha agregado a " & .Name & " al grupo.", "Servidor")
             .PartyIndex = PI
         Else
-            'no pudo entrar
-            'ACA UNO PUEDE CODIFICAR OTRO TIPO DE ERRORES...
-            Call SendData(SendTarget.ToAdmins, leader, _
-                PrepareMessageConsoleMsg(" Servidor> CATÁSTROFE EN PARTIES, NUEVOMIEMBRO DIO FALSE! :S ", _
+            Call SendData(SendTarget.ToUser, leader, _
+                PrepareMessageConsoleMsg("No se puede agregar a " & .Name & " al grupo porque el mismo se encuentra lleno.", _
                 FontTypeNames.FONTTYPE_PARTY))
         End If
 
+   
     End With
     
   
