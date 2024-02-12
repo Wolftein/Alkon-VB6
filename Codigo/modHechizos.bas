@@ -2029,6 +2029,7 @@ With Npclist(NpcIndex)
             .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloNPCParalizado, SpellIndex, TargetDistance))
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune al hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
         End If
     End If
     
