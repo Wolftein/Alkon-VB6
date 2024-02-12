@@ -442,7 +442,7 @@ On Error GoTo ErrHandler
     End If
     
     Call WriteInitCrafting(Val(txtCantItems.text))
-    Call WriteCraftItem(SelectedGroup, SelItem)
+    Call WriteCraftItem(SelectedGroup, ItemIndex)
 
     Call CerrarVentana
 
@@ -722,8 +722,6 @@ End Sub
 
 Private Sub picConstruir_Click()
     If cPicConstruir.IsEnabled Then
-                
-            
         Call ConstruirItem
     End If
 End Sub
