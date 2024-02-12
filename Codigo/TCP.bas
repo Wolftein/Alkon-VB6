@@ -31,13 +31,23 @@ Option Explicit
 
 Public Server As Network.Server
 Public ConnectionUserIndex() As Integer
+Public ConnectionIP() As Long
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
     
+    
     If ServerConfiguration.IpTablesSecurityEnabled Then
+    
+        If Connection >= UBound(ConnectionIP) Then
+             Call Server.Kick(Connection)
+             Call LogError("Max connections reached for address: " & Address)
+             Exit Sub
+        End If
+        
+        ConnectionIP(Connection) = Address
+        
         If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
             If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IpSecurityAceptarNuevaConexion - " & Address)
-            
             Call Server.Kick(Connection)
             Exit Sub
         End If
@@ -55,6 +65,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     '   BIENVENIDO AL SERVIDOR!!!!!!!!
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+    
     
     Dim UserIndex As Integer
     UserIndex = NextOpenUser
@@ -102,22 +113,22 @@ On Error GoTo ErrHandler
     UserIndex = ConnectionUserIndex(Connection)
     
     'Rejected on accept
-    If UserIndex = -1 Then
-        Exit Sub
-    End If
+    If UserIndex <> -1 Then
         
-    If UserList(UserIndex).flags.UserLogged Then
-        Call CloseSocketSL(UserIndex)
-        Call Cerrar_Usuario(UserIndex)
-    Else
-        Call CloseSocket(UserIndex)
+        If UserList(UserIndex).flags.UserLogged Then
+            Call CloseSocketSL(UserIndex)
+            Call Cerrar_Usuario(UserIndex)
+        Else
+            Call CloseSocket(UserIndex)
+        End If
+        
+        UserList(UserIndex).ConnIDValida = False
     End If
 
     If ServerConfiguration.IpTablesSecurityEnabled Then
-        Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
+        Call SecurityIp.IpRestarConexion(ConnectionIP(Connection))
     End If
         
-    UserList(UserIndex).ConnIDValida = False
     ConnectionUserIndex(Connection) = -1
   Exit Sub
   
@@ -151,14 +162,15 @@ Public Sub Listen(ByVal Address As String, ByVal Service As String)
     Dim UserIndex As Integer
     
     ReDim ConnectionUserIndex(1 To MaxUsers)
+    ReDim ConnectionIP(1 To MaxUsers + 1)
     
     For UserIndex = 1 To MaxUsers
         ConnectionUserIndex(UserIndex) = -1
     Next
     
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
-    
-    Server.Listen MaxUsers, Address, Service
+    'We need to listen MaxUser + 1 to allow one extra slot to be used when someone tries to connect, so we can send them a reject message.
+    Server.Listen MaxUsers + 1, Address, Service
 End Sub
 
 Public Sub Disconnect()

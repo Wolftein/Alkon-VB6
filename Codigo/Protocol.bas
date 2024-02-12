@@ -8417,9 +8417,11 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
 
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
+        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster Or PlayerType.ChaosCouncil Or PlayerType.SemiDios Or PlayerType.RoyalCouncil) Then Exit Sub
         
         Call LimpiarMundo
+        
+        Call SecurityIp.IpTableSecurityCleanIpCount
     End With
   
   Exit Sub

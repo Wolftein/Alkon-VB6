@@ -90,7 +90,27 @@ End Sub
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-Public Sub IpSecurityMantenimientoLista()
+Public Sub IpTableSecurityCleanIpCount()
+'*************************************************  *************
+'Author: Lucio N. Tourrilhes (DuNga)
+'Last Modify Date: Unknow
+'
+'*************************************************  *************
+    'Las borro todas cada 1 hora, asi se "renuevan"
+On Error GoTo ErrHandler
+  
+    ReDim MaxConTables(Declaraciones.MaxUsers * 2 - 1) As Long
+    MaxConTablesEntry = 0
+
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IpTableSecurityCleanIpCount de SecurityIp.bas")
+End Sub
+
+
+Public Sub IpTableSecurityCleanIpTime()
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -107,7 +127,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IpSecurityMantenimientoLista de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IpTableSecurityCleanIpTime de SecurityIp.bas")
 End Sub
 
 Public Function IpSecurityAceptarNuevaConexion(ByVal IP As Long) As Boolean
