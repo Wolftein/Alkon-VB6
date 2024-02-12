@@ -389,7 +389,7 @@ On Error Resume Next
     Call LoadBossData
     
     OUTDATED_VERSION = "Esta versión del juego es obsoleta, la versión correcta es la " & _
-                       ULTIMAVERSION & ". La misma se encuentra disponible en www.comunidadargentum.com."
+                       ULTIMAVERSION & ". La misma se encuentra disponible en www.alkononline.com.ar"
     
     ' Map Sounds
     Set SonidosMapas = New SoundMapInfo

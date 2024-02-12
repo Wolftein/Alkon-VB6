@@ -887,7 +887,7 @@ With UserList(UserIndex)
     If PunishmentDesc <> vbNullString Then
         Call DisconnectWithMessage(UserIndex, _
             "Se te ha prohibido la entrada a Argentum Online hasta el " & PunishmentEndDate & " debido a tu mal comportamiento. " & _
-            "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
+            "Puedes consultar el reglamento y el sistema de soporte desde www.alkononline.com.ar" & _
             vbNewLine & vbNewLine & "Motivo: " & PunishmentDesc & "." & vbNewLine & "Sanción aplicada por: " & PunisherName & ".")
         Exit Function
     End If

@@ -16708,7 +16708,7 @@ On Error GoTo ErrHandler
         
         If MD5ClientesActivado Then
             If Not MD5ok(clientMD5) Then
-                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
+                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.alkononline.com.ar")
                 isValidData = False
             End If
         End If

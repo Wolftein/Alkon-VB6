@@ -617,7 +617,9 @@ On Error GoTo ErrHandler
             'Ponemos el flag de ban a 1
             UserList(bannedUserIndex).flags.Ban = 1
             
+            If GuildIndex > 0 Then
             Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
+            End If
             
             If (UserList(bannedUserIndex).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
                 .flags.Ban = 1
