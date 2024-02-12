@@ -214,7 +214,7 @@ On Error GoTo ErrHandler
         Set d = Nothing
     Next trashId
     
-    Call SecurityIp.IpSecurityMantenimientoLista
+    Call SecurityIp.IpTableSecurityCleanIpTime
     
     Exit Sub
 
