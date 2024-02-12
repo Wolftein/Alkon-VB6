@@ -1231,4 +1231,5 @@ Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (
 Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
 
+Public Const MAP_URL As String = "https://manual.alkononline.com.ar/index.php?title=El_mundo"
 

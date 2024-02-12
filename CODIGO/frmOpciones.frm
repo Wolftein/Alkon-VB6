@@ -665,8 +665,6 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub ImgAcceptButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
 
     Set CurrentFrame = Nothing
     
@@ -716,9 +714,6 @@ End Sub
 
 Private Sub imgCheckAskForResolutionChange_Click()
 On Error GoTo ErrHandler
-
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bAskForResolutionChange = Not GameConfig.Extras.bAskForResolutionChange
        
@@ -731,8 +726,6 @@ ErrHandler:
 End Sub
 
 Private Sub imgCheckEnableInterfaceSound_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bInterfaceEnabled = Not GameConfig.Sounds.bInterfaceEnabled
     
@@ -745,8 +738,6 @@ Private Sub imgCheckEnableInterfaceSound_Click()
 End Sub
 
 Private Sub imgCheckEnableEffectSound_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
     
@@ -759,8 +750,6 @@ Private Sub imgCheckEnableEffectSound_Click()
 End Sub
 
 Private Sub imgCheckEnableMasterSound_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
 
     GameConfig.Sounds.bMasterSoundEnabled = Not GameConfig.Sounds.bMasterSoundEnabled
     
@@ -773,8 +762,6 @@ Private Sub imgCheckEnableMasterSound_Click()
 End Sub
 
 Private Sub imgCheckEnableMusic_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
     
@@ -787,8 +774,6 @@ Private Sub imgCheckEnableMusic_Click()
 End Sub
 
 Private Sub imgCheckShowFPS_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bShowFPS = Not GameConfig.Extras.bShowFPS
     
@@ -796,16 +781,12 @@ Private Sub imgCheckShowFPS_Click()
 End Sub
 
 Private Sub imgCheckShowGuildNews_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
     GameConfig.Guilds.bShowGuildNews = Not GameConfig.Guilds.bShowGuildNews
     
     Call DrawCheck(imgCheckShowGuildNews, GameConfig.Guilds.bShowGuildNews)
 End Sub
 
 Private Sub imgCheckShowLatency_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Extras.bShowLatency = Not GameConfig.Extras.bShowLatency
     
@@ -813,15 +794,11 @@ Private Sub imgCheckShowLatency_Click()
 End Sub
 
 Private Sub imgConsoleButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmConfigMsg.Show(vbModeless, Me)
 End Sub
 
 Private Sub imgDialogsButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmDialogos.Show(vbModeless, Me)
 End Sub
@@ -841,9 +818,7 @@ Private Sub imgInterfaceButton_Click()
 End Sub
 
 Private Sub imgKeysButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
-        
+
     Call frmCustomKeys.Show(vbModeless, Me)
 End Sub
 
@@ -854,9 +829,6 @@ End Sub
 Private Sub imgManualLinkButton_Click()
 On Error GoTo ErrHandler
   
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
-        
     Call ShellExecute(0, "Open", "https://manual.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
@@ -866,25 +838,18 @@ ErrHandler:
 End Sub
 
 Private Sub imgMapButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
-        
-    Call frmMapa.Show
+
+    Call ShellExecute(0, "Open", MAP_URL, "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgMessagesButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
-        
+ 
     Call frmMessageTxt.Show(vbModeless, Me)
 End Sub
 
 Private Sub imgSupportLinkButton_Click()
 On Error GoTo ErrHandler
   
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
-    
     Call ShellExecute(0, "Open", "https://www.alkononline.com.ar", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
@@ -894,8 +859,6 @@ ErrHandler:
 End Sub
 
 Private Sub imgTutorialButton_Click()
-    If Not Loading Then _
-        Call Engine_Audio.PlayInterface(SND_CLICK)
         
     Call frmTutorial.Show(vbModeless, Me)
 End Sub
@@ -905,7 +868,6 @@ On Error GoTo ErrHandler
 
     If Loading Then Exit Sub
     
-    Call Engine_Audio.PlayInterface(SND_CLICK)
     GameConfig.Graphics.bUseVerticalSync = Not GameConfig.Graphics.bUseVerticalSync
        
     Call DrawCheck(imgVerticalSync, GameConfig.Graphics.bUseVerticalSync)
@@ -921,7 +883,6 @@ On Error GoTo ErrHandler
 
     If Loading Then Exit Sub
     
-    Call Engine_Audio.PlayInterface(SND_CLICK)
     GameConfig.Graphics.bUseFullScreen = Not GameConfig.Graphics.bUseFullScreen
        
     Call DrawCheck(imgCheckFullScreen, GameConfig.Graphics.bUseFullScreen)
