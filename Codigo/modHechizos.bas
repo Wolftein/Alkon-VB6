@@ -3217,13 +3217,11 @@ End Sub
 
 
 Public Function GetSpellRequiredMana(ByVal SpellIndex As Integer, ByVal UserIndex As Integer) As Integer
-    
-    If Hechizos(SpellIndex).ManaRequiredIsPercentage Then
-        GetSpellRequiredMana = Porcentaje(UserList(UserIndex).Stats.MaxMan, Hechizos(SpellIndex).ManaRequerido)
-    Else
-        GetSpellRequiredMana = Hechizos(SpellIndex).ManaRequerido
-    End If
+
+    ' Some spells require a combination of fixe mana + a percentage of the max mana of the player.
+    GetSpellRequiredMana = Hechizos(SpellIndex).ManaRequerido + Porcentaje(UserList(UserIndex).Stats.MaxMan, Hechizos(SpellIndex).ManaRequeridoPerc)
        
+    ' Substract the mana reduction for the given spell based on the masteries aquired.
     GetSpellRequiredMana = GetSpellRequiredMana - Porcentaje(GetSpellRequiredMana, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
        
 End Function

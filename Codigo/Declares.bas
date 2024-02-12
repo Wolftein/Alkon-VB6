@@ -665,7 +665,8 @@ Public Type tHechizo
     
     MinSkill As Integer
     ManaRequerido As Integer
-    ManaRequiredIsPercentage As Boolean
+    ManaRequeridoPerc As Integer
+    
     RequireFullMana As Byte
 
     'Barrin 29/9/03

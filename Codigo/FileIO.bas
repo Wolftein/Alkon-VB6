@@ -524,10 +524,13 @@ On Error GoTo ErrHandler
             
             .MinSkill = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
             
-            TmpStr = Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido")
-            .ManaRequerido = Val(TmpStr)
-            .ManaRequiredIsPercentage = (InStr(1, TmpStr, "%") = Len(TmpStr))
-
+            If Hechizo = 38 Then
+                Debug.Print
+            End If
+            
+            .ManaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido"))
+            TmpStr = Leer.GetValue("Hechizo" & Hechizo, "ManaRequeridoPerc")
+            .ManaRequeridoPerc = Val(Replace(TmpStr, "%", ""))
             
             .RequireFullMana = Val(Leer.GetValue("Hechizo" & Hechizo, "RequiereManaCompleta"))
             

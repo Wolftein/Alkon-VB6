@@ -3255,7 +3255,8 @@ On Error GoTo ErrHandler
                                                & "Descripción:" & .Desc & vbCrLf _
                                                & "Skill requerido: " & .MinSkill & " de magia." & vbCrLf _
                                                & "Nivel mínimo: " & .MinLevel & "." & vbCrLf _
-                                               & "Maná necesario: " & .ManaRequerido & " " & IIf(.ManaRequiredIsPercentage, "%", "") & vbCrLf _
+                                               & "Maná necesario: " & .ManaRequerido & vbCrLf _
+                                               & "Maná necesario porcentual: " & .ManaRequeridoPerc & vbCrLf _
                                                & "Energía necesaria: " & .StaRequerido & vbCrLf _
                                                & "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%", FontTypeNames.FONTTYPE_INFO)
             End With
