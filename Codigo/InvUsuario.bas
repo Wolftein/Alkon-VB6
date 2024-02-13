@@ -1589,16 +1589,7 @@ On Error GoTo ErrHandler
                             Else
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
-                            
-                        'Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
-                            
-                            ' Lo tiene equipado?
-                        '    If .Invent.WeaponEqpObjIndex = ObjIndex Then
-                        '        Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Talar)
-                       '     Else
-                        '        Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
-                       '     End If
-                            
+                                            
                         Case ConstantesItems.PiqueteMinero, ConstantesItems.PiqueteMineroNW
                         
                             ' Lo tiene equipado?
@@ -1607,41 +1598,25 @@ On Error GoTo ErrHandler
                             Else
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
-                            
-                        Case ConstantesItems.MartilloHerrero, ConstantesItems.MartilloHerreroNW
+                                                     
+                        Case Else ' Every other tool should be using the same crafting system, based on how the tool and the professions are configured.
                         
-                            ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
-                                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Herreria)
-                            Else
+                            If .Invent.WeaponEqpObjIndex <> ObjIndex Then
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                                Exit Sub
                             End If
                             
-                        Case ConstantesItems.SerruchoCarpintero, ConstantesItems.SerruchoCarpinteroNW
+                            Dim ProfessionType As Byte
+                            ProfessionType = Obj.ProfessionType
                             
-                            ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
-                                Dim ProfessionType As Byte
-                                ProfessionType = Obj.ProfessionType
-                                
-                                If Obj.ProfessionType <= 0 Or Obj.ProfessionType > UBound(Professions) Then Exit Sub
-                                If Not Professions(Obj.ProfessionType).Enabled Then
-                                    Call WriteConsoleMsg(UserIndex, "La profesión se encuentra desactivada. Intenta denuevo más tarde.", FontTypeNames.FONTTYPE_INFO)
-                                    Exit Sub
-                                End If
-                                
-                                Call WriteCraftableRecipes(UserIndex, Obj.ProfessionType)
-                                Call WriteShowCraftForm(UserIndex)
-                            Else
-                                Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                            If Obj.ProfessionType <= 0 Or Obj.ProfessionType > UBound(Professions) Then Exit Sub
+                            If Not Professions(Obj.ProfessionType).Enabled Then
+                                Call WriteConsoleMsg(UserIndex, "La profesión se encuentra desactivada. Intenta denuevo más tarde.", FontTypeNames.FONTTYPE_INFO)
+                                Exit Sub
                             End If
                             
-                        Case Else ' Las herramientas no se pueden fundir
-                            If ObjData(ObjIndex).SkHerreria > 0 Then
-                                ' Nightw: Desactivado hasta nuevo aviso
-                                ' Solo objetos que pueda hacer el herrero
-                                'Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, FundirMetal) 'Call WriteWorkRequestTarget(UserIndex, FundirMetal)
-                            End If
+                            Call WriteCraftableRecipes(UserIndex, Obj.ProfessionType)
+                            Call WriteShowCraftForm(UserIndex)
                     End Select
                 End If
             
