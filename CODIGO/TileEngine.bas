@@ -1502,7 +1502,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
     Aurora_Configuration.WindowHeight = frmMain.picMain.ScaleHeight
     Aurora_Configuration.WindowTitle = "Argentum Online"
     Aurora_Configuration.LogFilename = App.path & "/LOGS/Aurora.log"
-    Call Kernel.Initialize(Aurora_Configuration)
+    Call Kernel.Initialize(eKernelModeClient, Aurora_Configuration)
 
     Set CurrentUIDeviceCamera = New Graphic_Camera
     
