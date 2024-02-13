@@ -1141,7 +1141,7 @@ Sub LoadProfessionCraftingFile(ByRef RecipeFilePath As String, ByRef Profession 
                 .Recipes(K).CraftingProbability = Val(IniRecipesReader.GetValue("OBJ" & K, "CraftingProbability"))
                 .Recipes(K).BlacksmithSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "BlacksmithSkillNeeded"))
                 .Recipes(K).CarpenterSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "CarpenterSkillNeeded"))
-                .Recipes(K).TailoringSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & K, "TailoringSkillNeeded"))
+                .Recipes(k).TailoringSkillNeeded = Val(IniRecipesReader.GetValue("OBJ" & k, "TailorSkillNeeded"))
                 .Recipes(k).ProduceAmount = Val(IniRecipesReader.GetValue("OBJ" & k, "ProduceAmount"))
                 
                 If .Recipes(k).ProduceAmount <= 0 Then .Recipes(k).ProduceAmount = 1

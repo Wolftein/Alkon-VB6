@@ -813,39 +813,10 @@ Public Type tSurpriseDrops
     Drop() As tSurpriseObj
 End Type
 
-' Crafting
-Public Type tCraftStation
-    RecipeIndex As Integer
-    CraftingProbability As Byte
-    BlacksmithSkillNeeded As Byte
-    CarpenterSkillNeeded As Byte
-End Type
-
 Public Type tCraftingItem
     ObjIndex As Integer
     Amount As Integer
 End Type
-
-Public Type tCraftingRecipes
-    ObjIndex As Integer
-    CraftItem() As tCraftingItem
-    
-    CraftingProbability As Integer
-    BlacksmithSkillNeeded As Integer
-    CarpenterSkillNeeded As Integer
-End Type
-
-Public Enum eCraftingStation
-    Herreria = 0
-    Carpinteria = 1
-End Enum
-
-Public Enum eCraftingSubStation
-    ArmasH = 0
-    ArmadurasH
-    ObjC
-    LastIndex
-End Enum
 
 Public Enum eCraftingStoreMaterialProvider
     StoreOwnerMaterials

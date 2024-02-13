@@ -3035,22 +3035,23 @@ On Error GoTo ErrHandler
                 
                 If Not EsGm(UserIndex) Then
                 
+                    Dim CanAttack As Boolean
+                    CanAttack = IntervaloPermiteAtacar(UserIndex, False)
+
                     'Check bow's interval
                     If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
-
-                    'Check Spell-Hit interval
-                    If Not IntervaloPermiteGolpeMagia(UserIndex) Then
-                        'Check Magic interval
-                        If Not IntervaloPermiteLanzarSpell(UserIndex, .flags.CastedSpellIndex) Then
+        
+                    If Not IntervaloPermiteLanzarSpell(UserIndex, .flags.CastedSpellIndex) Then
+                        ' If the user attacked previously, and the interval allows the casting of a spell
+                        If Not CanAttack And IntervaloPermiteGolpeMagia(UserIndex, False) Then
                             Exit Sub
                         End If
                     End If
-                    
                 End If
 
-                    Call LanzarHechizo(.flags.CastedSpellNumber, UserIndex) ', X, Y)
-                    .flags.CastedSpellNumber = 0
-                    .flags.CastedSpellIndex = 0
+                Call LanzarHechizo(.flags.CastedSpellNumber, UserIndex) ', X, Y)
+                .flags.CastedSpellNumber = 0
+                .flags.CastedSpellIndex = 0
                 
                 .Counters.TimerPuedeAtacar = GetTickCount
 
@@ -13515,7 +13516,8 @@ Public Sub WriteCraftableRecipes(ByVal UserIndex As Integer, ByVal Profession As
                 
                 For J = 1 To .CraftingRecipeGroups(I).RecipesQty
                     If BlacksmithSkills >= .CraftingRecipeGroups(I).Recipes(J).BlacksmithSkillNeeded And _
-                        CarpentrySkills >= .CraftingRecipeGroups(I).Recipes(J).CarpenterSkillNeeded Then
+                        CarpentrySkills >= .CraftingRecipeGroups(I).Recipes(J).CarpenterSkillNeeded And _
+                        TailoringSkills >= .CraftingRecipeGroups(I).Recipes(J).TailoringSkillNeeded Then
                         
                         ValidElementIndexesQty = ValidElementIndexesQty + 1
                         ValidElementIndexes(ValidElementIndexesQty) = J

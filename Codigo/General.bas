@@ -576,7 +576,7 @@ On Error Resume Next
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Sastreria) = "Sastrería"
+    SkillsNames(eSkill.Sastreria) = "Sastreria"
     
     ' Attributes
     ListaAtributos(eAtributos.Fuerza) = "Fuerza"

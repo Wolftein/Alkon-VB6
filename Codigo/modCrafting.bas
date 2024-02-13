@@ -46,13 +46,16 @@ On Error GoTo ErrHandler
         End If
         
         ' Validate skills
-        Dim SkillsHerreria As Byte, SkillsCarpinteria As Byte
+        Dim SkillsHerreria As Byte, SkillsCarpinteria As Byte, SkillsTailoring As Byte
     
         SkillsHerreria = GetSkills(UserIndex, eSkill.Herreria)
         SkillsCarpinteria = GetSkills(UserIndex, eSkill.Carpinteria)
+        SkillsTailoring = GetSkills(UserIndex, eSkill.Sastreria)
+        
         
         If SkillsHerreria < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).BlacksmithSkillNeeded Or _
-                SkillsCarpinteria < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).CarpenterSkillNeeded Then
+            SkillsCarpinteria < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).CarpenterSkillNeeded Or _
+            SkillsTailoring < .CraftingRecipeGroups(CraftingGroup).Recipes(RecipeIndex).TailoringSkillNeeded Then
             
             Call WriteConsoleMsg(UserIndex, "No posees los skills necesarios para construir este objeto.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
@@ -305,11 +308,16 @@ On Error GoTo ErrHandler:
             
             ' Validate if the worker has access to this recipe based on the skills
             If Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).BlacksmithSkillNeeded > GetSkills(UserIndex, eSkill.Herreria) Then
-                ValidationErrorMessage = "No tienes los suficientes puntos de herrería."
+                ValidationErrorMessage = "No tienes los suficientes puntos en herrería."
                 Exit For
             End If
             If Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).CarpenterSkillNeeded > GetSkills(UserIndex, eSkill.Carpinteria) Then
-                ValidationErrorMessage = "No tienes los suficientes puntos de carpintería."
+                ValidationErrorMessage = "No tienes los suficientes puntos en carpintería."
+                Exit For
+            End If
+            
+            If Professions(ProfessionType).CraftingRecipeGroups(RecipeGroup).Recipes(RecipeIndex).TailoringSkillNeeded > GetSkills(UserIndex, eSkill.Sastreria) Then
+                ValidationErrorMessage = "No tienes los suficientes puntos en sastrería."
                 Exit For
             End If
             
@@ -409,7 +417,8 @@ On Error GoTo ErrHandler:
         
         ' Check if the worker has the required skills to craft this recipe.
         If Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).BlacksmithSkillNeeded > GetSkills(WorkerIndex, eSkill.Herreria) Or _
-            Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).CarpenterSkillNeeded > GetSkills(WorkerIndex, eSkill.Carpinteria) Then
+            Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).CarpenterSkillNeeded > GetSkills(WorkerIndex, eSkill.Carpinteria) Or _
+            Professions(ProfessionType).CraftingRecipeGroups(CraftingGroup).Recipes(CraftingStoreItem.RecipeIndex).TailoringSkillNeeded > GetSkills(WorkerIndex, eSkill.Sastreria) Then
         
             Call WriteErrorMsg(UserIndex, UserList(WorkerIndex).Name & " no tiene los skills suficientes para construir este objeto.")
             Exit Sub
