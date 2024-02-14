@@ -891,28 +891,32 @@ On Error GoTo ErrHandler
             Loop
         End If
         
-        If Slot <= GetLimitOfGuildBankSlots(GuildIndex) Then 'Slot valido
-            'Mete el obj en el slot
-            If GuildList(GuildIndex).Bank(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS Then
-                
-                'Menor que MAX_INV_OBJS
-                GuildList(GuildIndex).Bank(Slot).IdObject = obji
-                GuildList(GuildIndex).Bank(Slot).Amount = GuildList(GuildIndex).Bank(Slot).Amount + Quantity
-                
-                Call QuitarUserInvItem(UserIndex, CByte(SlotIndex), Quantity)
-                
-                For I = 1 To GuildLastMemberOnline(GuildIndex)
-                    With GuildList(GuildIndex).OnlineMembers(I)
-                        If UserList(.MemberUserIndex).ID = .IdUser Then
-                            Call UpdateGuildBankInv(False, .MemberUserIndex, Slot, GuildIndex)
-                        End If
-                    End With
-                Next I
-                
-            Else
-                Call WriteConsoleMsg(UserIndex, "El banco no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        If Slot > GetLimitOfGuildBankSlots(GuildIndex) Then 'Slot valido
+            Call WriteConsoleMsg(UserIndex, "No tienes más espacio en el el banco de clan.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
+        
+        'Mete el obj en el slot
+        If GuildList(GuildIndex).Bank(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS Then
+            Call WriteConsoleMsg(UserIndex, "El banco de clan no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+            
+        'Menor que MAX_INV_OBJS
+        GuildList(GuildIndex).Bank(Slot).IdObject = obji
+        GuildList(GuildIndex).Bank(Slot).Amount = GuildList(GuildIndex).Bank(Slot).Amount + Quantity
+        
+        Call QuitarUserInvItem(UserIndex, CByte(SlotIndex), Quantity)
+        
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            With GuildList(GuildIndex).OnlineMembers(I)
+                If UserList(.MemberUserIndex).Id = .IdUser Then
+                    Call UpdateGuildBankInv(False, .MemberUserIndex, Slot, GuildIndex)
+                End If
+            End With
+        Next I
+                
+      
     End With
   
   Exit Sub

@@ -592,7 +592,7 @@ On Error GoTo ErrHandler
             Do Until .Object(Slot).ObjIndex = 0
                 Slot = Slot + 1
                 
-                If Slot > MAX_BANCOINVENTORY_SLOTS Then
+                If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
                     Call WriteConsoleMsg(UserIndex, "No tienes mas espacio en el banco!!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -600,20 +600,22 @@ On Error GoTo ErrHandler
 
         End If
         
-        If Slot <= MAX_BANCOINVENTORY_SLOTS Then 'Slot valido
-            'Mete el obj en el slot
-            If .Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS Then
-                
-                'Menor que MAX_INV_OBJS
-                .Object(Slot).ObjIndex = obji
-                .Object(Slot).Amount = .Object(Slot).Amount + Cantidad
-                
-                Call QuitarUserInvItem(UserIndex, CByte(ObjIndex), Cantidad)
-                Call UpdateAccBankInv(False, UserIndex, Slot)
-            Else
-                Call WriteConsoleMsg(UserIndex, "El banco no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
+            Call WriteConsoleMsg(UserIndex, "No tienes más espacio en el el banco de cuenta.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
+        
+        If .Object(Slot).Amount + Cantidad > MAX_INVENTORY_OBJS Then
+            Call WriteConsoleMsg(UserIndex, "El banco de cuenta no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+ 
+        .Object(Slot).ObjIndex = obji
+        .Object(Slot).Amount = .Object(Slot).Amount + Cantidad
+        
+        Call QuitarUserInvItem(UserIndex, CByte(ObjIndex), Cantidad)
+        Call UpdateAccBankInv(False, UserIndex, Slot)
+
     End With
   
   Exit Sub

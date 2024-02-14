@@ -290,18 +290,18 @@ On Error GoTo ErrHandler
             .BancoInvent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS
             Slot = Slot + 1
             
-            If Slot > MAX_BANCOINVENTORY_SLOTS Then
+            If Slot > MAX_INVENTORY_SLOTS Then
                 Exit Do
             End If
         Loop
         
         'Sino se fija por un slot vacio antes del slot devuelto
-        If Slot > MAX_BANCOINVENTORY_SLOTS Then
+        If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
             Slot = 1
             Do Until .BancoInvent.Object(Slot).ObjIndex = 0
                 Slot = Slot + 1
                 
-                If Slot > MAX_BANCOINVENTORY_SLOTS Then
+                If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
                     Call WriteConsoleMsg(UserIndex, "No tienes mas espacio en el banco!!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -310,20 +310,22 @@ On Error GoTo ErrHandler
             .BancoInvent.NroItems = .BancoInvent.NroItems + 1
         End If
         
-        If Slot <= MAX_BANCOINVENTORY_SLOTS Then 'Slot valido
-            'Mete el obj en el slot
-            If .BancoInvent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS Then
-                
-                'Menor que MAX_INV_OBJS
-                .BancoInvent.Object(Slot).ObjIndex = obji
-                .BancoInvent.Object(Slot).Amount = .BancoInvent.Object(Slot).Amount + Cantidad
-                
-                Call QuitarUserInvItem(UserIndex, CByte(ObjIndex), Cantidad)
-                Call UpdateBanUserInv(False, UserIndex, Slot)
-            Else
-                Call WriteConsoleMsg(UserIndex, "El banco no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
+            Call WriteConsoleMsg(UserIndex, "No tienes más espacio en el el banco.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
+        
+        If .BancoInvent.Object(Slot).Amount + Cantidad > MAX_INVENTORY_OBJS Then
+            Call WriteConsoleMsg(UserIndex, "El banco no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+                
+        .BancoInvent.Object(Slot).ObjIndex = obji
+        .BancoInvent.Object(Slot).Amount = .BancoInvent.Object(Slot).Amount + Cantidad
+        
+        Call QuitarUserInvItem(UserIndex, CByte(ObjIndex), Cantidad)
+        Call UpdateBanUserInv(False, UserIndex, Slot)
+
     End With
   
   Exit Sub

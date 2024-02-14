@@ -1330,6 +1330,7 @@ End Type
 '[KEVIN]
 'Banco Objs
 Public Const MAX_BANCOINVENTORY_SLOTS As Byte = 40
+Public Const MAX_BANCOINVENTORY_SLOTS_FIX As Byte = 35
 '[/KEVIN]
 
 '[KEVIN]
