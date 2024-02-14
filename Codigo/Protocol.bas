@@ -3043,7 +3043,11 @@ On Error GoTo ErrHandler
         
                     If Not IntervaloPermiteLanzarSpell(UserIndex, .flags.CastedSpellIndex) Then
                         ' If the user attacked previously, and the interval allows the casting of a spell
-                        If Not CanAttack And IntervaloPermiteGolpeMagia(UserIndex, False) Then
+                        'If Not CanAttack And IntervaloPermiteGolpeMagia(UserIndex, False) Then
+                        '    Call LogError("Not CanAttack & IntervaloPermiteGolpeMagia")
+                        '    Exit Sub
+                        'End If
+                        
                             Exit Sub
                         End If
                     End If
