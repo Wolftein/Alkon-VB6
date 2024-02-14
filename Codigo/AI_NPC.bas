@@ -179,7 +179,7 @@ On Error GoTo ErrHandler
         ReDim AtraerTarget(1 To 1) As Integer
         
         Dim Query() As Collision.UUID
-        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
             UI = Query(I).Name
 
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
@@ -301,7 +301,7 @@ On Error GoTo ErrHandler
         If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
         
         Dim Query() As Collision.UUID
-        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
             UI = Query(I).Name
 
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
         If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastPetrificar Then
             
             Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UI = Query(I).Name
 
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
@@ -584,7 +584,7 @@ On Error GoTo ErrHandler
         If .Target = 0 Then 'Si no tengo target busco uno
             
             Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
 
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
@@ -1483,7 +1483,7 @@ On Error GoTo ErrHandler
             End Select
             
             Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
                 
                 'Is it in it's range of vision??
@@ -1554,7 +1554,7 @@ On Error GoTo ErrHandler
             End If
             
             ' No le pertenece a nadie o el dueño no esta en el rango de vision, sigue a cualquiera
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
 
                         With UserList(UserIndex)
@@ -1675,7 +1675,7 @@ On Error GoTo ErrHandler
             End Select
             
             Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UI = Query(I).Name
                 
                 'Is it in it's range of vision??
@@ -1717,7 +1717,7 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
             
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UI = Query(I).Name
 
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
@@ -1837,7 +1837,7 @@ On Error GoTo ErrHandler
         End If
             
         Dim Query() As Collision.UUID
-        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
             UserIndex = Query(I).Name
 
                     If UserList(UserIndex).Faccion.Alignment = FactionRoyal Then
@@ -1911,7 +1911,7 @@ On Error GoTo ErrHandler
             End Select
                 
             Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
                     
                 'Is it in it's range of vision??
@@ -1945,7 +1945,7 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
                 
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
 
                 If UserList(UserIndex).Faccion.Alignment = eCharacterAlignment.FactionLegion Then
@@ -2209,7 +2209,7 @@ On Error GoTo ErrHandler
     With Npclist(NpcIndex)
                
         Dim Query() As Collision.UUID
-        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
             UserIndex = Query(I).Name
 
                     With UserList(UserIndex)

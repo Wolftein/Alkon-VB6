@@ -74,14 +74,14 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateEntity de modAreas.bas")
 End Sub
 
-Public Function QueryEntities(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255, Optional Sort As Grid_Sort = eGridSortNone) As Long
+Public Function QueryEntities(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255) As Long
 On Error GoTo ErrHandler
 
     Dim UUID As Collision.UUID
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.Search(UUID, Selection, Sort, Result)
+    Call World.Search(UUID, Selection, Result)
     
     QueryEntities = UBound(Result)
     
@@ -91,14 +91,14 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QueryEntities de modAreas.bas")
 End Function
 
-Public Function QueryObservers(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255, Optional Sort As Grid_Sort = eGridSortNone) As Long
+Public Function QueryObservers(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255) As Long
 On Error GoTo ErrHandler
 
     Dim UUID As Collision.UUID
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.query(UUID, Selection, Sort, Result)
+    Call World.Query(UUID, Selection, Result)
     
     QueryObservers = UBound(Result)
     

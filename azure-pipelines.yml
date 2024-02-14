@@ -8,11 +8,7 @@ pr:
   - master
   - development
   
-pool:
-  name: Default
-  demands:
-  - AO-SERVER-TYPE -equals BUILD-SERVER
-  - ram -equals 32G
+pool: Default
 
 variables:
 - name: OutputArtifactName

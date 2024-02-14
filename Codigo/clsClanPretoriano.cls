@@ -1869,7 +1869,7 @@ On Error GoTo ErrHandler
             Dim UserIndex As Integer
                     
             Dim Query() As Collision.UUID
-            Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER, eGridSortClosest)
+            Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
 
             For Counter = 1 To UBound(Query)
             
