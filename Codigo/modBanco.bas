@@ -290,7 +290,7 @@ On Error GoTo ErrHandler
             .BancoInvent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS
             Slot = Slot + 1
             
-            If Slot > MAX_INVENTORY_SLOTS Then
+            If Slot > MAX_BANCOINVENTORY_SLOTS_FIX Then
                 Exit Do
             End If
         Loop
