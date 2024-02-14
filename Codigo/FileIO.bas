@@ -3089,6 +3089,8 @@ On Error GoTo ErrHandler
                 Next J
             End If
             
+            .ClassMods.BaseDamage = Val(Leer.GetValue("CLASS" & Index, "BaseDamage"))
+            
             .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & Index, "DistanceDmgReduction"))
             .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & Index, "DistanceDamageReductionStart")))
             

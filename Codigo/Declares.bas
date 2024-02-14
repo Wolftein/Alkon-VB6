@@ -1279,6 +1279,7 @@ Public Type ModClase
     Taming As Double
     Work As Double
     
+    BaseDamage As Double
     DistanceDmgReduction As Double
     DistanceDamageReductionStart As Byte
     
