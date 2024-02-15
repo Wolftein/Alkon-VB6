@@ -1081,6 +1081,8 @@ On Error GoTo ErrHandler
             .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MaxRemovableResourcesPercent"))
             .EnabledInSafeZone = Val(Leer.GetValue("Profession" & Index, "EnabledInSafeZone"))
             
+            .SuccessFx = Val(Leer.GetValue("Profession" & Index, "SuccessFx"))
+            
             ' Load recipe groups
             .CraftingRecipeGroupsQty = Val(Leer.GetValue("Profession" & Index, "RecipesGroups"))
             If .CraftingRecipeGroupsQty > 0 Then

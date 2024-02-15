@@ -158,12 +158,10 @@ On Error GoTo ErrHandler
             Call LogDesarrollo(.Name & " ha construído " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name)
         End If
         
-        If .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerrero Or .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerreroNW Then
-            Call SubirSkill(UserIndex, eSkill.Herreria, True)
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.MartilloHerrero, .Pos.X, .Pos.Y, .Char.CharIndex))
-        ElseIf .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpintero Or .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpinteroNW Then
-            Call SubirSkill(UserIndex, eSkill.Carpinteria, True)
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.TrabajoCarpintero, .Pos.X, .Pos.Y, .Char.CharIndex))
+        Call SubirSkill(UserIndex, Professions(ProfessionType).SkillNumber, True)
+        
+        If Professions(ProfessionType).SuccessFx > 0 Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Professions(ProfessionType).SuccessFx, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
                         
         ConstruirObjeto = True

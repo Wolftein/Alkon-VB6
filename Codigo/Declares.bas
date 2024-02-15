@@ -904,6 +904,7 @@ Public Type tProfession
     MinRemovableResourcesPercent As Byte
     MaxRemovableResourcesPercent As Byte
     EnabledInSafeZone As Boolean
+    SuccessFx As Integer
     
     CraftingRecipeGroupsQty As Byte
     CraftingRecipeGroups() As tProfessionCraftingRecipeGroup

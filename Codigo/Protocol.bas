@@ -18162,13 +18162,17 @@ On Error GoTo ErrHandler
 
         Dim CraftingGroup As Byte
         Dim RecipeIndex As Integer
+        Dim FromMacro As Boolean
         
         CraftingGroup = .ReadInt8()
         RecipeIndex = .ReadInt()
+        FromMacro = .ReadBool()
 
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         
-        Call PuedeConstruir(UserIndex, CraftingGroup, RecipeIndex)
+        If Not PuedeConstruir(UserIndex, CraftingGroup, RecipeIndex) And FromMacro Then
+            Call WriteCloseForm(UserIndex, "frmCraft")
+        End If
     End With
   
   Exit Sub
