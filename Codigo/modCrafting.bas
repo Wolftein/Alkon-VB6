@@ -62,11 +62,10 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        Call ConstruirObjeto(UserIndex, ProfessionType, CraftingGroup, RecipeIndex)
+        PuedeConstruir = ConstruirObjeto(UserIndex, ProfessionType, CraftingGroup, RecipeIndex)
         
     End With
 
-    PuedeConstruir = True
   Exit Function
   
 ErrHandler:
