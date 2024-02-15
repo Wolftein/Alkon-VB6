@@ -17,6 +17,10 @@ Begin VB.Form frmCraft
    ScaleWidth      =   553
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Timer tmrAutoCraft 
+      Left            =   480
+      Top             =   240
+   End
    Begin ARGENTUM.AOPictureBox picSelItem 
       Height          =   480
       Left            =   5085
@@ -300,6 +304,10 @@ Private SubStation As Byte
 Private SelItem As Integer
 Private SelectedGroup As Byte
 
+Private MacroCraftingGroup As Byte
+Private MacroCraftRecipeIndex As Integer
+Private MacroCraftQty As Integer
+
 Private clsFormulario As clsFormMovementManager
 Private CraftList() As tItemsConstruibles
 Private LastTickCount As Long
@@ -402,6 +410,7 @@ Public Sub LoadTabButtons()
             Call cPicTab(I).Initialize(PicTab(I), ButtonImagePath, ButtonImagePath, ButtonImagePath, Me, ButtonImagePath)
             Set cPicTab(I).EventHandler = TabEventHandler
             cPicTab(I).Index = I
+        Else
             
         End If
         PicTab(I).Left = ControlStartLeft
@@ -431,20 +440,25 @@ Private Sub ConstruirItem()
 On Error GoTo ErrHandler
   
     Dim ItemIndex As Integer
+    Dim CraftQty As Integer
     
     If Scroll.Visible = True Then ItemIndex = Scroll.value
     ItemIndex = PlayerData.CraftingRecipeGroups(SelectedGroup).Recipes(SelItem).RecipeIndex
+    CraftQty = Val(txtCantItems.Text)
+    
+    Call WriteInitCrafting(CraftQty)
+    Call WriteCraftItem(SelectedGroup, ItemIndex, UsarMacro)
     
     If UsarMacro Then
         MacroCraftingGroup = SelectedGroup
-        MacroCraftRecipeIndex = SelItem
-        frmMain.ActivarMacroTrabajo
+        MacroCraftRecipeIndex = ItemIndex
+        MacroCraftQty = CraftQty
+        Call EnableAutoCrafting
+        
+        Call cPicConstruir.EnableButton(False)
+    Else
+        Call CerrarVentana
     End If
-    
-    Call WriteInitCrafting(Val(txtCantItems.text))
-    Call WriteCraftItem(SelectedGroup, ItemIndex)
-
-    Call CerrarVentana
 
   Exit Sub
   
@@ -527,6 +541,7 @@ On Error GoTo ErrHandler
     End If
     
     Cargando = False
+    MirandoCarpinteria = True
   
   Exit Sub
   
@@ -693,6 +708,8 @@ End Sub
 Private Sub CerrarVentana()
 On Error GoTo ErrHandler
 
+    Call DisableAutoCrafting
+
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
   
@@ -760,6 +777,13 @@ ErrHandler:
 End Sub
 
 
+Private Sub tmrAutoCraft_Timer()
+    If Not UsarMacro Then Exit Sub
+  
+    Call WriteInitCrafting(MacroCraftQty)
+    Call WriteCraftItem(MacroCraftingGroup, MacroCraftRecipeIndex, True)
+End Sub
+
 Private Sub txtCantItems_Change()
 On Error GoTo ErrHandler
     If Val(txtCantItems.text) < 0 Then
@@ -807,5 +831,17 @@ End Sub
 Public Sub CraftingRecipeEventHandler_GraphicalInventoryClick(inventory As clsGraphicalInventory)
     SelItem = inventory.Index + Scroll.value
     Call RenderSelItem
+End Sub
+
+Public Sub EnableAutoCrafting()
+    
+    tmrAutoCraft.Interval = PlayerData.Intervals.WorkMacro
+    tmrAutoCraft.Enabled = True
+    
+    
+End Sub
+
+Public Sub DisableAutoCrafting()
+    tmrAutoCraft.Enabled = False
 End Sub
 

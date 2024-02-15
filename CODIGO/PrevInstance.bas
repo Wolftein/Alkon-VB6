@@ -85,7 +85,7 @@ Public Function FindPreviousInstance() As Boolean
     'We try to create a mutex, the name could be anything, but must contain no backslashes.
 On Error GoTo ErrHandler
   
-    If CreateNamedMutex("UniqueNameThatActuallyCouldBeAnything") Then
+    If CreateNamedMutex("AlkonOnlineClientMutex") Then
         'There's no other instance running
         FindPreviousInstance = False
     Else

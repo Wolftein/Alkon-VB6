@@ -1716,14 +1716,11 @@ Private Sub HandleShowCraftForm()
 '
 '***************************************************
 
-    If frmMain.macrotrabajo.Enabled And (MacroCraftRecipeIndex > 0) Then
-        Call WriteCraftItem(MacroCraftingGroup, MacroCraftRecipeIndex)
-    Else
-        Call frmCraft.Initialize
-        frmCraft.Show , frmMain
-        frmCraft.Visible = True
-        MirandoHerreria = True
-    End If
+    Call frmCraft.Initialize
+    frmCraft.Show , frmMain
+    frmCraft.Visible = True
+    MirandoHerreria = True
+ 
 
 End Sub
 
@@ -12496,7 +12493,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
 
-Public Sub WriteCraftItem(ByVal CraftingGroup As Byte, ByVal GroupRecipeIndex As Integer)
+Public Sub WriteCraftItem(ByVal CraftingGroup As Byte, ByVal GroupRecipeIndex As Integer, ByVal FromMacro As Boolean)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 07/04/2017
@@ -12507,6 +12504,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.CraftItem)
         Call Writer.WriteInt8(CraftingGroup)
         Call Writer.WriteInt(GroupRecipeIndex)
+        Call Writer.WriteBool(FromMacro)
     
     Call modNetwork.Send(False)
     

@@ -1141,7 +1141,7 @@ Sub Main()
 ' Compila sin ejecutar nada..
 'On Error GoTo ErrHandler
 
-#If Testeo = 0 Then
+#If MULTICLIENT = 0 Then
     If FindPreviousInstance Then
         Call MsgBox("Argentum Online ya está corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
         End

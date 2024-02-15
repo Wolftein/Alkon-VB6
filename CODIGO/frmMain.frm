@@ -2072,8 +2072,6 @@ Public Sub DesactivarMacroTrabajo()
 On Error GoTo ErrHandler
   
     macrotrabajo.Enabled = False
-    MacroCraftRecipeIndex = 0
-    MacroCraftingGroup = 0
     UsingSkill = 0
     MousePointer = vbDefault
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo DESACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)

@@ -120,9 +120,6 @@ Public Const SND_NAVEGANDO As String = "50.wav"
 ' Interval for the default connection actions (account connect, char connect, char creation, etc)
 Public Const INT_ACTION As Integer = 1000
 
-Public MacroCraftingGroup As Byte
-Public MacroCraftRecipeIndex As Integer
-
 Public Const CASPER_HEAD As Integer = 500
 Public Const FRAGATA_FANTASMAL As Integer = 87
 
