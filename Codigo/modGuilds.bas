@@ -2362,7 +2362,7 @@ Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Int
       
         For J = 1 To .MemberCount
             If .Members(J).IdRole = RoleId Then
-                Call WriteErrorMsg(UserIndex, "El rol " & .Roles(RoleIndex).RoleName & " no puede ser eliminado.")
+                Call WriteErrorMsg(UserIndex, "El rol " & .Roles(RoleIndex).RoleName & " no puede ser eliminado porque hay miembros con ese rol")
                 Exit Sub
             End If
         Next J
