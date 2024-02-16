@@ -1702,9 +1702,9 @@ On Error GoTo ErrHandler
                 
                 If Not MainTimer.Check(TimersIndex.Arrows, False) Then Exit Sub 'Check if arrows interval has finished.
                 If Not MainTimer.Check(TimersIndex.CastSpell, False) Then 'Check if spells interval has finished.
-                    If Not MainTimer.Check(TimersIndex.CastAttack) Then Exit Sub 'Corto intervalo Golpe-Hechizo
+                    If Not MainTimer.Check(TimersIndex.CastAttack, False) Then Exit Sub 'Corto intervalo Golpe-Hechizo
                 Else
-                    If Not MainTimer.Check(TimersIndex.Attack) Then Exit Sub
+                    If Not MainTimer.Check(TimersIndex.Attack, False) Then Exit Sub
                 End If
                 
             End If
