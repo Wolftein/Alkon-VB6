@@ -325,8 +325,8 @@ Private Sub imgButtonSave_Click()
             'before everything, check if there is more or less permissions
             Dim PermissionCount As Integer
             Dim OldPermissionCount As Integer
-            If Not Utility.IsArrayNull(NewPermissions) Then PermissionCount = UBound(NewPermissions)
-            If Not Utility.IsArrayNull(OldPermissions) Then OldPermissionCount = UBound(OldPermissions)
+            If Utility.IsArrayNull(NewPermissions) = False Then PermissionCount = UBound(NewPermissions)
+            If Utility.IsArrayNull(OldPermissions) = False Then OldPermissionCount = UBound(OldPermissions)
             
             
             If PermissionCount = OldPermissionCount Then
@@ -440,7 +440,7 @@ End Sub
 Private Sub AddPermissionIfChecked(ByRef Permissions() As String, ByRef Image As Image, ByVal Key As String)
     Dim CurrentElementAt As Integer
     
-    If Not Utility.IsArrayNull(Permissions) Then CurrentElementAt = UBound(Permissions)
+    If Utility.IsArrayNull(Permissions) = False Then CurrentElementAt = UBound(Permissions)
     
     If IsCheckToggled(Image) Then
         CurrentElementAt = CurrentElementAt + 1
