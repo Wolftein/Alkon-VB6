@@ -1137,3 +1137,20 @@ DELIMITER $$
 	
 DELIMITER ;
 
+
+DELIMITER $$
+	CREATE OR REPLACE PROCEDURE `sp_GuildRole_Delete`(
+		IN `id_role_param` INT,
+		IN `id_guild_param` INT
+	)
+	BEGIN
+		
+		DELETE FROM GUILD_ROLE_PERMISSION
+		WHERE ID_ROLE = id_role_param;
+		
+		DELETE FROM GUILD_ROLE_ASSIGNED
+		WHERE ID_ROLE = id_role_param
+			AND ID_GUILD = id_guild_param;
+	END $$
+
+DELIMITER ;
