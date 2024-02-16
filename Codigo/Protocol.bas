@@ -3473,7 +3473,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
         End If
     End With
   
@@ -17478,7 +17478,6 @@ Private Sub HandleDuelos(ByVal UserIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Call Reader.ReadInt8
     If PuedeDuelo(UserIndex, 0) Then
         Call WriteDuelos(UserIndex)
     End If
@@ -17549,22 +17548,51 @@ Private Sub HandleRetar(ByVal UserIndex As Integer)
 '---------------------------------------------------------------------------------------
 
 On Error GoTo ErrHandler
-    With UserList(UserIndex)
-    
-        Dim vs As Byte
 
-        vs = Reader.ReadInt8
+        Dim Amount As Long
+        Dim Gold   As Long
+        Dim Drop   As Boolean
+        Dim Nicks(1 To 7) As String
+        Dim Resucitate As Boolean
         
-        If vs = 1 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8)
-        ElseIf vs = 2 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool)
-        ElseIf vs = 3 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8)
-        ElseIf vs = 4 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8)
-        End If
-    End With
+        Amount = Reader.ReadInt8()
+        Gold = Reader.ReadInt32()
+        Drop = Reader.ReadBool()
+        
+        Select Case Amount
+            Case 1
+                Nicks(1) = Reader.ReadString8()
+                
+                Call PeticionDuelo(UserIndex, Amount, Gold, Drop, Nicks(1))
+            Case 2
+                Nicks(1) = Reader.ReadString8()
+                Nicks(2) = Reader.ReadString8()
+                Nicks(3) = Reader.ReadString8()
+                Resucitate = Reader.ReadBool()
+                
+                Call PeticionDuelo(UserIndex, Amount, Gold, Drop, Nicks(1), Nicks(2), Nicks(3), Resucitate)
+            Case 3
+                Nicks(1) = Reader.ReadString8()
+                Nicks(2) = Reader.ReadString8()
+                Nicks(3) = Reader.ReadString8()
+                Resucitate = Reader.ReadBool()
+                Nicks(4) = Reader.ReadString8()
+                Nicks(5) = Reader.ReadString8()
+                
+                Call PeticionDuelo(UserIndex, Amount, Gold, Drop, Nicks(1), Nicks(2), Nicks(3), Resucitate, Nicks(4), Nicks(5))
+            Case 4
+                Nicks(1) = Reader.ReadString8()
+                Nicks(2) = Reader.ReadString8()
+                Nicks(3) = Reader.ReadString8()
+                Resucitate = Reader.ReadBool()
+                Nicks(4) = Reader.ReadString8()
+                Nicks(5) = Reader.ReadString8()
+                Nicks(6) = Reader.ReadString8()
+                Nicks(7) = Reader.ReadString8()
+                
+                Call PeticionDuelo(UserIndex, Amount, Gold, Drop, Nicks(1), Nicks(2), Nicks(3), Resucitate, Nicks(4), Nicks(5), Nicks(6), Nicks(7))
+        End Select
+
     
     Exit Sub
 
