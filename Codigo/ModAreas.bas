@@ -14,12 +14,17 @@ Public Const DEFAULT_PLAYER_HEIGHT As Byte = 2
 Private World As Collision.Grid
 
 Public Sub Initialise(ByVal Zones As Long)
+On Error GoTo ErrHandler
 
     Set World = New Collision.Grid
     
     Call World.Initialise(Zones + 1)
     Call World.Attach(AddressOf OnCreateEntity, AddressOf OnDeleteEntity, AddressOf OnUpdateEntity)
+
+    Exit Sub
     
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialise de modAreas.bas")
 End Sub
 
 Public Sub CreateEntity(ByVal Name As Long, ByVal Tag As Long, ByRef Coordinates As WorldPos, ByVal Width As Byte, ByVal Height As Byte)
@@ -74,14 +79,14 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateEntity de modAreas.bas")
 End Sub
 
-Public Function QueryEntities(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255) As Long
+Public Function QueryEntities(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255, Optional ByVal Sort As Grid_Sort = eGridSortNone) As Long
 On Error GoTo ErrHandler
 
     Dim UUID As Collision.UUID
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.Search(UUID, Selection, Result)
+    Call World.Search(UUID, Selection, Sort, Result)
     
     QueryEntities = UBound(Result)
     
@@ -91,14 +96,14 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QueryEntities de modAreas.bas")
 End Function
 
-Public Function QueryObservers(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255) As Long
+Public Function QueryObservers(ByVal Name As Long, ByVal Tag As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255, Optional ByVal Sort As Grid_Sort = eGridSortNone) As Long
 On Error GoTo ErrHandler
 
     Dim UUID As Collision.UUID
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.Query(UUID, Selection, Result)
+    Call World.query(UUID, Selection, Sort, Result)
     
     QueryObservers = UBound(Result)
     
