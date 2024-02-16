@@ -2356,9 +2356,19 @@ Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Int
     
     ' If we haven't found the role, then we exit and do nothing.
     If RoleIndex = 0 Then Exit Sub
-       
+           
     Dim I As Integer
     With GuildList(GuildIndex)
+      
+        For J = 1 To .MemberCount
+            If .Members(J).IdRole = RoleId Then
+                Call WriteErrorMsg(UserIndex, "El rol " & .Roles(RoleIndex).RoleName & " no puede ser eliminado.")
+                Exit Sub
+            End If
+        Next J
+      
+      
+    
         ' Remove the role from the list
         Dim NextRole As Integer
         NextRole = RoleIndex + 1
