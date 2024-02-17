@@ -32,3 +32,9 @@ Private Function Content_Locator__Open(ByVal fileName As String) As Aurora_Engin
     End If
  
 End Function
+
+Private Sub Content_Locator__Delete(ByVal Path As String)
+End Sub
+
+Private Sub Content_Locator__Write(ByVal Path As String, ByVal Data As Aurora_Engine.BinaryReader_)
+End Sub

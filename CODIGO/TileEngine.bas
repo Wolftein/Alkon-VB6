@@ -1618,7 +1618,7 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
             Call Camera.SetOrthographic(0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, 0, 1000, -1000)
             Call Camera.Compute ' TODO: Camera movement
             
-            Call Aurora_Renderer.Begin(Camera)
+            Call Aurora_Renderer.Begin(Camera, timerEngine / 1000#)
 
             Call SetEffect(UserEstado = 1)
 
@@ -2398,7 +2398,7 @@ Public Sub UIBegin(ByVal Device As Long, ByVal Width As Long, ByVal Height As Lo
     Call CurrentUIDeviceCamera.SetOrthographic(0, Width, Height, 0, 1, -1)
     Call CurrentUIDeviceCamera.Compute
     
-    Call Aurora_Renderer.Begin(CurrentUIDeviceCamera)
+    Call Aurora_Renderer.Begin(CurrentUIDeviceCamera, timerEngine / 1000#)
 End Sub
 
 Public Sub UIEnd()
