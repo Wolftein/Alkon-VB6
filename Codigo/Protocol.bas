@@ -107,6 +107,7 @@ Private Enum ServerPacketID
     UpdateUserStats         ' EST
     WorkRequestTarget       ' T01
     SpellAttackResult
+    AttackResult
     ChangeInventorySlot     ' CSI
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
@@ -2112,6 +2113,7 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
+        Dim AttackSucceeded As Boolean
 
         'If dead, can't attack
         If .flags.Muerto = 1 Then
@@ -2139,7 +2141,7 @@ On Error GoTo ErrHandler
         Call CancelExit(UserIndex)
         
         'Attack!
-        Call UsuarioAtaca(UserIndex)
+        AttackSucceeded = UsuarioAtaca(UserIndex)
         
         'Now you can be atacked
         .flags.NoPuedeSerAtacado = False
@@ -2154,6 +2156,8 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
+        
+        Call WriteAttackResult(UserIndex, AttackSucceeded)
     End With
   
   Exit Sub
@@ -19983,3 +19987,14 @@ Public Sub WriteSpellAttackResult(ByVal UserIndex As Integer, ByVal Success As B
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub
+
+Public Sub WriteAttackResult(ByVal UserIndex As Integer, ByVal Success As Boolean)
+    
+    Call Writer.WriteInt8(ServerPacketID.AttackResult)
+    
+    Call Writer.WriteBool(Success)
+
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+

@@ -1012,12 +1012,12 @@ On Error GoTo ErrHandler
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             End If
-        
+            
             If MasterIndex > 0 Then
                 
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y, .Char.CharIndex))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
+            Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             End If
             
             Call NpcDanioNpc(Atacante, Victima)
@@ -1102,19 +1102,19 @@ ErrHandler:
     
 End Function
 
-Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
+Public Function UsuarioAtaca(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
     
     If Not EsGm(UserIndex) Then
         
         'Check bow's interval
-        If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
+        If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Function
         
         'Check Spell-Magic interval
         If Not IntervaloPermiteMagiaGolpe(UserIndex) Then
             'Check Attack interval
             If Not IntervaloPermiteAtacar(UserIndex) Then
-                Exit Sub
+                Exit Function
             End If
         End If
             
@@ -1130,7 +1130,7 @@ On Error GoTo ErrHandler
         'Chequeamos que tenga la energía necesaria para atacar
         If .Stats.MinSta < RequiredStamina Then
             Call WriteConsoleMsg(UserIndex, "No tenés suficiente energía para luchar.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
+            Exit Function
         End If
     
         Dim AttackVector() As tAttackPosition
@@ -1186,14 +1186,16 @@ On Error GoTo ErrHandler
         End If
         
         Call WriteUpdateUserStats(UserIndex)
+        
+        UsuarioAtaca = True
 
     End With
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtaca de SistemaCombate.bas")
-End Sub
+End Function
 
 Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer) As Boolean
 '***************************************************
