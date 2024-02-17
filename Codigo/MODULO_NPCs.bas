@@ -590,8 +590,10 @@ On Error GoTo ErrHandler
         .TammedPets(PetIndex).NpcNumber = 0
         .TammedPets(PetIndex).RemainingLife = 0
         
-        ' Elimino la mascota
-        Call QuitarNPC(NpcIndex)
+        ' If the pet is spawned, then we erase it.
+        If NpcIndex > 0 Then
+            Call QuitarNPC(NpcIndex)
+        End If
         
         Call WriteConsoleMsg(UserIndex, "Has liberado a tu mascota.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
         

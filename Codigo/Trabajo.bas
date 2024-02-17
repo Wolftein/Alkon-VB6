@@ -809,9 +809,16 @@ On Error GoTo ErrHandler
             
             Npclist(NpcIndex).MaestroUser = UserIndex
             Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
-            
+      
             Call FollowAmo(NpcIndex)
             Call ReSpawnNpc(Npclist(NpcIndex))
+            
+            ' Bosses can also be tammed, so we need to clear the flags that make the NPC
+            ' behave like a boss
+            If Npclist(NpcIndex).flags.Boss > 0 Then
+                Call modBosses.RestartBossSpawn(Npclist(NpcIndex).flags.Boss)
+                Npclist(NpcIndex).flags.Boss = 0
+            End If
             
             Call WriteConsoleMsg(UserIndex, "La criatura te ha aceptado como su amo.", FontTypeNames.FONTTYPE_INFO)
             

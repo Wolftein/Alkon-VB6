@@ -1047,7 +1047,7 @@ On Error GoTo ErrorHandler
                                 If MapInfo(mapa).NumUsers > 0 Then
                                     If .Movement <> TipoAI.ESTATICO Then
                                         If .Timers.Check(TimersIndex.Walk) Then
-                                            Call .Timers.Restart(TimersIndex.MoveAttack)
+                                            Call .Timers.Restart(TimersIndex.Walk)
                                             Call AIMovimiento(NpcIndex)
                                         End If
                                         Call AIAtaque(NpcIndex)
