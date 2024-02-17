@@ -47,11 +47,6 @@ steps:
       cleanDestinationFolder: true
       overwriteExistingFiles: false
 
-  - script: 'regsvr32 /s "$(Build.SourcesDirectory)\Argentum.ocx"'
-    displayName: 'Register Argentum.ocx'
-    workingDirectory:  '$(Build.SourcesDirectory)'
-    failOnStderr: true
-
   - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Engine.dll"'
     displayName: 'Register Aurora.Engine.dll'
     workingDirectory:  '$(Build.SourcesDirectory)'

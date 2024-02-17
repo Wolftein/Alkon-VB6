@@ -147,6 +147,7 @@ Private Enum ServerPacketID
     UpdateUserStats         ' EST
     WorkRequestTarget       ' T01
     SpellAttackResult
+    AttackResult
     ChangeInventorySlot     ' CSI
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
@@ -696,6 +697,12 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.CommerceChat
             Call HandleCommerceChat
+            
+        Case ServerPacketID.SpellAttackResult
+            Call HandleSpellAttackResult
+            
+        Case ServerPacketID.AttackResult
+            Call HandleAttackResult
         
         Case ServerPacketID.BankEnd                 ' FINBANOK
             Call HandleBankEnd
@@ -1118,9 +1125,7 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.SetIntervals
             Call HandleSetIntervals
-            
-        Case ServerPacketID.SpellAttackResult
-            Call HandleSpellAttackResult
+
             
 #If EnableSecurity Then
         Case Else
@@ -13629,6 +13634,19 @@ Public Sub HandleSetIntervals()
     Call LoadTimerIntervals
 
 End Sub
+
+Public Sub HandleAttackResult()
+    Dim AttackResult As Boolean
+    
+    AttackResult = Reader.ReadBool
+    
+    If esGM(UserCharIndex) Then Exit Sub
+    
+    ' If the attack was successful, then we need to update the attack timer.
+    If AttackResult = True Then Call MainTimer.Check(TimersIndex.Attack)
+
+End Sub
+
 
 Public Sub HandleSpellAttackResult()
     

@@ -1721,7 +1721,6 @@ On Error GoTo ErrHandler
             Call RecalculateMousePointerForSpell
             
             Call WriteAttack
-            Call MainTimer.Check(TimersIndex.Attack)
             
         Case CustomKeys.BindedKey(eKeyType.mKeyTalk)
             If SendCMSTXT.Visible Then Exit Sub
