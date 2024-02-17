@@ -390,7 +390,7 @@ On Error GoTo ErrHandler
     With Npclist(NpcIndex)
         
         Dim Query() As Collision.UUID
-        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER, eGridSortClosest)
             UserIndex = Query(I).Name
 
                     UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado

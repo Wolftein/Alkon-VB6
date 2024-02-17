@@ -1191,10 +1191,14 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(Npclist(NpcIndex).MaestroUser, "¡¡" & UserList(UserIndex).Name & " esta atacando tu mascota!!", FontTypeNames.FONTTYPE_INFO)
         End If
     End If
-      
+    
+    ' Bosses has their own AI and should not be replaced.
+    If Npclist(NpcIndex).flags.Boss > 0 Then Exit Sub
+    
+    
     Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
     Npclist(NpcIndex).Hostile = 1
-
+    
   Exit Sub
   
 ErrHandler:
