@@ -716,6 +716,8 @@ On Error GoTo ErrHandler
         'Muere el usuario
         If .Stats.MinHp <= 0 Then
             Call WriteMultiMessage(UserIndex, eMessages.NPCKillUser)  'Le informamos que ha muerto ;)
+            
+            Call UserDie(UserIndex)
          
             If Npclist(NpcIndex).MaestroUser > 0 Then
                 Call AllFollowAmo(Npclist(NpcIndex).MaestroUser)
@@ -737,8 +739,6 @@ On Error GoTo ErrHandler
                 End With
                 
             End If
-            
-            Call UserDie(UserIndex)
         End If
     End With
   
@@ -1606,8 +1606,10 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call AllMascotasAtacanUser(AttackerIndex, VictimIndex)
-    Call AllMascotasAtacanUser(VictimIndex, AttackerIndex)
+    If UserList(VictimIndex).flags.Muerto = 0 Then
+        Call AllMascotasAtacanUser(AttackerIndex, VictimIndex)
+        Call AllMascotasAtacanUser(VictimIndex, AttackerIndex)
+    End If
     
     'Si la victima esta saliendo se cancela la salida
     Call CancelExit(VictimIndex)

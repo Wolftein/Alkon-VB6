@@ -2520,11 +2520,7 @@ With UserList(TargetIndex)
         End If
         
         Damage = Max(1, Damage)
-        
-        If UserIndex <> TargetIndex Then
-            Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
-        End If
-                
+             
         .Stats.MinHp = .Stats.MinHp - Damage
         
         Call WriteUpdateHP(TargetIndex)
@@ -2549,8 +2545,15 @@ With UserList(TargetIndex)
             End If
             
             .Stats.MinHp = 0
+            
             Call ActStats(TargetIndex, UserIndex)
             Call UserDie(TargetIndex)
+            
+            Call AllFollowAmo(UserIndex)
+        End If
+        
+        If UserIndex <> TargetIndex Then
+            Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
         
     End If

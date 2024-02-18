@@ -2040,34 +2040,37 @@ On Error GoTo ErrHandler
 'Movimiento de eles y mascotas.
 '***************************************************
     Dim tHeading As Byte
+    Dim I As Long
     Dim X As Long
     Dim Y As Long
     Dim NI As Integer
     Dim bNoEsta As Boolean
-
+    
     With Npclist(NpcIndex)
+        Dim Results() As Collision.UUID
+        
+
+    
         If .flags.Inmovilizado = 0 Then
-            For Y = .Pos.Y - RANGO_VISION_Y To .Pos.Y + RANGO_VISION_Y
-                For X = .Pos.X - RANGO_VISION_Y To .Pos.X + RANGO_VISION_Y
-                    If X >= MinXBorder And X <= MaxXBorder And Y >= MinYBorder And Y <= MaxYBorder Then
-                       NI = MapData(.Pos.Map, X, Y).NpcIndex
-                       If NI > 0 Then
-                            If .TargetNPC = NI Then
-                                 bNoEsta = True
-                                If Npclist(NpcIndex).PathFinding = 1 Then
-                                    Call GeneralPathFinder(NpcIndex, NI, 1, True)
-                                    Exit Sub
-                                Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NI).Pos)
-                                    Call MoveNPCChar(NpcIndex, tHeading)
-                                    Exit Sub
-                                End If
-                                Exit Sub
-                            End If
-                       End If
-                    End If
-                Next X
-            Next Y
+        
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Results, ENTITY_TYPE_NPC, eGridSortClosest)
+                NI = Results(I).Name
+                
+                If NI > 0 Then
+                     If .TargetNpc = NI Then
+                          bNoEsta = True
+                         If Npclist(NpcIndex).PathFinding = 1 Then
+                             Call GeneralPathFinder(NpcIndex, NI, 1, True)
+                             Exit Sub
+                         Else
+                             tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NI).Pos)
+                             Call MoveNPCChar(NpcIndex, tHeading)
+                             Exit Sub
+                         End If
+                         Exit Sub
+                     End If
+                End If
+            Next I
         End If
         
         If Not bNoEsta Then

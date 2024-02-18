@@ -1514,6 +1514,10 @@ On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
         .flags.Follow = True
+        
+        .flags.OldMovement = .Movement
+        .flags.OldHostil = .Hostile
+        
         .Movement = TipoAI.SigueAmo
         .Hostile = 0
         .Target = 0
