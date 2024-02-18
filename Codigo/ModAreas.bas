@@ -182,9 +182,26 @@ Private Sub OnDeleteEntity(ByRef Instigator As Collision.UUID, ByRef Observer As
 On Error GoTo ErrHandler
     Dim Coordinates As WorldPos
             
-    If (Not Observer.Type = ENTITY_TYPE_PLAYER) Then
-        Exit Sub
-    End If
+    Select Case Observer.Type
+        Case ENTITY_TYPE_NPC
+            With Npclist(Observer.Name)
+                
+                Select Case Instigator.Type
+                    Case ENTITY_TYPE_PLAYER
+                        If (.Target = Instigator.Name) Then
+                            .Target = 0
+                        End If
+                    Case ENTITY_TYPE_NPC
+                        If (.TargetNpc = Instigator.Name) Then
+                            .TargetNpc = 0
+                        End If
+                End Select
+            End With
+            
+            Exit Sub
+        Case ENTITY_TYPE_OBJECT
+            Exit Sub
+    End Select
 
     'Debug.Print "OnDeleteEntity (On Player)", Instigator.Name, Observer.Name
 

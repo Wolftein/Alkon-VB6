@@ -1848,14 +1848,6 @@ End Function
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
 ByVal FX As Boolean, Optional ByVal Teletransported As Boolean, Optional ByVal Forced As Boolean)
-'**************************************************************
-'Author: Unknown
-'Last Modify Date: 11/23/2010
-'15/07/2009 - ZaMa: Automatic toogle navigate after warping to water.
-'13/11/2009 - ZaMa: Now it's activated the timer which determines if the npc can atacak the user.
-'16/09/2010 - ZaMa: No se pierde la visibilidad al cambiar de mapa al estar navegando invisible.
-'11/23/2010 - C4b3z0n: Ahora si no se permite Invi o Ocultar en el mapa al que cambias, te lo saca
-'**************************************************************
 On Error GoTo ErrHandler
   
     Dim OldMap As Integer
@@ -1926,7 +1918,8 @@ On Error GoTo ErrHandler
                 Call WriteRemoveAllDialogs(UserIndex)
             End If
             
-            ' TODO: have the collision library handle different map to remove this conditional
+             ' TODO: have the collision library handle different map to remove this conditional
+            
             .Pos.X = X
             .Pos.Y = Y
             .Pos.Map = Map
