@@ -1472,6 +1472,7 @@ Public Type tPassiveSkill
     Id As Integer
     Name As String
     Enabled As Boolean
+    AllowedByClass As Boolean
     Active As Boolean
 End Type
 

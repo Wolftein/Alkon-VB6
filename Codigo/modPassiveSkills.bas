@@ -212,16 +212,10 @@ End Function
 Public Function HasPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
 On Error GoTo ErrHandler
   
-    With UserList(UserIndex).Stats
-        Dim I As Integer
-        
-        If ServerConfiguration.PassiveSkillsQty < 1 Then Exit Function
-        
-        
-        HasPassiveAssigned = .UserPassives(Passive).Enabled
-        
-    End With
+    If ServerConfiguration.PassiveSkillsQty < 1 Then Exit Function
     
+    HasPassiveAssigned = UserList(UserIndex).Stats.UserPassives(Passive).Enabled
+
   Exit Function
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasPassiveAssigned de modPassiveSkills.bas")
@@ -229,6 +223,8 @@ End Function
 
 Public Function HasPassiveActivated(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
 On Error GoTo ErrHandler
+
+    If ServerConfiguration.PassiveSkillsQty < 1 Then Exit Function
   
     HasPassiveActivated = UserList(UserIndex).Stats.UserPassives(Passive).Active
   
@@ -242,7 +238,6 @@ Public Sub ActivatePassive(ByVal UserIndex As Integer, ByVal Passive As ePassive
 On Error GoTo ErrHandler
   
     UserList(UserIndex).Stats.UserPassives(Passive).Active = Enabled
-     
   
   Exit Sub
   
@@ -302,7 +297,8 @@ On Error GoTo ErrHandler:
         For I = 1 To ServerConfiguration.PassiveSkillsQty
             PassiveWasEnabled = .Stats.UserPassives(I).Enabled
         
-            .Stats.UserPassives(I).Enabled = .Stats.ELV >= ServerConfiguration.PassiveSkills(I).UnlockLevel And ClassCanUnlockPassive(.Clase, I)
+            .Stats.UserPassives(I).AllowedByClass = ClassCanUnlockPassive(.Clase, I)
+            .Stats.UserPassives(I).Enabled = .Stats.ELV >= ServerConfiguration.PassiveSkills(I).UnlockLevel And .Stats.UserPassives(I).AllowedByClass
             .Stats.UserPassives(I).Name = ServerConfiguration.PassiveSkills(I).Name
             
             If PassiveWasEnabled = False And .Stats.UserPassives(I).Enabled = True And NotifyNewUnlock Then

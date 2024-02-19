@@ -1448,7 +1448,13 @@ On Error GoTo ErrHandler
             Perforation = Perforation + ObjData(.Invent.MunicionEqpObjIndex).Perforation
         End If
         
-        Lugar = RandomNumber(PartesCuerpo.bCabeza, PartesCuerpo.bTorso)
+        
+        ' Now we have a 10% chance of hitting on the head.
+        If RandomNumber(1, 10) = 10 Then
+            Lugar = PartesCuerpo.bCabeza
+        Else
+            Lugar = RandomNumber(PartesCuerpo.bPiernaIzquierda, PartesCuerpo.bTorso)
+        End If
         
         Select Case Lugar
         
@@ -1501,7 +1507,7 @@ On Error GoTo ErrHandler
         
         UserList(VictimaIndex).Stats.MinHp = UserList(VictimaIndex).Stats.MinHp - Danio
         
-        'Trata de apuñalar por la espalda al enemigo
+        ' Stab the enemy
         If PuedeApuñalar(AtacanteIndex) Then
             Call DoStab(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
         End If
