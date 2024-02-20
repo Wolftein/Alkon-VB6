@@ -33,6 +33,8 @@ Option Explicit
 ' Modulo de declaraciones. Aca hay de todo.
 '
 
+Public Aurora_Network As Aurora_Engine.Network_Service
+
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
@@ -1856,7 +1858,7 @@ Public Type User
     VolverDueloPos As WorldPos
     
     'Outgoing and incoming messages
-    Connection As Long
+    Connection   As Network_Client
     ConnIDValida As Boolean
     IP           As String
     IPLong       As Long
@@ -2250,8 +2252,6 @@ Type MapInfo
     BackUp As Byte
     
     MapResources As tMapExtractableResourceData    ' Holds all the information about resources in the map.
-    
-    Players As Network.Group
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

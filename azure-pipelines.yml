@@ -49,8 +49,8 @@ steps:
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 
-  - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Network.dll"'
-    displayName: 'Register Aurora.Network.dll'
+  - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Engine.dll"'
+    displayName: 'Register Aurora.Engine.dll'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 

@@ -1903,11 +1903,10 @@ On Error GoTo ErrHandler
             
             'Update new Map Users
             MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1
-            MapInfo(Map).Players.Add UserIndex
-            
+
             'Update old Map Users
             MapInfo(OldMap).NumUsers = MapInfo(OldMap).NumUsers - 1
-            MapInfo(OldMap).Players.Remove UserIndex
+
             If MapInfo(OldMap).NumUsers < 0 Then
                 MapInfo(OldMap).NumUsers = 0
             End If

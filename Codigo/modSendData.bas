@@ -322,7 +322,7 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String, O
     For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
         Call TCP.Send(UserList(query(I).Name).Connection, IsUrgent)
     Next I
-    
+        
     Call TCP.Send(UserList(UserIndex).Connection, IsUrgent)
 End Sub
 
@@ -465,8 +465,17 @@ Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String, Optional ByV
 
     If MapInfo(Map).NumUsers < 1 Then Exit Sub
 
-    Call Server.Broadcast(MapInfo(Map).Players, IsUrgent, Writer)
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
+    For I = 0 To ModAreas.QueryAt(Map, 50, 50, 50, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If ((.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero And Not PlayerType.RoleMaster) = .flags.Privilegios) Then
+                Call TCP.Send(.Connection, IsUrgent)
+            End If
+        End With
+    Next I
+
 End Sub
 
 Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)

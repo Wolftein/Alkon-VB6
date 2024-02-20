@@ -29,31 +29,38 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-Public Server As Network.Server
-Public ConnectionUserIndex() As Integer
-Public ConnectionIP() As Long
-Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
+Private Server As Network_Server
+Private ServerProtocol As Network_Protocol
+
+
+Public Sub OnServerConnect(ByVal Connection As Network_Client)
     On Error GoTo ErrHandler
+
+    Dim IP As String
+    IP = Connection.GetStatistics().Address
     
+    Dim IPLong As Long
+    IPLong = GetLongIp(IP)
+    
+    'Busca si esta banneada la ip
+    Dim I As Long
+    For I = 1 To BanIps.Count
+        If BanIps.Item(I) = IP Then
+            Call SendAndClose(Connection, PrepareMessageErrorMsg("Su IP se encuentra bloqueada en este servidor."))
+            Exit Sub
+        End If
+    Next I
     
     If ServerConfiguration.IpTablesSecurityEnabled Then
-    
-        If Connection >= UBound(ConnectionIP) Then
-             Call Server.Kick(Connection)
-             Call LogError("Max connections reached for address: " & Address)
-             Exit Sub
-        End If
-        
-        ConnectionIP(Connection) = Address
-        
-        If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
-            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IpSecurityAceptarNuevaConexion - " & Address)
-            Call Server.Kick(Connection)
+        If Not SecurityIp.IpSecurityAceptarNuevaConexion(IPLong) Then
+            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IpSecurityAceptarNuevaConexion - " & IP)
+            
+            Call Connection.Close(True)
             Exit Sub
         End If
         
-        If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
-            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IPSecuritySuperaLimiteConexiones - " & Address)
+        If SecurityIp.IPSecuritySuperaLimiteConexiones(IPLong) Then
+            If ServerConfiguration.IpTablesSecurityLogFailedEnabled Then Call LogError("Failed connection: IPSecuritySuperaLimiteConexiones - " & IP)
             
             Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
             Exit Sub
@@ -65,36 +72,23 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     '   BIENVENIDO AL SERVIDOR!!!!!!!!
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-    
-    
+
     Dim UserIndex As Integer
     UserIndex = NextOpenUser
     
-    If UserIndex >= MaxUsers Then
+    If (UserIndex = 0) Then
         Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
         Exit Sub
     End If
 
-    UserList(UserIndex).ConnIDValida = True
-    UserList(UserIndex).Connection = Connection
-    UserList(UserIndex).IP = GetStringIp(Address)
-    UserList(UserIndex).IPLong = Address
-    UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
-    
-    ConnectionUserIndex(Connection) = UserIndex
-    
-    Dim I As Long
-    
-    'Busca si esta banneada la ip
-    For I = 1 To BanIps.Count
-        If BanIps.Item(I) = UserList(UserIndex).IP Then
-            'Call SecurityIp.IpRestarConexion(UserList(UserIndex).IPLong)
-            Call DisconnectWithMessage(UserIndex, "Su IP se encuentra bloqueada en este servidor.")
-            Exit Sub
-        End If
-    Next I
-    
     If UserIndex > LastUser Then LastUser = UserIndex
+    
+    Set UserList(UserIndex).Connection = Connection
+    UserList(UserIndex).ConnIDValida = True
+    UserList(UserIndex).IP = IP
+    UserList(UserIndex).IPLong = IPLong
+    UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
+    Call Connection.SetAttachment(UserIndex)
     
     Call WriteConnectedMessage(UserIndex)
 
@@ -106,92 +100,87 @@ ErrHandler:
 
 End Sub
 
-Public Sub OnServerClose(ByVal Connection As Long)
+Public Sub OnServerClose(ByVal Connection As Network_Client)
 On Error GoTo ErrHandler
 
+    If ServerConfiguration.IpTablesSecurityEnabled Then
+        Call SecurityIp.IpRestarConexion(GetLongIp(Connection.GetStatistics().Address))
+    End If
+    
     Dim UserIndex As Integer
-    UserIndex = ConnectionUserIndex(Connection)
+    UserIndex = Connection.GetAttachment()
     
     'Rejected on accept
-    If UserIndex <> -1 Then
-        
+    If UserIndex <> 0 Then
         If UserList(UserIndex).flags.UserLogged Then
-            Call CloseSocketSL(UserIndex)
             Call Cerrar_Usuario(UserIndex)
         Else
             Call CloseSocket(UserIndex)
         End If
         
         UserList(UserIndex).ConnIDValida = False
+        Set UserList(UserIndex).Connection = Nothing
     End If
 
-    If ServerConfiguration.IpTablesSecurityEnabled Then
-        Call SecurityIp.IpRestarConexion(ConnectionIP(Connection))
-    End If
-        
-    ConnectionUserIndex(Connection) = -1
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnServerClose de cSession.cls")
 End Sub
 
-Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
-
+Public Sub OnServerSend(ByVal Connection As Network_Client, ByVal Message As BinaryReader)
+    ' #SECURITY
 End Sub
 
-Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
+Public Sub OnServerRecv(ByVal Connection As Network_Client, ByVal Message As BinaryReader)
     Set Reader = Message
     
     Dim UserIndex As Integer
-    UserIndex = ConnectionUserIndex(Connection)
+    UserIndex = Connection.GetAttachment()
         
-    If UserIndex = -1 Then
-        Exit Sub
+    If UserIndex <> 0 Then
+        While (Message.GetAvailable() > 0)
+            Call HandleIncomingData(UserIndex)
+        Wend
     End If
-    
-    While (Message.GetAvailable() > 0 And UserList(UserIndex).ConnIDValida)
-        HandleIncomingData UserIndex
-    Wend
-
+  
     Set Reader = Nothing
 End Sub
 
+Public Sub OnServerError(ByVal Connection As Network_Client, ByVal Error As Long, ByVal Description As String)
+    ' #SECURITY
+End Sub
+
 Public Sub Listen(ByVal Address As String, ByVal Service As String)
-    Set Server = New Network.Server
-    Dim UserIndex As Integer
+    Set ServerProtocol = New Network_Protocol
+    Call ServerProtocol.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerRecv, AddressOf OnServerSend, AddressOf OnServerError)
     
-    ReDim ConnectionUserIndex(1 To MaxUsers)
-    ReDim ConnectionIP(1 To MaxUsers + 1)
+    Set Server = Aurora_Network.Listen(Address, Service)
+    Call Server.SetProtocol(ServerProtocol)
     
-    For UserIndex = 1 To MaxUsers
-        ConnectionUserIndex(UserIndex) = -1
-    Next
-    
-    Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
-    'We need to listen MaxUser + 1 to allow one extra slot to be used when someone tries to connect, so we can send them a reject message.
-    Server.Listen MaxUsers + 1, Address, Service
 End Sub
 
 Public Sub Disconnect()
-    Server.Close
+    Set Server = Nothing
 End Sub
 
-Public Sub Poll()
-    Server.Poll
+Public Sub Send(ByVal Connection As Network_Client, Optional ByVal Urgent As Boolean = False)
+
+    If Connection Is Nothing Then
+        Call LogError("Trying to send a message to a disconnected user")
+        Exit Sub
+    End If
+    
+    Call Connection.Write(Protocol.Writer)
+    
+    If (Urgent) Then
+        Call Connection.Flush
+    End If
 End Sub
 
-Public Sub Send(ByVal Connection As Long, Optional ByVal Urgent As Boolean = False)
-    Server.Send Connection, Urgent, Protocol.Writer
-End Sub
-
-Public Sub Flush(ByVal Connection As Long)
-    Server.Flush Connection
-End Sub
-
-Public Sub SendAndClose(ByVal Connection As Long, ByVal Unused As String)
-    Server.Send Connection, True, Protocol.Writer
-    Server.Kick Connection
+Public Sub SendAndClose(ByVal Connection As Network_Client, ByVal Blank As String)
+    Call Connection.Write(Protocol.Writer)
+    Call Connection.Close(False)
     
     Protocol.Writer.Clear
 End Sub
@@ -612,7 +601,6 @@ Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As 
 On Error GoTo ErrHandler
   
     Call WriteErrorMsg(nUserIndex, sMessage, True)
-    Call FlushBuffer(nUserIndex)
     Call CloseSocket(nUserIndex)
   
   Exit Sub
@@ -682,15 +670,16 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-
-If UserList(UserIndex).ConnIDValida Then
-    
-    Server.Flush UserList(UserIndex).Connection
-    Server.Kick UserList(UserIndex).Connection
-    
-    UserList(UserIndex).ConnIDValida = False
-End If
   
+    With UserList(UserIndex)
+        If (.ConnIDValida) Then
+            Call .Connection.Close(False)
+            
+            Set .Connection = Nothing
+            .ConnIDValida = False
+        End If
+    End With
+
   Exit Sub
   
 ErrHandler:
@@ -1176,8 +1165,7 @@ With UserList(UserIndex)
     'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
     MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
-    MapInfo(.Pos.Map).Players.Add UserIndex
-    
+
     If .Stats.SkillPts > 0 Then
         Call WriteLevelUp(UserIndex, .Stats.SkillPts)
     End If
@@ -1825,7 +1813,7 @@ With UserList(UserIndex)
     
     .Char.FX = 0
     .Char.Loops = 0
-    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
+    Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
     
     .flags.UserLogged = False
     .Counters.Saliendo = False
@@ -1859,8 +1847,7 @@ With UserList(UserIndex)
     
         'Update Map Users
         MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
-        MapInfo(Map).Players.Remove UserIndex
-    
+
         If MapInfo(Map).NumUsers < 0 Then
             MapInfo(Map).NumUsers = 0
         End If
@@ -1962,26 +1949,4 @@ Public Function UnsignedLongToSigned(ByVal Value As Double) As Long
     Else
         UnsignedLongToSigned = Value - 4294967296#
     End If
-End Function
-
-Public Function GetStringIp(ByVal IPAddress As Double) As String
-    Dim X       As Integer
-    Dim Num     As Integer
-    
-    If IPAddress < 0 Then IPAddress = IPAddress + 4294967296#
-    
-    For X = 1 To 4
-        Num = Int(IPAddress / 256 ^ (4 - X))
-        IPAddress = IPAddress - (Num * 256 ^ (4 - X))
-        If Num > 255 Then
-            GetStringIp = "0.0.0.0"
-            Exit Function
-        End If
-
-        If X = 1 Then
-            GetStringIp = Num
-        Else
-            GetStringIp = GetStringIp & "." & Num
-        End If
-    Next
 End Function

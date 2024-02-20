@@ -651,13 +651,13 @@ On Error Resume Next
     Dim X As Long
     Dim ByFlags As Byte
     Dim LoopC As Long
-    Dim MapWriter As Network.Writer
-    Dim InfWriter As Network.Writer
+    Dim MapWriter As BinaryWriter
+    Dim InfWriter As BinaryWriter
     Dim IniManager As clsIniManager
     Dim NpcInvalido As Boolean
     
-    Set MapWriter = New Network.Writer
-    Set InfWriter = New Network.Writer
+    Set MapWriter = New BinaryWriter
+    Set InfWriter = New BinaryWriter
     Set IniManager = New clsIniManager
     
     If FileExist(MAPFILE & ".map", vbNormal) Then
@@ -1917,8 +1917,8 @@ On Error GoTo errh
     Dim npcfile As String
     Dim Leer As clsIniManager
     Dim I As Long
-    Dim MapReader As Network.Reader
-    Dim InfReader As Network.Reader
+    Dim MapReader As BinaryReader
+    Dim InfReader As BinaryReader
     Dim Buff1() As Byte
     Dim Buff2() As Byte
 
@@ -1947,10 +1947,10 @@ On Error GoTo errh
     Close hFile
       
     'map Header
-    Set MapReader = New Network.Reader
+    Set MapReader = New BinaryReader
     Call MapReader.SetData(Buff1)
     
-    Set InfReader = New Network.Reader
+    Set InfReader = New BinaryReader
     Call InfReader.SetData(Buff2)
     
     MapInfo(Map).MapVersion = MapReader.ReadInt16
@@ -1967,8 +1967,6 @@ On Error GoTo errh
     'inf Header
     Call InfReader.Skip(10) ' Double + Int
 
-    Set MapInfo(Map).Players = New Network.Group
-    
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
             Call LoadMapDataForXAndY(Map, X, Y, MapReader, InfReader)
@@ -2046,7 +2044,7 @@ errh:
 
 End Sub
 
-Private Sub LoadMapDataForXAndY(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByRef MapReader As Network.Reader, ByRef InfReader As Network.Reader)
+Private Sub LoadMapDataForXAndY(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByRef MapReader As BinaryReader, ByRef InfReader As BinaryReader)
 
 On Error GoTo ErrHandler
 

@@ -50,8 +50,8 @@ End Enum
 ''
 'Auxiliar ByteQueue used as buffer to generate messages not intended to be sent right away.
 'Specially usefull to create a message once and send it over to several clients.
-Public Writer  As Network.Writer
-Public Reader  As Network.Reader
+Public Writer  As BinaryWriter
+Public Reader  As BinaryReader
 
 #If EnableSecurity = 0 Then
 Private Enum ServerPacketID
@@ -479,7 +479,7 @@ Public Sub InitAuxiliarBuffer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Set Writer = New Network.Writer
+    Set Writer = New BinaryWriter
   
   Exit Sub
   
@@ -14461,29 +14461,6 @@ Public Sub WritePong(ByVal UserIndex As Integer, ByVal Tick As Long)
 End Sub
 
 ''
-' Flushes the outgoing data buffer of the user.
-'
-' @param    UserIndex User whose outgoing data buffer will be flushed.
-
-Public Sub FlushBuffer(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Sends all data existing in the buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    If (UserList(UserIndex).ConnIDValida) Then
-        TCP.Flush UserIndex
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
-End Sub
-
-''
 ' Prepares the "SetInvisible" message and returns it.
 '
 ' @param    CharIndex The char turning visible / invisible.
@@ -16564,7 +16541,6 @@ On Error GoTo ErrHandler
             Call modSession.CleanSessionSlot(SessionIndex)
         Else
             Call WriteCloseForm(UserIndex, "frmAccount")
-            Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
         End If
         
@@ -16680,7 +16656,6 @@ ErrHandler:
 
     Call WriteErrorMsg(UserIndex, "Se produjo un error al crear el personaje. Intente denuevo más tarde", False)
     Call WriteCloseForm(UserIndex, "frmCrearPersonaje")
-    Call FlushBuffer(UserIndex)
     Call CloseSocket(UserIndex)
 End Sub
  
@@ -16741,15 +16716,12 @@ On Error GoTo ErrHandler
                     Call SecurityIp.IpCleanConnectionInterval(.IPLong)
 
                 Else
-                Call FlushBuffer(UserIndex)
                 Call CloseSocket(UserIndex)
             End If
         Else
-            Call Protocol.FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
         End If
         
-        Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
             
     End With

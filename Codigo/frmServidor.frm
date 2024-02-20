@@ -542,7 +542,7 @@ On Error Resume Next
     If FileExist(LogPath & "Resurrecciones.log", vbNormal) Then Kill LogPath & "Resurrecciones.log"
     If FileExist(LogPath & "Teleports.Log", vbNormal) Then Kill LogPath & "Teleports.Log"
 
-    Call Server.Close
+    Call TCP.Disconnect
     
     Dim LoopC As Integer
     
@@ -662,8 +662,7 @@ Private Sub cmdResetListen_Click()
     'Cierra el socket de escucha
 On Error GoTo ErrHandler
   
-    Call Server.Close
-    
+    Call TCP.Disconnect
     Call TCP.Listen("0.0.0.0", CStr(Puerto))
     
   Exit Sub

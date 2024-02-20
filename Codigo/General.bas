@@ -261,7 +261,14 @@ On Error Resume Next
 
     ChDir App.Path
     ChDrive App.Path
+        
+    ' Initialize Aurora
+    Dim Aurora_Configuration As Aurora_Engine.Kernel_Properties
+    Aurora_Configuration.LogFilename = App.Path & "Aurora.log"
+    Call Kernel.Initialize(eKernelModeServer, Aurora_Configuration)
     
+    Set Aurora_Network = Kernel.Network
+        
     ' Initialize the Rnd seed
     Call Randomize
     
@@ -457,8 +464,8 @@ On Error Resume Next
     
     While (Running)
         DoEvents
-
-        Call TCP.Poll
+        
+        Call Kernel.Tick
     Wend
 
     Call CloseServer
@@ -2489,7 +2496,6 @@ On Error GoTo ErrHandler
                             Call WriteLoginScreenShow(I)
                         End If
                                          
-                        Call FlushBuffer(I)
                         Call CloseSocket(I, True)
                     End If
                 End If

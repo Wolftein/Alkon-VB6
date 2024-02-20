@@ -113,6 +113,19 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QueryObservers de modAreas.bas")
 End Function
 
+Public Function QueryAt(ByVal Map As Long, ByVal X As Long, ByVal Y As Long, ByVal Distance As Long, ByRef Result() As Collision.UUID, Optional ByVal Selection As Long = 255, Optional ByVal Sort As Grid_Sort = eGridSortNone) As Long
+On Error GoTo ErrHandler
+
+    Call World.QueryAt(Map, X, Y, Distance, Selection, Sort, Result)
+    
+    QueryAt = UBound(Result)
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QueryAt de modAreas.bas")
+End Function
+
 Public Function Pack(ByVal Map As Long, ByVal X As Long, ByVal Y As Long) As Long
 
     Pack = ((Map And &H3FF) * &H4000) Or ((X And &H7F) * &H80) Or (Y And &H7F) ' 10 + 7 + 7 = 24B UniqueID

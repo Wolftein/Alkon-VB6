@@ -881,9 +881,6 @@ On Error GoTo hayerror
                         Call CloseSocket(iUserIndex)
                     End If
                 End If
-                
-                'If there is anything to be sent, we send it
-                Call FlushBuffer(iUserIndex)
             End If
         End With
     Next iUserIndex
