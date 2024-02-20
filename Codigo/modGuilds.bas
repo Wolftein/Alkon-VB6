@@ -1086,6 +1086,8 @@ On Error GoTo ErrHandler
             For I = 1 To GuildList(GuildIndex).MemberCount
                 If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
                     UserName = GuildList(GuildIndex).Members(I).NameUser
+                    GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER
+                    GuildList(GuildIndex).Members(I).RoleIndex = GetRoleIndexFromRoleId(GuildIndex, ID_ROLE_LEADER)
                     Exit For
                 End If
             Next I
