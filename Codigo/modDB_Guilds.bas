@@ -330,7 +330,7 @@ On Error GoTo ErrHandler
         "SELECT " & _
             "ID_GUILD " & _
         "FROM " & _
-            "GUILD_INFO "
+            "GUILD_INFO ORDER BY ID_GUILD ASC"
     
     Set GuildIdListDB = ExecuteSql(Sql)
     
