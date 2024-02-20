@@ -77,20 +77,21 @@ Public Enum eWorkerStoreAction
     WorkerStoreCraftItem
 End Enum
 
-Private Type tFont
-    red As Byte
-    green As Byte
-    blue As Byte
-    bold As Boolean
-    italic As Boolean
-End Type
-
 Public Enum eWorkerStoreServerSubAction
     ShowStore = 1
     OpenFormForCreation = 2
     OpenStore = 3
     ItemCrafted = 4
 End Enum
+
+Private Type UpgradeType
+      IdUpgrade As Integer
+      UpgradeDate As String
+      UpgradeBy As String
+      IsEnabled As Boolean
+      UpgradeLevel As Byte
+End Type
+
 
 #If EnableSecurity = 0 Then
 
@@ -433,198 +434,81 @@ Private Enum ClientPacketID
 End Enum
 #End If
 
-Public Enum FontTypeNames
-    FONTTYPE_TALK
-    FONTTYPE_FIGHT
-    FONTTYPE_WARNING
-    FONTTYPE_INFO
-    FONTTYPE_INFOBOLD
-    FONTTYPE_EJECUCION
-    FONTTYPE_PARTY
-    FONTTYPE_VENENO
-    FONTTYPE_GUILD
-    FONTTYPE_SERVER
-    FONTTYPE_GUILDMSG
-    FONTTYPE_CONSEJO
-    FONTTYPE_CONSEJOCAOS
-    FONTTYPE_CONSEJOVesA
-    FONTTYPE_CONSEJOCAOSVesA
-    FONTTYPE_CENTINELA
-    FONTTYPE_GMMSG
-    FONTTYPE_GM
-    FONTTYPE_NEUTRAL
-    FONTTYPE_CITIZEN
-    FONTTYPE_CONSE
-    FONTTYPE_DIOS
-    FONTTYPE_NPCNAME
-End Enum
+Private Reader   As BinaryReader ' @NOTE: need refactoring, this is so its easier to use in every handler
+Private Writer   As BinaryWriter ' @NOTE: same as above
+Private Client   As Network_Client
+Private Protocol As Network_Protocol
+Private bConnected As Boolean
 
-Private Type UpgradeType
-      IdUpgrade As Integer
-      UpgradeDate As String
-      UpgradeBy As String
-      IsEnabled As Boolean
-      UpgradeLevel As Byte
-End Type
+Private Sub OnNetworkConnect(ByVal Client As Network_Client)
+    bConnected = True
 
-Public FontTypes(23) As tFont
-
-''
-' Initializes the fonts array
-
-Public Sub InitFonts()
-
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-On Error GoTo ErrHandler
-
-    With FontTypes(FontTypeNames.FONTTYPE_TALK)
-        .red = 255
-        .green = 255
-        .blue = 255
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_FIGHT)
-        .red = 255
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_WARNING)
-        .red = 32
-        .green = 51
-        .blue = 223
-        .bold = 1
-        .italic = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_INFO)
-        .red = 65
-        .green = 190
-        .blue = 156
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_INFOBOLD)
-        .red = 65
-        .green = 190
-        .blue = 156
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_EJECUCION)
-        .red = 130
-        .green = 130
-        .blue = 130
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_PARTY)
-        .red = 255
-        .green = 180
-        .blue = 250
-    End With
-    
-    FontTypes(FontTypeNames.FONTTYPE_VENENO).green = 255
-    
-    With FontTypes(FontTypeNames.FONTTYPE_GUILD)
-        .red = 255
-        .green = 255
-        .blue = 255
-        .bold = 1
-    End With
-    
-    FontTypes(FontTypeNames.FONTTYPE_SERVER).green = 185
-    
-    With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
-        .red = 228
-        .green = 199
-        .blue = 27
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CONSEJO)
-        .red = 130
-        .green = 130
-        .blue = 255
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOS)
-        .red = 255
-        .green = 60
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOVesA)
-        .green = 200
-        .blue = 255
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOSVesA)
-        .red = 255
-        .green = 50
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CENTINELA)
-        .green = 255
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_GMMSG)
-        .red = 255
-        .green = 255
-        .blue = 255
-        .italic = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_GM)
-        .red = 30
-        .green = 255
-        .blue = 30
-        .bold = 1
-    End With
-    'RGBA(117, 117, 117, 255))
-    With FontTypes(FontTypeNames.FONTTYPE_NEUTRAL)
-        .red = 117
-        .green = 117
-        .blue = 117
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CITIZEN)
-        .blue = 200
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_CONSE)
-        .red = 30
-        .green = 150
-        .blue = 30
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_DIOS)
-        .red = 250
-        .green = 250
-        .blue = 150
-        .bold = 1
-    End With
-    
-    With FontTypes(FontTypeNames.FONTTYPE_NPCNAME)
-        .red = 182
-        .green = 169
-        .blue = 81
-        .bold = 1
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitFonts de Protocol.bas")
+    Set Writer = New BinaryWriter
 End Sub
+
+Private Sub OnNetworkClose(ByVal Client As Network_Client)
+    bConnected = False
+
+    Call ResetAllInfo(True)
+End Sub
+
+Private Sub OnNetworkSend(ByVal Client As Network_Client, ByVal Message As BinaryReader)
+    ' #SECURITY
+End Sub
+
+Private Sub OnNetworkRecv(ByVal Client As Network_Client, ByVal Message As BinaryReader)
+   
+    Set Reader = Message
+
+    While (Message.GetAvailable() > 0)
+        Call HandleIncomingData
+    Wend
+
+    Set Reader = Nothing
+    
+End Sub
+
+Private Sub OnNetworkError(ByVal Client As Network_Client, ByVal Error As Long, ByVal Description As String)
+        ' #SECURITY
+End Sub
+
+
+Public Sub Connect(ByVal Address As String, ByVal Service As String)
+
+    If (Protocol Is Nothing) Then
+        Set Protocol = New Network_Protocol
+        
+        Call Protocol.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkClose, AddressOf OnNetworkRecv, AddressOf OnNetworkSend, AddressOf OnNetworkError)
+    End If
+    
+    If (Not Client Is Nothing) Then
+        Call Client.Close(True)
+    End If
+    
+    Set Client = Aurora_Network.Connect(Address, Service)
+    Call Client.SetProtocol(Protocol)
+    
+End Sub
+
+Public Sub Shutdown(Optional ByVal Forcibly As Boolean = False)
+    Call Client.Close(Forcibly)
+End Sub
+
+Public Sub Send(ByVal Urgent As Boolean)
+    Call Client.Write(Writer)
+    
+    If (Urgent) Then
+        Call Client.Flush
+    End If
+    
+    Call Writer.Clear
+End Sub
+
+Public Function IsConnected() As Boolean
+
+    IsConnected = bConnected
+    
+End Function
 
 Public Function HandleLogin() As Boolean
     If EstadoLogin = E_MODO.Normal Then
@@ -5206,7 +5090,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteString8(getCode)
 #End If
 
-    Call modNetwork.Send(False)
+    Call Send(False)
     
     Exit Sub
   
@@ -5232,7 +5116,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(chat)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5258,7 +5142,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(chat)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5288,7 +5172,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(chat)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5314,7 +5198,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Heading)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5337,7 +5221,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestPositionUpdate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5360,7 +5244,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Attack)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5383,7 +5267,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PickUp)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5406,7 +5290,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.SafeToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5429,7 +5313,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.ResuscitationSafeToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5447,7 +5331,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestPartyForm)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
    
   Exit Sub
   
@@ -5472,7 +5356,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.ItemUpgrade)
     Call Writer.WriteInt16(ItemIndex)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5495,7 +5379,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestStadictis)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5518,7 +5402,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestSkills)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5541,7 +5425,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.CommerceEnd)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5564,7 +5448,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UserCommerceEnd)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5587,7 +5471,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UserCommerceConfirm)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5610,7 +5494,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.BankEnd)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5633,7 +5517,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UserCommerceOk)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5656,7 +5540,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UserCommerceReject)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5686,7 +5570,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5707,7 +5591,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5733,7 +5617,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5761,7 +5645,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5789,7 +5673,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5817,7 +5701,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5843,7 +5727,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Skill)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5866,7 +5750,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UseSpellMacro)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5892,7 +5776,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5923,7 +5807,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Skill)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5950,7 +5834,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -5977,7 +5861,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6004,7 +5888,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Heading)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6035,7 +5919,7 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt8(skillEdt(I))
         Next I
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6062,7 +5946,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(creature)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6091,7 +5975,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6120,7 +6004,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6149,7 +6033,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6178,7 +6062,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6208,7 +6092,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Title)
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6237,7 +6121,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(upwards)
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6266,7 +6150,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(upwards)
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6295,7 +6179,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteInt8(OfferSlot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6320,7 +6204,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.UserCommerceOfferGold)
         Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6340,7 +6224,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(chat)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6363,7 +6247,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Online)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6386,7 +6270,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Quit)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6409,7 +6293,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestAccountState)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6432,7 +6316,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PetStand)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6455,7 +6339,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PetFollow)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6480,7 +6364,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteBool(fromForm)
     Call Writer.WriteInt8(petSlot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6503,7 +6387,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.ReleasePet)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6527,7 +6411,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.TrainList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6550,7 +6434,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Rest)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6573,7 +6457,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Meditate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6596,7 +6480,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Resucitate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6619,7 +6503,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Consultation)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -6643,7 +6527,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Heal)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6666,7 +6550,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Help)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6689,7 +6573,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestStats)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6712,7 +6596,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.CommerceStart)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6735,7 +6619,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.BankStart)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6758,7 +6642,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Enlist)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6781,7 +6665,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Information)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6804,7 +6688,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Reward)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6827,7 +6711,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.UpTime)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6850,7 +6734,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PartyLeave)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6873,7 +6757,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PartyCreate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6897,7 +6781,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Inquiry)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6917,7 +6801,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6945,7 +6829,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6968,7 +6852,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.PartyOnline)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -6995,7 +6879,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7022,7 +6906,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7045,7 +6929,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.GMRequest)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7071,7 +6955,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7098,7 +6982,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Desc)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7128,7 +7012,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7155,7 +7039,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7182,7 +7066,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(opt)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7205,7 +7089,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.LeaveFaction)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7232,7 +7116,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7259,7 +7143,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7286,7 +7170,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7315,7 +7199,7 @@ On Error GoTo ErrHandler
             
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7344,7 +7228,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7373,7 +7257,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteString8(Guild)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7396,7 +7280,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(GuildName)
         Call Writer.WriteInt8(NewAlignment)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7421,7 +7305,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.InitCrafting)
         Call Writer.WriteInt32(cantidad)
             
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 
   Exit Sub
@@ -7443,7 +7327,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.Home)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7472,7 +7356,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.GMMessage)
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7496,7 +7380,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.showName)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7520,7 +7404,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.OnlineRoyalArmy)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7544,7 +7428,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.OnlineChaosLegion)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7574,7 +7458,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7602,7 +7486,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7626,7 +7510,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.serverTime)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7656,7 +7540,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7684,7 +7568,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(Map)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7708,7 +7592,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.WarpMeToTarget)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7746,7 +7630,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7776,7 +7660,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7800,7 +7684,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.SOSShowList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7828,7 +7712,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7858,7 +7742,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7882,7 +7766,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.invisible)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7906,7 +7790,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.GMPanel)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7930,7 +7814,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.RequestUserList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7970,7 +7854,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(AdminNotes) ' AdminNotes
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -7994,7 +7878,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.KillNPC)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8028,7 +7912,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(AdminNotes)
         Call Writer.WriteInt16(PunishmentID)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8066,7 +7950,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Arg1)
         Call Writer.WriteString8(arg2)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8078,7 +7962,7 @@ Public Sub WriteRequestStatsBosses()
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.RequestStatsBosses)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
 End Sub
 
 ''
@@ -8103,7 +7987,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8133,7 +8017,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8163,7 +8047,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8193,7 +8077,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8223,7 +8107,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8253,7 +8137,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8283,7 +8167,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8307,7 +8191,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.OnlineGM)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8335,7 +8219,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(Map)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8365,7 +8249,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8395,7 +8279,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8428,7 +8312,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(AdminNotes)
         Call Writer.WriteInt16(PunishmentTypeId)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8458,7 +8342,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8482,7 +8366,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.NPCFollow)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8512,7 +8396,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8536,7 +8420,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.SpawnListRequest)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8564,7 +8448,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(creatureIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8588,7 +8472,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ResetNPCInventory)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8612,7 +8496,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.CleanWorld)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8640,7 +8524,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8667,7 +8551,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8697,7 +8581,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8731,7 +8615,7 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt8(Ip(I))
         Next I
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8759,7 +8643,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteString8(Guild)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8794,7 +8678,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Radio)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8818,7 +8702,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.TeleportDestroy)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8842,7 +8726,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.RainToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8870,7 +8754,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Desc)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8901,7 +8785,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(Map)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8937,7 +8821,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8965,7 +8849,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -8993,7 +8877,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9022,7 +8906,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9046,7 +8930,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.DestroyAllItemsInArea)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9076,7 +8960,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9106,7 +8990,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9130,7 +9014,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ItemsInTheFloor)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9160,7 +9044,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9190,7 +9074,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9214,7 +9098,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.dumpIPTables)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9244,7 +9128,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9272,7 +9156,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(Trigger)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9296,7 +9180,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.AskTrigger)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9320,7 +9204,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.BannedIPList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9344,7 +9228,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.BannedIPReload)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9372,7 +9256,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Guild)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9418,7 +9302,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Reason)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9452,7 +9336,7 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt8(Ip(I))
         Next I
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9479,7 +9363,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.CreateItem)
         Call Writer.WriteInt16(ItemIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9503,7 +9387,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.DestroyItems)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9535,7 +9419,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(Reason)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9567,7 +9451,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(Reason)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9594,7 +9478,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(midiID)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9621,7 +9505,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(waveID)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9654,7 +9538,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(punishment)
         Call Writer.WriteString8(NewText)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9678,7 +9562,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.TileBlockedToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9702,7 +9586,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.KillNPCNoRespawn)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9726,7 +9610,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.KillAllNearbyNPCs)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9756,7 +9640,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9780,7 +9664,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ChangeMOTD)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9808,7 +9692,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9836,7 +9720,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Message)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9864,7 +9748,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(NpcIndex)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9892,7 +9776,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(NpcIndex)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9923,7 +9807,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(ObjectIndex)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9954,7 +9838,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(ObjectIndex)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -9978,7 +9862,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.NavigateToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10002,7 +9886,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ServerOpenToUsersToggle)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10031,7 +9915,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10062,7 +9946,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10087,7 +9971,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteString8(GuildName)
     Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10118,7 +10002,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10152,7 +10036,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(MD5.GetMD5String(sNewPassword))
         Call MD5.MD5Reset
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10185,7 +10069,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(newMail)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10218,7 +10102,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(newName)
 
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10241,7 +10125,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(GuildName)
         Call Writer.WriteString8(newGuildName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10266,7 +10150,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.DoBackUp)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10294,7 +10178,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(Guild)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10318,7 +10202,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.SaveMap)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10347,7 +10231,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(isPK)
 
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10376,7 +10260,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(PermitirOcultar)
 
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10404,7 +10288,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(PermitirInvocar)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10433,7 +10317,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(backup)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10462,7 +10346,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(restrict)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10491,7 +10375,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(nomagic)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10519,7 +10403,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(noinvi)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -10547,7 +10431,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(noresu)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10575,7 +10459,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(land)
        
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10603,7 +10487,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(zone)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10631,7 +10515,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(forbid)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10655,7 +10539,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.SaveChars)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10679,7 +10563,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.CleanSOS)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10703,7 +10587,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ShowServerForm)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10727,7 +10611,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ShowDenouncesList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10751,7 +10635,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.EnableDenounces)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10775,7 +10659,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.KickAllChars)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10799,7 +10683,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ReloadNPCs)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10823,7 +10707,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ReloadServerIni)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10847,7 +10731,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ReloadSpells)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10871,7 +10755,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ReloadObjects)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10895,7 +10779,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.Restart)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10919,7 +10803,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.ResetAutoUpdate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10951,7 +10835,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(g)
         Call Writer.WriteInt8(b)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -10975,7 +10859,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.Ignored)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11006,7 +10890,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteInt8(Slot)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11033,7 +10917,7 @@ Public Sub WritePing()
     Call Writer.WriteInt8(ClientPacketID.Ping)
     Call Writer.WriteInt32(timeGetTime)
         
-    Call modNetwork.Send(True)
+    Call Send(True)
 
     Exit Sub
   
@@ -11066,7 +10950,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(sClave)
         Call Writer.WriteString8(sValor)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11097,7 +10981,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11124,7 +11008,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.RemovePretorianClan)
         Call Writer.WriteInt16(Map)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11152,7 +11036,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(dialog)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11177,7 +11061,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.Impersonate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11201,7 +11085,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.Imitate)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11229,7 +11113,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(RecordIndex)
         Call Writer.WriteString8(Observation)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11259,7 +11143,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Reason)
 
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11285,7 +11169,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(RecordIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11309,7 +11193,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GMCommands)
     Call Writer.WriteInt8(eGMCommands.RecordListRequest)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11335,7 +11219,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt8(RecordIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11361,7 +11245,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(newSlot)
         Call Writer.WriteInt8(moveType)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11396,7 +11280,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11420,7 +11304,7 @@ On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ClientPacketID.PMList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11444,7 +11328,7 @@ On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ClientPacketID.PMDeleteList)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11479,7 +11363,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteInt8(PMIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11514,7 +11398,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(UserName)
         Call Writer.WriteInt8(PMIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11537,7 +11421,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(iAction)
         Call Writer.WriteInt8(Slot)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11557,7 +11441,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.Participar)
 
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11576,7 +11460,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.RequestTournamentCompetitors)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11597,7 +11481,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.Descalificar)
         Call Writer.WriteString8(Participante)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11620,7 +11504,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Participante2)
         Call Writer.WriteInt16(ArenaIndex)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11640,7 +11524,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.CerrarTorneo)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11659,7 +11543,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.IniciarTorneo)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11688,7 +11572,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(EditOption)
         Call Writer.WriteInt8(NewValue)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11709,7 +11593,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
         Call Writer.WriteInt8(eTournamentEdit.ieSaveConfig)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11730,7 +11614,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eTournamentEdit.ieSaveConfig)
         Call Writer.WriteInt32(gold)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11757,7 +11641,7 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt16(ItemList(lItem))
         Next lItem
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11784,7 +11668,7 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt8(ClassList(lClass))
         Next lClass
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11813,7 +11697,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11846,7 +11730,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(User2_X)
         Call Writer.WriteInt8(User2_Y)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11866,7 +11750,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.RequestTournamentConfig)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11892,7 +11776,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.HigherAdminsMessage)
         Call Writer.WriteString8(Message)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -11924,7 +11808,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(MD5HushYo)
     #End If
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11949,7 +11833,7 @@ On Error GoTo ErrHandler
          Call Writer.WriteString8(AccountGetToken())
          Call Writer.WriteString8(RandomClientToken)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -11978,7 +11862,7 @@ On Error GoTo ErrHandler
         
         Acc_Data.Acc_Waiting_CharName = UserName
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -12008,7 +11892,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(App.Revision)
         Call Writer.WriteString8(RandomClientToken)
             
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 
   
@@ -12035,7 +11919,7 @@ On Error GoTo ErrHandler
          Call Writer.WriteString8(RandomClientToken)
          Call Writer.WriteString8(Acc_Data.Acc_Respuesta)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -12062,7 +11946,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(RandomClientToken)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -12082,7 +11966,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(AccountGetToken())
         Call Writer.WriteString8(RandomClientToken)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12097,7 +11981,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.Chat_desafio)
         Call Writer.WriteString8(Texto)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12109,7 +11993,7 @@ Public Sub WriteCancel_desafio()
 On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.Cancel_desafio)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12123,7 +12007,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.Accept_desafio)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12146,7 +12030,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Resucitar)
         Call Writer.WriteInt8(Elementales)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12162,7 +12046,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(punishmentType)
         Call Writer.WriteString8(userToPunish)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12175,7 +12059,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.CancelarElDuelo)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12208,7 +12092,7 @@ On Error GoTo ErrHandler
         End If
     End If
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12221,7 +12105,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.Duelos)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12234,7 +12118,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.AceptarDuelo)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12247,7 +12131,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RechazarDuelo)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12266,7 +12150,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.DueloPublico)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12285,7 +12169,7 @@ On Error GoTo ErrHandler
 
         Call Writer.WriteInt8(ClientPacketID.CancelarEspera)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12305,7 +12189,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12326,7 +12210,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt32(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12347,7 +12231,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12368,7 +12252,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12387,7 +12271,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.AccBankStart)
     Call Writer.WriteString8(Password)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12405,7 +12289,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.AccBankEnd)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12425,7 +12309,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteString8(Token)
     Call Writer.WriteString8(Password)
       
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12446,7 +12330,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(NoInmo)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   
   Exit Sub
@@ -12468,7 +12352,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteBool(MismoBando)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12490,7 +12374,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(eGMCommands.SpawnBoss)
         Call Writer.WriteInt8(Val(BossID))
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12511,7 +12395,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt(GroupRecipeIndex)
         Call Writer.WriteBool(FromMacro)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12530,7 +12414,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.SelectPet)
     Call Writer.WriteInt8(PetIndex)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12548,7 +12432,7 @@ On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.RequestPetSelection)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12564,7 +12448,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt16(MasteryGroup)
     Call Writer.WriteInt16(MasteryId)
         
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12584,7 +12468,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GuildCreate)
     Call Writer.WriteString16(GuildName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
     Exit Sub
   
@@ -12600,7 +12484,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteInt(QuestId)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
     Exit Sub
   
@@ -12617,7 +12501,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt(InventorySlot)
     Call Writer.WriteInt(Quantity)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
     Exit Sub
   
@@ -12633,7 +12517,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt(InvitationIndex)
     Call Writer.WriteBool(Accepted)
 
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12656,7 +12540,7 @@ On Error GoTo ErrHandler
     End If
     Call Writer.WriteBool(Accepted)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12678,7 +12562,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt16(Slot)
     Call Writer.WriteInt16(Box)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12709,7 +12593,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Permissions(I))
     Next I
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12726,7 +12610,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt32(RoleId)
     Call Writer.WriteInt(TargetUserId)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12742,7 +12626,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(eRoleAction.Delete)
     Call Writer.WriteInt32(RoleId)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -12758,7 +12642,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(UpgradeNumber)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
   Exit Sub
   
 ErrHandler:
@@ -13227,7 +13111,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(ClientPacketID.GuildBankEnd)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -13262,7 +13146,7 @@ Public Sub WriteWorkerStore_Create(ByRef ItemsToCraft As tCurrentOpenStore)
         
     Next I
 
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 End Sub
 
@@ -13273,7 +13157,7 @@ Public Sub WriteWorkerStore_Close()
     ' Packet Subtype
     Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreClose)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 End Sub
 
@@ -13396,7 +13280,7 @@ Public Sub WriteWorkerStore_CraftItem(ByVal SelectedItemIndex As Integer, ByRef 
     Call Writer.WriteInt16(SelectedItemIndex)
     Call Writer.WriteString16(InstanceId)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 End Sub
 
@@ -13405,7 +13289,7 @@ Public Sub WriteWorkerStore_WorkerStoreGetRecipes()
     Call Writer.WriteInt8(ClientPacketID.WorkerStore)
     Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreGetRecipes)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
 End Sub
 Private Sub HandleGuildUpgradesList()
@@ -13573,7 +13457,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   
@@ -13601,7 +13485,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteString16(NamePlayer)
     Call Writer.WriteBool(Accepted)
     
-    Call modNetwork.Send(False)
+    Call Send(False)
     
   Exit Sub
   

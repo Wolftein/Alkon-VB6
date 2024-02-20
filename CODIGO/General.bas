@@ -820,8 +820,8 @@ On Error GoTo ErrHandler
     Dim Buffer() As Byte
     Call Chunk.GetData(Buffer)
     
-    Dim Reader As Network.Reader
-    Set Reader = New Network.Reader
+    Dim Reader As BinaryReader
+    Set Reader = New BinaryReader
     Call Reader.SetData(Buffer)
 
     'map Header
@@ -1257,10 +1257,8 @@ Public Sub StartGame()
         Call CheckSecurity
 #End If
 
+        ' Flush Visual Basic 6 - UI
         Call Aurora_Graphics.Flush
-        ' If there is anything to be sent, we send it and poll all network events
-        Call modNetwork.Flush
-        Call modNetwork.Poll
 
         ' Update audio thread
         Call Engine_Audio.Update(GetTickCount(), UserPos.X, UserPos.Y)
@@ -1319,7 +1317,7 @@ On Error GoTo ErrHandler
     Call LoadEnabledClasses
     
     ' Initialize FONTTYPES
-    Call Protocol.InitFonts
+    Call InitFonts
 
     PlayerData.CurrentMap.Number = 1
     
@@ -1348,7 +1346,6 @@ On Error GoTo ErrHandler
 
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
-    Call modNetwork.Initialise
 #If EnableSecurity Then
     Call Security.StartSecurity
 #End If
@@ -2497,5 +2494,163 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
       Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OpenDiscordLink de frmConnect.frm")
+End Sub
+
+
+''
+' Initializes the fonts array
+
+Public Sub InitFonts()
+
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'
+'***************************************************
+On Error GoTo ErrHandler
+
+    With FontTypes(FontTypeNames.FONTTYPE_TALK)
+        .red = 255
+        .green = 255
+        .blue = 255
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_FIGHT)
+        .red = 255
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_WARNING)
+        .red = 32
+        .green = 51
+        .blue = 223
+        .bold = 1
+        .italic = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_INFO)
+        .red = 65
+        .green = 190
+        .blue = 156
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_INFOBOLD)
+        .red = 65
+        .green = 190
+        .blue = 156
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_EJECUCION)
+        .red = 130
+        .green = 130
+        .blue = 130
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_PARTY)
+        .red = 255
+        .green = 180
+        .blue = 250
+    End With
+    
+    FontTypes(FontTypeNames.FONTTYPE_VENENO).green = 255
+    
+    With FontTypes(FontTypeNames.FONTTYPE_GUILD)
+        .red = 255
+        .green = 255
+        .blue = 255
+        .bold = 1
+    End With
+    
+    FontTypes(FontTypeNames.FONTTYPE_SERVER).green = 185
+    
+    With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
+        .red = 228
+        .green = 199
+        .blue = 27
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CONSEJO)
+        .red = 130
+        .green = 130
+        .blue = 255
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOS)
+        .red = 255
+        .green = 60
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOVesA)
+        .green = 200
+        .blue = 255
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOSVesA)
+        .red = 255
+        .green = 50
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CENTINELA)
+        .green = 255
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_GMMSG)
+        .red = 255
+        .green = 255
+        .blue = 255
+        .italic = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_GM)
+        .red = 30
+        .green = 255
+        .blue = 30
+        .bold = 1
+    End With
+    'RGBA(117, 117, 117, 255))
+    With FontTypes(FontTypeNames.FONTTYPE_NEUTRAL)
+        .red = 117
+        .green = 117
+        .blue = 117
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CITIZEN)
+        .blue = 200
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_CONSE)
+        .red = 30
+        .green = 150
+        .blue = 30
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_DIOS)
+        .red = 250
+        .green = 250
+        .blue = 150
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_NPCNAME)
+        .red = 182
+        .green = 169
+        .blue = 81
+        .bold = 1
+    End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitFonts de Protocol.bas")
 End Sub
 

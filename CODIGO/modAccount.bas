@@ -219,11 +219,10 @@ On Error GoTo ErrHandler
     Call frmConnect.CheckServers
     
     EstadoLogin = Mode
-    If (modNetwork.IsConnected) Then
+    If (Protocol.IsConnected()) Then
         Call HandleLogin
     Else
-        Call modNetwork.Disconnect
-        Call modNetwork.Connect(IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort))
+        Call Protocol.Connect(IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort))
     End If
     
   Exit Sub

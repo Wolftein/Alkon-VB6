@@ -37,6 +37,7 @@ Option Explicit
 Public Aurora_Audio    As Aurora_Engine.Audio_Service
 Public Aurora_Content  As Aurora_Engine.Content_Service
 Public Aurora_Graphics As Aurora_Engine.Graphic_Service
+Public Aurora_Network  As Aurora_Engine.Network_Service
 Public Aurora_Renderer As Aurora_Engine.Graphic_Renderer
 Public Aurora_Scene    As Aurora_Engine.Partitioner
 
@@ -1229,4 +1230,42 @@ Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
 
 Public Const MAP_URL As String = "https://manual.alkononline.com.ar/index.php?title=El_mundo"
+
+Public Enum FontTypeNames
+    FONTTYPE_TALK
+    FONTTYPE_FIGHT
+    FONTTYPE_WARNING
+    FONTTYPE_INFO
+    FONTTYPE_INFOBOLD
+    FONTTYPE_EJECUCION
+    FONTTYPE_PARTY
+    FONTTYPE_VENENO
+    FONTTYPE_GUILD
+    FONTTYPE_SERVER
+    FONTTYPE_GUILDMSG
+    FONTTYPE_CONSEJO
+    FONTTYPE_CONSEJOCAOS
+    FONTTYPE_CONSEJOVesA
+    FONTTYPE_CONSEJOCAOSVesA
+    FONTTYPE_CENTINELA
+    FONTTYPE_GMMSG
+    FONTTYPE_GM
+    FONTTYPE_NEUTRAL
+    FONTTYPE_CITIZEN
+    FONTTYPE_CONSE
+    FONTTYPE_DIOS
+    FONTTYPE_NPCNAME
+End Enum
+
+
+Public Type tFont
+    red As Byte
+    green As Byte
+    blue As Byte
+    bold As Boolean
+    italic As Boolean
+End Type
+
+
+Public FontTypes(23) As tFont
 

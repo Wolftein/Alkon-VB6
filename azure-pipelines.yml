@@ -51,11 +51,6 @@ steps:
     displayName: 'Register Aurora.Engine.dll'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
-
-  - script: 'call regsvr32 /s "$(Build.SourcesDirectory)\Aurora.Network.dll"'
-    displayName: 'Register Aurora.Network.dll'
-    workingDirectory:  '$(Build.SourcesDirectory)'
-    failOnStderr: true
   
   - script: 'dotnet $(System.ArtifactsDirectory)\tools\vb6wrapper.dll -p  "$(Build.SourcesDirectory)\$(AOProjectFile)" -o "$(Build.SourcesDirectory)\$(AOOutputExecutableFileName)"'
     displayName: 'Build Argentum Online Client'

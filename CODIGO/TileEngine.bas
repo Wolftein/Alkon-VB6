@@ -1509,6 +1509,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
     Set Aurora_Audio = Kernel.Audio
     Set Aurora_Content = Kernel.Content
     Set Aurora_Graphics = Kernel.Graphics
+    Set Aurora_Network = Kernel.Network
 
     ' Initialize Content Manager
     Aurora_Content.AddLocator "Textures", New clsContentLocatorPacked

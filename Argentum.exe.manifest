@@ -8,7 +8,7 @@
             </requestedPrivileges>
         </security>
     </trustInfo> 
-    <file name="Aurora.Engine.dll">
+        <file name="Aurora.Engine.dll">
         <typelib tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" version="2.0" flags="hasdiskimage" helpdir="" />
         <comClass clsid="{ABBAE0F7-F07B-4B11-9268-2FFF8C5B1822}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="Audio_Emitter.Audio_Emitter.1" threadingModel="apartment">
             <progid>Audio_Emitter.Audio_Emitter</progid>
@@ -21,6 +21,9 @@
         </comClass>
         <comClass clsid="{AD08ECDD-D7B4-4EFB-98CE-CABDF9407FF2}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="Memory_Chunk.Memory_Chunk.1" threadingModel="apartment">
             <progid>Memory_Chunk.Memory_Chunk</progid>
+        </comClass>
+        <comClass clsid="{767D45C2-C943-11EE-ADEA-1418C3A8EDB8}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="BinaryReader.BinaryReader.1" threadingModel="apartment">
+            <progid>BinaryReader.BinaryReader</progid>
         </comClass>
         <comClass clsid="{31D38D93-88C2-495C-AA2E-9F840C2170E2}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="Content_Service.Content_Service.1" threadingModel="apartment">
             <progid>Content_Service.Content_Service</progid>
@@ -45,9 +48,6 @@
         </comClass>
         <comClass clsid="{224196A2-5298-11EE-ADD5-1418C3A8EDB8}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="Utility.Utility.1" threadingModel="apartment">
             <progid>Utility.Utility</progid>
-        </comClass>
-        <comClass clsid="{767D45C2-C943-11EE-ADEA-1418C3A8EDB8}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="BinaryReader.BinaryReader.1" threadingModel="apartment">
-            <progid>BinaryReader.BinaryReader</progid>
         </comClass>
         <comClass clsid="{8AAA199E-C943-11EE-ADEA-1418C3A8EDB8}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="BinaryWriter.BinaryWriter.1" threadingModel="apartment">
             <progid>BinaryWriter.BinaryWriter</progid>
@@ -93,24 +93,6 @@
         </comClass>
         <comClass clsid="{A6857177-F1DB-41EF-8148-C6EB05A627CC}" tlbid="{F9712584-0257-4F93-9895-43F4BF05DC00}" progid="Kernel.Kernel.1" threadingModel="apartment">
             <progid>Kernel.Kernel</progid>
-        </comClass>
-    </file>
-    <file name="Aurora.Network.dll">
-        <typelib tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" version="1.5" flags="hasdiskimage" helpdir="" />
-        <comClass clsid="{9BE50AF2-385F-4C56-9826-65C320451642}" tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" progid="Reader.Reader.1" threadingModel="apartment">
-            <progid>Reader.Reader</progid>
-        </comClass>
-        <comClass clsid="{25DEA4F0-4C5B-4674-B357-2C6FFE8ABF46}" tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" progid="Writer.Writer.1" threadingModel="apartment">
-            <progid>Writer.Writer</progid>
-        </comClass>
-        <comClass clsid="{07CC11E3-D300-4CD4-9EB0-C4EB4D63865D}" tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" progid="Client.Client.1" threadingModel="apartment">
-            <progid>Client.Client</progid>
-        </comClass>
-        <comClass clsid="{ACF5D638-7DDD-443D-B9B4-E5DC3C01BB4C}" tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" progid="Group.Group.1" threadingModel="apartment">
-            <progid>Group.Group</progid>
-        </comClass>
-        <comClass clsid="{AC398261-6275-4797-950A-5B914DDB2130}" tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" progid="Server.Server.1" threadingModel="apartment">
-            <progid>Server.Server</progid>
         </comClass>
     </file>
 </assembly>
