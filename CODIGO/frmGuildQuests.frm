@@ -253,7 +253,7 @@ Private Function ShowAvailableQuests(ByRef LastControlPosition As Integer) As In
         
             QuestNotCompletedOrRepeatabale = Not IsQuestCompleted(.Id) Or (IsQuestCompleted(.Id) And .RepetitionQuantity > 0)
             CorrelativesCompleted = HasCorrelativesCompleted(.Id)
-            
+      
             If .Alignment > 0 Then
                 IsAlignmentCorrect = (PlayerData.Guild.Alignment = .Alignment)
             Else
@@ -273,17 +273,33 @@ Private Function HasCorrelativesCompleted(ByVal QuestId As Integer) As Boolean
     Dim I As Integer
     Dim J As Integer
     Dim RequiredQuestsCompletedQty As Integer
+    Dim CorrelativesCompleted() As Boolean
     
     
-    For I = 1 To GameMetadata.GuildQuests(QuestId).CorrelativesQuantity
-        For J = 1 To PlayerData.Guild.Quest.CompletedQuantiy
-            If GameMetadata.GuildQuests(QuestId).Correlatives(I).IdQuest = PlayerData.Guild.Quest.Completed(J) Then
-                RequiredQuestsCompletedQty = RequiredQuestsCompletedQty + 1
-            End If
-        Next J
-    Next I
+    With GameMetadata.GuildQuests(QuestId)
     
-    HasCorrelativesCompleted = RequiredQuestsCompletedQty = GameMetadata.GuildQuests(QuestId).CorrelativesQuantity
+        If .CorrelativesQuantity <= 0 Then
+            HasCorrelativesCompleted = True
+            Exit Function
+        End If
+        
+        ReDim CorrelativesCompleted(1 To GameMetadata.GuildQuests(QuestId).CorrelativesQuantity)
+            
+        For I = 1 To GameMetadata.GuildQuests(QuestId).CorrelativesQuantity
+            For J = 1 To PlayerData.Guild.Quest.CompletedQuantiy
+                If GameMetadata.GuildQuests(QuestId).Correlatives(I).IdQuest = PlayerData.Guild.Quest.Completed(J) Then
+                    CorrelativesCompleted(I) = True
+                End If
+            Next J
+        Next I
+        
+        For I = 1 To .CorrelativesQuantity
+            If CorrelativesCompleted(I) = False Then Exit Function
+        Next I
+        
+        HasCorrelativesCompleted = True
+    
+    End With
     
 End Function
 
