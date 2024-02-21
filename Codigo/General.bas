@@ -264,7 +264,7 @@ On Error Resume Next
         
     ' Initialize Aurora
     Dim Aurora_Configuration As Aurora_Engine.Kernel_Properties
-    Aurora_Configuration.LogFilename = App.Path & "Aurora.log"
+    Aurora_Configuration.LogFilename = App.Path & "/Aurora.log"
     Call Kernel.Initialize(eKernelModeServer, Aurora_Configuration)
     
     Set Aurora_Network = Kernel.Network
