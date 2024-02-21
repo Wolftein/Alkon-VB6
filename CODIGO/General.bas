@@ -414,9 +414,9 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optiona
 On Error GoTo ErrHandler
   
     With RichTextBox
-        If Len(.Text) > 1000 Then
-            'Get rid of first line
-            .SelStart = InStr(1, .Text, vbCrLf) + 1
+        If Len(.Text) > 4000 Then
+            'Get rid of half console
+            .SelStart = InStr(2000, .Text, vbCrLf) + 1
             .SelLength = Len(.Text) - .SelStart + 2
             .TextRTF = .SelRTF
         End If
