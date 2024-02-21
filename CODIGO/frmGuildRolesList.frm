@@ -179,7 +179,8 @@ Private Sub ImgNewRole_Click()
     Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos de Roles")
     
     Call frmGuildRolesPermissions.CleanData
-
+    
+    Call frmGuildRolesPermissions.SetRoleData("Nuevo Rol", 0, True, True, False, 11)
 End Sub
 
 Private Sub VScroll_Change()
