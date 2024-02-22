@@ -1158,40 +1158,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildRemoveMember de modGuild_Functions.bas")
 End Sub
 
-Public Sub GuildMemberUpdate(ByVal GuildIndex As Long, ByVal MemberRequestIndex As Long, ByVal TargetRequestIndex As Integer, ByVal RolMemberIndex As Integer, ByVal AcuContrubution As Long)
-On Error GoTo ErrHandler
-
-    Dim I As Integer
-    Dim LastRole As Integer
-    
-    Call GuildMemberUpdateDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, GuildList(GuildIndex).Roles(RolMemberIndex).IdRole, AcuContrubution)
-
-    For I = 1 To UBound(GuildList(GuildIndex).Members)
-    
-        If GuildList(GuildIndex).Members(I).IdUser = UserList(TargetRequestIndex).ID Then
-            
-            GuildList(GuildIndex).Members(I).RoleAssignedBy = UserList(MemberRequestIndex).ID
-            LastRole = GuildList(GuildIndex).Members(I).IdRole
-            GuildList(GuildIndex).Members(I).IdRole = GuildList(GuildIndex).Roles(RolMemberIndex).IdRole
-            GuildList(GuildIndex).Members(I).ContributionEarner = AcuContrubution
-            
-            UserList(TargetRequestIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
-            Exit Sub
-        End If
-    Next I
-    
-    'TODO notificar a miembros si cambia de rol?
-    If LastRole <> GuildList(GuildIndex).Members(I).IdRole Then
-    
-    End If
-    
-    Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberUpdate de modGuild_Functions.bas")
-End Sub
-
-
 Public Function GetGuildRoleId(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
