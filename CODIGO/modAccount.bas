@@ -314,6 +314,8 @@ End Sub
 
 Public Function GetNickColorByAlignment(ByVal Alignment As Byte)
     Select Case Alignment
+        Case eCharacterAlignment.Newbie
+            GetNickColorByAlignment = RGB(242, 192, 41)
         Case eCharacterAlignment.Neutral
             GetNickColorByAlignment = RGB(155, 155, 155)
         Case eCharacterAlignment.FactionRoyal

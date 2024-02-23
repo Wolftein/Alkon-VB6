@@ -288,6 +288,7 @@ Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 Public TradingUserName As String
 
 Public Enum eCharacterAlignment
+    Newbie = 0
     Neutral = 1
     FactionRoyal = 2
     FactionLegion = 3
@@ -515,8 +516,7 @@ Public Enum eGMCommands
     UnbanIP                 '/UNBANIP
     CreateItem              '/CI
     DestroyItems            '/DEST
-    ChaosLegionKick         '/NOCAOS
-    RoyalArmyKick           '/NOREAL
+    FactionKick             '/ECHARFACCION
     ForceMIDIAll            '/FORCEMIDI
     ForceWAVEAll            '/FORCEWAV
     RemovePunishment        '/BORRARPENA
@@ -1250,6 +1250,7 @@ Public Enum FontTypeNames
     FONTTYPE_CENTINELA
     FONTTYPE_GMMSG
     FONTTYPE_GM
+    FONTTYPE_NEWBIE
     FONTTYPE_NEUTRAL
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE

@@ -36,7 +36,7 @@ Public Const GMCommand As String = "GMSG,SHOWNAME,ONLINECAOS,IRCERCA,REM,HORA,DO
     "REVIVIR,ONLINEGM,ONLINEMAP,PERDON,ECHAR,EJECUTAR,BAN,UNBAN,SEGUIR,SUM,CC,RESETINV,RMSG,MAPMSG," & _
     "NICK2IP,ONCLAN,CT,DT,LLUVIA,SETDESC,FORCEMIDIMAP,FORCEWAVMAP,REALMSG,CAOSMSG,CIUMSG,TALKAS,MASSDEST," & _
     "PISO,ESTUPIDO,KICKCONSE,TRIGGER,BANIPLIST,BANIPRELOAD,DUMPSECURITY,MIEMBROSCLAN,BANCLAN,UNBANIP," & _
-    "CI,DEST,NOCAOS,NOREAL,FORCEMIDI,FORCEWAV,BLOQ,MATA,MASSKILL,SMSG,ACC,RACC,AI,AC,NAVE,HABILITAR," & _
+    "CI,DEST,ECHARFACCION,FORCEMIDI,FORCEWAV,BLOQ,MATA,MASSKILL,SMSG,ACC,RACC,AI,AC,NAVE,HABILITAR," & _
     "APAGAR,CONDEN,RAJAR,RAJARCLAN,LASTEMAIL,APASS,AEMAIL,ANAME,DOBACKUP,SHOWCMSG,GUARDAMAPA,MODMAPINFO," & _
     "GRABAR,BORRAR,ECHARTODOSPJ,RELOADNPCS,RELOADSINI,RELOADHECHIZOS,RELOADOBJ,REINICIAR,AUTOUPDATE," & _
     "CHATCOLOR,IGNORADO,SLOT,SETINIVAR,CREARPRETORIANOS,ELIMINARPRETORIANOS,DENUNCIAS,SETDIALOG,INFOJEFES"
@@ -1191,36 +1191,14 @@ On Error GoTo ErrHandler
             Case "/DEST"
                 Call WriteDestroyItems
                 
-            Case "/NOCAOS"
+            Case "/ECHARFACCION"
                 If notNullArguments Then
                     tmpArr = Split(ArgumentosRaw, "@", 2)
-                    
-                    If UBound(tmpArr) = 1 Then
-                        Call WriteChaosLegionKick(tmpArr(0), tmpArr(1))
-                    Else
-                        'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Faltan parámetros. Utilice /nocaos NICKNAME@MOTIVO.")
-                    End If
+                    Call WriteFactionKick(tmpArr(0), tmpArr(1))
                 Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /nocaos NICKNAME@MOTIVO.")
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ECHARCLAN NOMBRE@MOTIVO.")
                 End If
-    
-            Case "/NOREAL"
-                If notNullArguments Then
-                    tmpArr = Split(ArgumentosRaw, "@", 2)
-                    
-                    If UBound(tmpArr) = 1 Then
-                        Call WriteRoyalArmyKick(tmpArr(0), tmpArr(1))
-                    Else
-                        'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Faltan parámetros. Utilice /noreal NICKNAME@MOTIVO.")
-                    End If
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /noreal NICKNAME@MOTIVO.")
-                End If
-    
+          
             Case "/FORCEMIDI"
                 If notNullArguments Then
                     If ValidNumber(ArgumentosAll(0), eNumber_Types.ent_Byte) Then

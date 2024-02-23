@@ -2614,7 +2614,14 @@ On Error GoTo ErrHandler
         .blue = 30
         .bold = 1
     End With
-    'RGBA(117, 117, 117, 255))
+    
+    With FontTypes(FontTypeNames.FONTTYPE_NEWBIE)
+        .red = 242
+        .green = 192
+        .blue = 41
+        .bold = 1
+    End With
+    
     With FontTypes(FontTypeNames.FONTTYPE_NEUTRAL)
         .red = 117
         .green = 117

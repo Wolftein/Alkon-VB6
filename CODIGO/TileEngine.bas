@@ -232,6 +232,7 @@ Public Type tFuentesJuego
     FuenteBase As tFuente
     
     'Nicks
+    NickNewbie As tFuente
     NickNeutral As tFuente
     NickFactionRoyal As tFuente
     NickFactionLegion As tFuente
@@ -2186,6 +2187,8 @@ Public Function GetFontByAlignment(ByVal Alignment As eCharacterAlignment) As tF
 On Error GoTo ErrHandler
   
     Select Case Alignment
+        Case eCharacterAlignment.Newbie
+            GetFontByAlignment = FuentesJuego.NickNewbie
         Case eCharacterAlignment.Neutral
             GetFontByAlignment = FuentesJuego.NickNeutral
         Case eCharacterAlignment.FactionLegion
@@ -2241,7 +2244,8 @@ On Error GoTo ErrHandler
     ' RGBA TODO: NIGHTW -> RGBA(R, G, B, A)
     FuentesJuego.FuenteBase = CreateFont(Font, 13, RGBA(255, 255, 255, 255))
     
-    FuentesJuego.NickNeutral = CreateFont(Font, 12, RGBA(155, 155, 155, 255))
+    FuentesJuego.NickNewbie = CreateFont(Font, 12, RGBA(242, 192, 41, 255))
+    FuentesJuego.NickNeutral = CreateFont(Font, 12, RGBA(184, 182, 176, 255))
     FuentesJuego.NickFactionRoyal = CreateFont(Font, 12, RGBA(0, 128, 255, 255))
     FuentesJuego.NickFactionLegion = CreateFont(Font, 12, RGBA(255, 0, 0, 255))
     

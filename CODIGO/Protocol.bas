@@ -9396,68 +9396,30 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "ChaosLegionKick" message to the outgoing data buffer.
+' Writes the "FactionKick" message to the outgoing data buffer.
 '
-' @param    username The name of the user to be kicked from the Chaos Legion.
-' @param    reason The reson for which the user is kicked from the Chaos Legion.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
+' @param    username The name of the user to be kicked from the faction.
+' @param    reason The reson for which the user is kicked from the faction.
 
-Public Sub WriteChaosLegionKick(ByVal UserName As String, ByVal Reason As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ChaosLegionKick" message to the outgoing data buffer
-'***************************************************
+Public Sub WriteFactionKick(ByVal UserName As String, ByVal Reason As String)
 On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.FactionKick)
     
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.ChaosLegionKick)
-        
-        Call Writer.WriteString8(UserName)
-        Call Writer.WriteString8(Reason)
+    Call Writer.WriteString8(UserName)
+    Call Writer.WriteString8(Reason)
     
     Call Send(False)
     
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChaosLegionKick de Protocol.bas")
 End Sub
 
-''
-' Writes the "RoyalArmyKick" message to the outgoing data buffer.
-'
-' @param    username The name of the user to be kicked from the Royal Army.
-' @param    reason The reson for which the user is kicked from the Royal Army.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRoyalArmyKick(ByVal UserName As String, ByVal Reason As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RoyalArmyKick" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    UserName = complexNameToSimple(UserName, True)
-    
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.RoyalArmyKick)
-        
-        Call Writer.WriteString8(UserName)
-        Call Writer.WriteString8(Reason)
-    
-    Call Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRoyalArmyKick de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "ForceMIDIAll" message to the outgoing data buffer.
