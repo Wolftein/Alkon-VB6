@@ -307,7 +307,7 @@ Private Enum ClientPacketID
     Punishments             '/PENAS
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
-    LeaveFaction            '/RETIRAR ( with no arguments )
+    LeaveFaction            '/RETIRARFACCION ( with no arguments )
     BankExtractGold         '/RETIRAR ( with arguments )
     BankDepositGold         '/DEPOSITAR
     Denounce                '/DENUNCIAR
@@ -412,6 +412,7 @@ Public Enum FontTypeNames
     FONTTYPE_CENTINELA
     FONTTYPE_GMMSG
     FONTTYPE_GM
+    FONTTYPE_NEWBIE
     FONTTYPE_NEUTRAL
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE
@@ -756,7 +757,7 @@ On Error Resume Next
         Case ClientPacketID.InquiryVote             '/ENCUESTA ( with parameters )
             Call HandleInquiryVote(UserIndex)
         
-        Case ClientPacketID.LeaveFaction            '/RETIRAR ( with no arguments )
+        Case ClientPacketID.LeaveFaction            '/RETIRARFACCION ( with no arguments )
             Call HandleLeaveFaction(UserIndex)
         
         Case ClientPacketID.BankExtractGold         '/RETIRAR ( with arguments )
@@ -1265,11 +1266,8 @@ With UserList(UserIndex)
         Case eGMCommands.DestroyItems            '/DEST
             Call HandleDestroyItems(UserIndex)
         
-        Case eGMCommands.ChaosLegionKick         '/NOCAOS
-            Call HandleChaosLegionKick(UserIndex)
-        
-        Case eGMCommands.RoyalArmyKick           '/NOREAL
-            Call HandleRoyalArmyKick(UserIndex)
+        Case eGMCommands.FactionKick         '/ECHARFACCION
+            Call HandleFactionKick(UserIndex)
         
         Case eGMCommands.ForceMIDIAll            '/FORCEMIDI
             Call HandleForceMIDIAll(UserIndex)
@@ -7228,7 +7226,6 @@ On Error GoTo ErrHandler
                         
                         If tUser <= 0 Then ' Offline
                             Call UpdateCharData("USER_STATS", "NIVEL", UserId, Arg1)
-
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Stats.ELV = Val(Arg1)
@@ -10118,6 +10115,91 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyItems de Protocol.bas")
+End Sub
+
+Private Sub HandleFactionKick(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+    Dim UserName As String
+    Dim Reason As String
+    Dim tUser As Integer
+        
+    UserName = Reader.ReadString8()
+    
+    With UserList(UserIndex)
+        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
+                (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
+                .flags.PrivEspecial Then
+        
+            If (InStrB(UserName, "\") <> 0) Then
+                UserName = Replace(UserName, "\", "")
+            End If
+            If (InStrB(UserName, "/") <> 0) Then
+                UserName = Replace(UserName, "/", "")
+            End If
+            
+            tUser = NameIndex(UserName)
+            
+            Dim CurrentAlignment As Byte
+            
+            If tUser > 0 Then
+            
+
+                Dim CurrentAlignmentName As String
+                
+                CurrentAlignment = UserList(tUser).Faccion.Alignment
+                
+                If CurrentAlignment = eCharacterAlignment.Newbie Or CurrentAlignment <> eCharacterAlignment.Neutral Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en una facción protegida (Newbie/Neutral).", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+               
+                If UserList(tUser).Guild.IdGuild > 0 Then
+                    ' Can't kick a user from the faction because it will break the guild.
+                    If GuildList(UserList(tUser).Guild.GuildIndex).MemberCount > 1 Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en un clan que posee otros miembros. Hacer esto dejaría al clan en una alineación diferente a la del personaje.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                End If
+                
+                If CurrentAlignment = eCharacterAlignment.FactionLegion Then
+                    Call ExpulsarFaccionReal(tUser, True)
+                    CurrentAlignmentName = "la Legión Oscura"
+                ElseIf CurrentAlignment = eCharacterAlignment.FactionLegion Then
+                    Call ExpulsarFaccionCaos(tUser, True)
+                    CurrentAlignmentName = "la Armada Real"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, UserName & " expulsado de " & CurrentAlignmentName & " y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de " & CurrentAlignmentName & ".", FontTypeNames.FONTTYPE_FIGHT)
+        
+                Call RefreshCharStatus(tUser, True)
+            Else
+        
+                Dim UserID As Long, CharName As String, GuildId As Long
+                
+                UserID = GetUserID(UserName)
+                
+                Call GetCharInformationForFactionKick(UserID, CharName, CurrentAlignment, GuildId)
+                
+                If UserID <> 0 Then
+                    Call ExpellUserFromFactionDB(UserID, "CHAOS", .Name, "200")
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+        
+                    Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
+                Else
+                    Call WriteConsoleMsg(UserIndex, UserName & " inexistente.", FontTypeNames.FONTTYPE_INFO)
+                End If
+            End If
+                
+                
+        End If
+    End With
+        
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleFactionKick de Protocol.bas")
 End Sub
 
 ''

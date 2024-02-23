@@ -1379,6 +1379,9 @@ With UserList(UserIndex)
                     If LenB(.DescRM) = 0 And (.ShowName Or .flags.Mimetizado) Then 'No tiene descRM y quiere que se vea su nombre o está mimetizado.
                         If EsNewbie(TempCharIndex) Then
                             Stat = " <NEWBIE>"
+                            ft = FontTypeNames.FONTTYPE_NEWBIE
+                        Else
+                            ft = FontTypeNames.FONTTYPE_NEUTRAL
                         End If
                         
                         If .Faccion.ArmadaReal = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
@@ -1396,9 +1399,7 @@ With UserList(UserIndex)
                         Else
                             Stat = "Ves a " & .secName & Stat
                         End If
-                        
-                        ft = FontTypeNames.FONTTYPE_NEUTRAL
-                        
+                                           
                         If .flags.Privilegios And PlayerType.RoyalCouncil Then
                             Stat = Stat & " [CONSEJO DE BANDERBILL]"
                             ft = FontTypeNames.FONTTYPE_CONSEJOVesA

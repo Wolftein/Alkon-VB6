@@ -2821,3 +2821,34 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UnbanCharacter de modDB_Functions.bas")
 End Sub
+
+
+Public Sub GetCharInformationForFactionKick(ByVal UserID As Long, ByRef CharacterName As String, ByRef CurrentAlignment As Byte, ByRef GuildId As Long)
+On Error GoTo ErrHandler
+  
+    Dim RsQuery As Recordset
+    Dim StrQuery As String
+    
+    StrQuery = "SELECT UI.ID_USER, UI.NAME, UF.ALIGNMENT, UI.GUILD_ID FROM user_info UI " & _
+                "INNER JOIN USER_FACTION UF ON UI.ID_USER = UF.ID_USER " & _
+                "LEFT JOIN GUILD_INFO GI ON UI.GUILD_ID = GI.ID_GUILD " & _
+                "WHERE UI.ID_USER = " & UserID
+
+    Set RsQuery = ExecuteSql(StrQuery)
+    
+                            
+    If Not RsQuery.EOF <= 0 Then
+        Exit Sub
+    End If
+                
+    CurrentAlignment = CByte(RsQuery.Fields("ALIGNMENT"))
+    GuildId = CLng(RsQuery.Fields("GUILD_ID"))
+    CharacterName = CStr(RsQuery.Fields("NAME"))
+    
+    
+    Set RsQuery = Nothing
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetCharInformationForFactionKick de modDB_Functions.bas")
+End Sub

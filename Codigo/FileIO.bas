@@ -892,34 +892,50 @@ On Error GoTo ErrHandler
         
         ' Alignment matrix
         ' This matrix determines what kind of actions one alignment can execute against another. For example, can a Neutral player attack/rob a Royal character?
+        
+        ' Alignment attack matrix
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.Newbie)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Newbie)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Neutral)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionLegion)))
         
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Newbie)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Neutral)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionLegion)))
         
+        .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Newbie)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Neutral)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentAttackActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "AttackActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionLegion)))
         
+        ' Alignment help matrix
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.Newbie)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.Neutral)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.FactionRoyal)))
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Newbie, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Newbie & "_" & eCharacterAlignment.FactionLegion)))
+        
+        .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Newbie)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.Neutral)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.Neutral, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.Neutral & "_" & eCharacterAlignment.FactionLegion)))
         
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Newbie)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.Neutral)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionRoyal, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionRoyal & "_" & eCharacterAlignment.FactionLegion)))
         
+        .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Newbie) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Newbie)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.Neutral) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.Neutral)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionRoyal) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionRoyal)))
         .AlignmentHelpActionMatrix(eCharacterAlignment.FactionLegion, eCharacterAlignment.FactionLegion) = CBool(Val(GetVar(DatPath & "Balance.dat", "ALIGNMENTS", "HelpActionMatrix" & eCharacterAlignment.FactionLegion & "_" & eCharacterAlignment.FactionLegion)))
    
     End With
-    
-            
-            
     
     ReDim Preserve ConstantesMeditations(3, ConstantesBalance.MaxLvl) As Long
     Dim PreviousValue As Long, DefaultMeditation As Long

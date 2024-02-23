@@ -475,7 +475,7 @@ With UserList(UserIndex)
     .clase = UserClase
     .raza = UserRaza
     .Genero = UserSexo
-    .Faccion.Alignment = eCharacterAlignment.Neutral
+    .Faccion.Alignment = eCharacterAlignment.Newbie
     
     .AccountId = -1
     .AccountName = vbNullString

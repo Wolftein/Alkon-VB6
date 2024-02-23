@@ -1733,6 +1733,7 @@ Public Type UserCounters
 End Type
 
 Public Enum eCharacterAlignment
+    Newbie = 0
     Neutral = 1
     FactionRoyal = 2
     FactionLegion = 3
@@ -2495,8 +2496,7 @@ Public Enum eGMCommands
     UnbanIP                 '/UNBANIP
     CreateItem              '/CI
     DestroyItems            '/DEST
-    ChaosLegionKick         '/NOCAOS
-    RoyalArmyKick           '/NOREAL
+    FactionKick             '/ECHARFACCION
     ForceMIDIAll            '/FORCEMIDI
     ForceWAVEAll            '/FORCEWAV
     RemovePunishment        '/BORRARPENA

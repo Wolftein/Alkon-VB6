@@ -454,6 +454,7 @@ Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As
         .Faccion.Alignment = eCharacterAlignment.Neutral
         
         If Expulsado Then
+            .Faccion.Reenlistadas = 200
             Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del Ejército Real!!!", FontTypeNames.FONTTYPE_FIGHT)
         Else
             Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del Ejército Real!!!", FontTypeNames.FONTTYPE_FIGHT)
@@ -516,6 +517,7 @@ Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As
         .Faccion.Alignment = eCharacterAlignment.Neutral
 
         If Expulsado Then
+            .Faccion.Reenlistadas = 200
             Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
         Else
             Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)

@@ -208,8 +208,6 @@ On Error GoTo ErrorHandler
                             Next k
                         End If
                       
-                       
-                        
                         .Frags.Neutral.Qty = 0
                         .Frags.Army.Qty = 0
                         .Frags.Legion.Qty = 0

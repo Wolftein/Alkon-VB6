@@ -562,8 +562,11 @@ On Error GoTo ErrHandler
         Loop
         
         If SubioNivel Then
-            'If it ceased to be a newbie, remove newbie items and get char away from newbie dungeon
             If Not EsNewbie(UserIndex) And WasNewbie Then
+                ' Change the alignment
+                .Faccion.Alignment = eCharacterAlignment.Neutral
+                
+                ' Remove the newbie items and move the character to another map if needed.
                 Call QuitarNewbieObj(UserIndex)
                 If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
                     Call WarpUserChar(UserIndex, 1, 50, 50, True)
