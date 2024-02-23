@@ -167,7 +167,6 @@ End Sub
 Public Sub Send(ByVal Connection As Network_Client, Optional ByVal Urgent As Boolean = False)
 
     If Connection Is Nothing Then
-        Call LogError("Trying to send a message to a disconnected user")
         Exit Sub
     End If
     
