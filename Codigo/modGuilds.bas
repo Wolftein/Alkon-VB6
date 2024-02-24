@@ -1192,7 +1192,7 @@ Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long
         Next I
       
       End With
-
+    
 End Function
 
 Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -1642,10 +1642,11 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
         LeaderRoleIndex = 1
         
         If GuildList(GuildIndex).IdLeader = UserId Then
+            
             If GuildList(GuildIndex).IdRightHand > 0 Then
                 NewLeaderId = GuildList(GuildIndex).IdRightHand
                 NewLeaderName = GetMemberNameByUserId(GuildIndex, NewLeaderId)
-                
+
                 GuildList(GuildIndex).IdRightHand = 0
             Else
                 Dim MemberIndex As Integer
@@ -1654,7 +1655,6 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
                 NewLeaderId = GuildList(GuildIndex).Members(MemberIndex).IdUser
                 NewLeaderName = GuildList(GuildIndex).Members(MemberIndex).NameUser
             End If
-            
             GuildList(GuildIndex).IdLeader = NewLeaderId
         Else
             GuildList(GuildIndex).IdRightHand = 0
@@ -1690,15 +1690,18 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
             ' Let's get the new leader name. If the user is only we also update the user's metadata
             If NewLeaderIndex > 0 Then
                 UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+                UserList(NewLeaderIndex).Guild.RoleIndex = GetRoleIndexFromRoleId(GuildIndex, ID_ROLE_LEADER)
                 NewLeaderName = UserList(NewLeaderIndex).Name
-            Else
-                For I = 1 To GuildList(GuildIndex).MemberCount
-                    If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
-                        NewLeaderName = GuildList(GuildIndex).Members(I).NameUser
-                        Exit For
-                    End If
-                Next I
             End If
+            
+            For I = 1 To GuildList(GuildIndex).MemberCount
+                If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                    NewLeaderName = GuildList(GuildIndex).Members(I).NameUser
+                    GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER
+                    GuildList(GuildIndex).Members(I).RoleIndex = GetRoleIndexFromRoleId(GuildIndex, ID_ROLE_LEADER)
+                    Exit For
+                End If
+            Next I
             
             Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
             Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, UserId)
@@ -1721,9 +1724,7 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
             MessagePromotedUser = NewLeaderName & " ha sido cambiado al rol " & GuildList(GuildIndex).Roles(LeaderRoleIndex).RoleName & "."
             
             For I = 1 To GuildList(GuildIndex).OnlineMemberCount
-                
                 If ChangeMemberRole Then
-                    
                     ' Notify about the change of role of the current user.
                     Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, UserId, eChangeMember.RoleChange, NewMemberRole, 0)
                     Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, MessageDemotedUser, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
@@ -1735,6 +1736,7 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
                     End If
                 End If
                 
+                Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
             Next I
         End If
                 
