@@ -1559,31 +1559,25 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserNameDB de modDB_Functions.bas")
 End Sub
 
-Public Sub ExpellUserFromFactionDB(ByVal UserId As Long, ByRef FactionField As String, ByRef Expeller As String, _
-    ByRef sNumSigns As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 12/09/2012
-'Last Modification: -
-'Expells user from given faction.
-'***************************************************
+Public Sub ExpellUserFromFactionDB(ByVal UserId As Long, ByVal NewAlignment As Byte, ByVal NumSigns As Integer, ByVal ExpellerUserId As Long)
 On Error GoTo ErrHandler
   
 
     Dim Sql As String
     Sql = _
-        "UPDATE " & _
-            "USER_FACTION " & _
-        "SET " & _
-            FactionField & "= '0', " & _
-            "NUM_SIGNS = " & sNumSigns & ", " & _
-            "EXPELLER = '" & Expeller & "' " & _
-        "WHERE " & _
-            "ID_USER ='" & CStr(UserId) & "' "
+        "UPDATE user_faction " & _
+        "SET CHAOS = 0, " & _
+        "ARMY = 0, " & _
+        "NEXT_REWARD = 0, " & _
+        "ROYAL_COUNCIL = 0, " & _
+        "CHAOS_COUNCIL = 0, " & _
+        "EXPELLER = " & ExpellerUserId & "," & _
+        "NUM_SIGNS = " & NumSigns & "," & _
+        "ALIGNMENT = " & NewAlignment & " " & _
+        "WHERE ID_USER = " & UserId
 
     Call ExecuteSql(Sql)
 
-  
   Exit Sub
   
 ErrHandler:

@@ -1017,3 +1017,78 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TituloCaos de ModFacciones.bas")
 End Function
 
+Public Sub KickFromFactionByName(ByVal UserIndex As Integer, ByRef UserName As String)
+On Error GoTo ErrHandler:
+    Dim tUser As Integer
+   
+    tUser = NameIndex(UserName)
+    
+    Dim CurrentAlignment As Byte
+    If tUser > 0 Then
+        Dim CurrentAlignmentName As String
+        CurrentAlignment = UserList(tUser).Faccion.Alignment
+        
+        If CurrentAlignment = eCharacterAlignment.Newbie Or CurrentAlignment = eCharacterAlignment.Neutral Then
+            Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en una facción protegida (Newbie/Neutral).", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+       
+        If UserList(tUser).Guild.IdGuild > 0 Then
+            ' Can't kick a user from the faction because it will break the guild.
+            If GuildList(UserList(tUser).Guild.GuildIndex).MemberCount > 1 Then
+                Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en un clan que posee otros miembros. Hacer esto dejaría al clan en una alineación diferente a la del personaje.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            GuildList(UserList(tUser).Guild.GuildIndex).Alignment = eCharacterAlignment.Neutral
+        End If
+        
+        ' This is dirty. Eventually we will get rid of the CHAOS and ARMY fields in the database
+        ' so the faction system is generic and we only use
+        If CurrentAlignment = eCharacterAlignment.FactionRoyal Then
+            Call ExpulsarFaccionReal(tUser, True)
+            CurrentAlignmentName = "la Legión Oscura"
+        ElseIf CurrentAlignment = eCharacterAlignment.FactionLegion Then
+            Call ExpulsarFaccionCaos(tUser, True)
+            CurrentAlignmentName = "la Armada Real"
+        End If
+        
+        Call WriteConsoleMsg(tUser, UserList(UserIndex).Name & " te ha expulsado en forma definitiva de tu facción.", FontTypeNames.FONTTYPE_FIGHT)
+        Call RefreshCharStatus(tUser, True)
+    Else
+    
+        Dim UserId As Long, charName As String, GuildId As Long, GuildIndex As Integer
+        
+        UserId = GetUserID(UserName)
+        
+        Call GetCharInformationForFactionKick(UserId, charName, CurrentAlignment, GuildId)
+        
+        If UserId <= 0 Then
+             Call WriteConsoleMsg(UserIndex, "Personaje " & UserName & " inexistente.", FontTypeNames.FONTTYPE_INFO)
+             Exit Sub
+        End If
+        
+        If GuildId > 0 Then
+            GuildIndex = GuildIndexOf(GuildId)
+            If GuildList(UserList(tUser).Guild.GuildIndex).MemberCount > 1 Then
+                Call WriteConsoleMsg(UserIndex, "No puedes expulsar al usuario " & UserName & " de su facción porque se encuentra en un clan que posee otros miembros. Hacer esto dejaría al clan en una alineación diferente a la del personaje.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            GuildList(GuildIndex).Alignment = eCharacterAlignment.Neutral
+        End If
+    
+        Call ExpellUserFromFactionDB(UserId, eCharacterAlignment.Neutral, 200, UserList(UserIndex).Id)
+    End If
+        
+    Call WriteConsoleMsg(UserIndex, UserName & " expulsado de su facción y prohibida su reenlistada.", FontTypeNames.FONTTYPE_INFO)
+    
+
+
+    Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function KickFromFactionByName de ModFacciones.bas")
+End Sub
+
+
