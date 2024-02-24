@@ -495,10 +495,16 @@ Public Sub Shutdown(Optional ByVal Forcibly As Boolean = False)
 End Sub
 
 Public Sub Send(ByVal Urgent As Boolean)
-    Call Client.Write(Writer)
+
+    ' While is paused prevent flooding the server
+    If (Not pausa) Then
+        
+        Call Client.Write(Writer)
+        
+        If (Urgent) Then
+            Call Client.Flush
+        End If
     
-    If (Urgent) Then
-        Call Client.Flush
     End If
     
     Call Writer.Clear

@@ -47,7 +47,7 @@ Option Explicit
 ' How many timers we are going to use-
 '
 ' @see See MainTimer.CreateAll
-    Private Const CANTIDADTIMERS As Byte = 9
+    Private Const CANTIDADTIMERS As Byte = 10
 
 ''
 ' A Timer data structure.
@@ -88,6 +88,7 @@ Public Enum TimersIndex
     Arrows = 7
     CastAttack = 8
     Meditate = 9
+    Click = 10
 End Enum
 
 

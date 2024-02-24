@@ -1454,6 +1454,7 @@ On Error GoTo ErrHandler
     Call MainTimer.SetInterval(TimersIndex.Arrows, PlayerData.Intervals.PlayerAttackArrow)
     Call MainTimer.SetInterval(TimersIndex.CastAttack, PlayerData.Intervals.PlayerAttackAfterSpell)
     Call MainTimer.SetInterval(TimersIndex.Meditate, PlayerData.Intervals.Meditate)
+    Call MainTimer.SetInterval(TimersIndex.Click, 150) ' 150ms
         
     frmMain.macrotrabajo.Interval = PlayerData.Intervals.WorkMacro
     frmMain.macrotrabajo.Enabled = False
@@ -1468,6 +1469,7 @@ On Error GoTo ErrHandler
     Call MainTimer.Start(TimersIndex.Arrows)
     Call MainTimer.Start(TimersIndex.CastAttack)
     Call MainTimer.Start(TimersIndex.Meditate)
+    Call MainTimer.Start(TimersIndex.Click)
 
   
   Exit Sub
