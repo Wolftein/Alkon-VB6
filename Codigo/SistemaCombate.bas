@@ -2441,13 +2441,13 @@ ErrHandler:
 End Sub
 
 Public Function CanAttackOrStealByAlignment(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
-    If UserList(AttackerIndex).Faccion.Alignment <= 0 Or UserList(VictimIndex).Faccion.Alignment <= 0 Then Exit Function
+    If UserList(AttackerIndex).Faccion.Alignment < 0 Or UserList(VictimIndex).Faccion.Alignment < 0 Then Exit Function
     
     CanAttackOrStealByAlignment = ConstantesBalance.AlignmentAttackActionMatrix(UserList(AttackerIndex).Faccion.Alignment, UserList(VictimIndex).Faccion.Alignment)
 End Function
 
 Public Function CanHelpByAlignment(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
-    If UserList(AttackerIndex).Faccion.Alignment <= 0 Or UserList(VictimIndex).Faccion.Alignment <= 0 Then Exit Function
+    If UserList(AttackerIndex).Faccion.Alignment < 0 Or UserList(VictimIndex).Faccion.Alignment < 0 Then Exit Function
     
     CanHelpByAlignment = ConstantesBalance.AlignmentHelpActionMatrix(UserList(AttackerIndex).Faccion.Alignment, UserList(VictimIndex).Faccion.Alignment)
 End Function
