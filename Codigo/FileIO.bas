@@ -941,6 +941,11 @@ On Error GoTo ErrHandler
     Dim PreviousValue As Long, DefaultMeditation As Long
     DefaultMeditation = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "MeditationDefault"))
     For I = 1 To ConstantesBalance.MaxLvl
+        ConstantesMeditations(eCharacterAlignment.Newbie, I) = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "Meditation_" & eCharacterAlignment.Newbie & "_" & I))
+        If ConstantesMeditations(eCharacterAlignment.Newbie, I) = 0 And I > 1 Then
+            ConstantesMeditations(eCharacterAlignment.Newbie, I) = ConstantesMeditations(eCharacterAlignment.Newbie, I - 1)
+        End If
+    
         ConstantesMeditations(eCharacterAlignment.Neutral, I) = Val(GetVar(DatPath & "Balance.dat", "MEDITATIONS", "Meditation_" & eCharacterAlignment.Neutral & "_" & I))
         If ConstantesMeditations(eCharacterAlignment.Neutral, I) = 0 And I > 1 Then
             ConstantesMeditations(eCharacterAlignment.Neutral, I) = ConstantesMeditations(eCharacterAlignment.Neutral, I - 1)
