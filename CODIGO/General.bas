@@ -810,19 +810,15 @@ On Error GoTo ErrHandler
     Dim X As Long
     Dim ByFlags As Byte
         
+        
     Dim Chunk As Memory_Chunk
     Set Chunk = Aurora_Content.Find("Resources://Mapas/Mapa" & Map & ".map")
-    
-    If (Chunk.GetSize() = 0) Then
+    If (Not Chunk.HasData()) Then
         Exit Function
     End If
  
-    Dim Buffer() As Byte
-    Call Chunk.GetData(Buffer)
-    
     Dim Reader As BinaryReader
-    Set Reader = New BinaryReader
-    Call Reader.SetData(Buffer)
+    Set Reader = Chunk.GetReader()
 
     'map Header
     MapInfo.MapVersion = Reader.ReadInt16
