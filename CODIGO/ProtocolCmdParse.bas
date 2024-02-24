@@ -1193,8 +1193,7 @@ On Error GoTo ErrHandler
                 
             Case "/ECHARFACCION"
                 If notNullArguments Then
-                    tmpArr = Split(ArgumentosRaw, "@", 2)
-                    Call WriteFactionKick(tmpArr(0), tmpArr(1))
+                    Call WriteFactionKick(ArgumentosAll(0))
                 Else
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /ECHARCLAN NOMBRE@MOTIVO.")
                 End If

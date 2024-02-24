@@ -9405,9 +9405,7 @@ End Sub
 ' Writes the "FactionKick" message to the outgoing data buffer.
 '
 ' @param    username The name of the user to be kicked from the faction.
-' @param    reason The reson for which the user is kicked from the faction.
-
-Public Sub WriteFactionKick(ByVal UserName As String, ByVal Reason As String)
+Public Sub WriteFactionKick(ByVal UserName As String)
 On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
@@ -9416,7 +9414,6 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(eGMCommands.FactionKick)
     
     Call Writer.WriteString8(UserName)
-    Call Writer.WriteString8(Reason)
     
     Call Send(False)
     
