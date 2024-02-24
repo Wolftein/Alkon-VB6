@@ -1040,12 +1040,13 @@ On Error GoTo ErrHandler
     Dim UserName As String
     Dim RoleName As String
     Dim Message As String
+    Dim MemberIndex As Integer
     
     Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, UserId)
     
     Flag = False
     Size = GuildList(GuildIndex).MemberCount - 1
-    
+    MemberIndex = 0
     
     If GuildList(GuildIndex).IdRightHand = UserId Then
         GuildList(GuildIndex).IdRightHand = 0
@@ -1078,21 +1079,25 @@ On Error GoTo ErrHandler
         If NewLeaderIndex > 0 Then
             UserList(NewLeaderIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
             UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
-            UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
             UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
             UserList(NewLeaderIndex).Guild.RoleIndex = 1
-            UserName = UserList(NewLeaderIndex).Name
-        Else
-            For I = 1 To GuildList(GuildIndex).MemberCount
+            
+            MemberIndex = UserList(NewLeaderIndex).Guild.GuildMemberIndex
+            
+        End If
+        
+        If MemberIndex = 0 Then
+             For I = 1 To GuildList(GuildIndex).MemberCount
                 If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
-                    UserName = GuildList(GuildIndex).Members(I).NameUser
-                    GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER
-                    GuildList(GuildIndex).Members(I).RoleIndex = GetRoleIndexFromRoleId(GuildIndex, ID_ROLE_LEADER)
+                    MemberIndex = I
                     Exit For
                 End If
             Next I
-            
         End If
+        
+        UserName = GuildList(GuildIndex).Members(MemberIndex).NameUser
+        GuildList(GuildIndex).Members(MemberIndex).IdRole = ID_ROLE_LEADER
+        GuildList(GuildIndex).Members(MemberIndex).RoleIndex = GetRoleIndexFromRoleId(GuildIndex, ID_ROLE_LEADER)
         
         RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
         
@@ -1148,6 +1153,7 @@ On Error GoTo ErrHandler
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
             're-send guild info at all members
+            UserList(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex).Guild.GuildMemberIndex = GetMemberIndexOf(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
             Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
             Call WriteGuildMembersList(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
         Next I
