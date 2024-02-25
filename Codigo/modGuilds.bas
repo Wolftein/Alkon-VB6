@@ -926,7 +926,8 @@ ErrHandler:
 End Sub
 
 Public Function GetOldestMemberIndex(ByVal GuildIndex As Integer, ByVal SkipLeader As Boolean, ByVal SkipRightHand As Boolean) As Long
-    
+
+On Error GoTo ErrHandler
     ' If no guild provided, it returns 0
     If GuildIndex = 0 Then Exit Function
     
@@ -947,10 +948,15 @@ Public Function GetOldestMemberIndex(ByVal GuildIndex As Integer, ByVal SkipLead
     Next I
     
     GetOldestMemberIndex = OldestIndex
-    
+Exit Function
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOldestMemberIndex de modGuild_Functions.bas")
 End Function
 
 Public Function GetMemberNameByUserId(ByVal GuildIndex As Integer, ByVal UserId As Long) As String
+On Error GoTo ErrHandler
+
     Dim I As Integer
     
     For I = 1 To GuildList(GuildIndex).MemberCount
@@ -959,7 +965,11 @@ Public Function GetMemberNameByUserId(ByVal GuildIndex As Integer, ByVal UserId 
             Exit Function
         End If
     Next I
-
+    
+Exit Function
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMemberNameByUserId de modGuild_Functions.bas")
 End Function
 
 Public Function GetMemberIndexOf(ByVal UserIndex As Integer) As Integer
@@ -1177,7 +1187,9 @@ ErrHandler:
 End Function
 
 Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long, ByVal UserRole As Integer, ByVal AssignedBy As Long)
-      
+
+On Error GoTo ErrHandler
+
       Dim I As Integer
       
       With GuildList(GuildIndex)
@@ -1192,7 +1204,10 @@ Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long
         Next I
       
       End With
-    
+Exit Function
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ChangeUserRole de modGuild_Functions.bas")
 End Function
 
 Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
@@ -1280,15 +1295,16 @@ ErrHandler:
 End Sub
 
 Public Function GetLimitOfGuildMember(ByVal GuildIndex As Integer) As Integer
-    
+On Error GoTo ErrHandler
     
     GetLimitOfGuildMember = GuildConfiguration.MemberQty + GuildList(GuildIndex).UpgradeEffect.AddMemberLimit
 
     Exit Function
-
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLimitOfGuildMember de modGuild_Functions.bas")
 End Function
 Public Sub BuyGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Integer)
-    
+On Error GoTo ErrHandler
     Dim RoleId As Integer
     
     RoleId = UserList(UserIndex).Guild.RoleId
@@ -1376,6 +1392,7 @@ ErrHandler:
 End Sub
 
 Private Sub NotifyUpgradeBought(ByVal UserIndex As Long, ByVal UpgradeId As Integer)
+On Error GoTo ErrHandler
     Dim I As Integer, J As Integer, GuildIndex As Integer
     Dim TypeOfUpgrade As eChangeGuildInfo
     Dim ValueToSend As Integer, QtyNotification As Byte
@@ -1421,7 +1438,7 @@ ErrHandler:
 End Sub
 
 Private Function UpgradeNotificationQuantity(ByVal GuildIndex As Integer, ByVal UpgradeId As Integer) As Byte
-
+On Error GoTo ErrHandler
     Dim Qty As Byte
 
     With GuildConfiguration.GuildUpgradesList(UpgradeId)
@@ -1446,11 +1463,15 @@ Private Function UpgradeNotificationQuantity(ByVal GuildIndex As Integer, ByVal 
     
     UpgradeNotificationQuantity = Qty
 
+Exit Function
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpgradeNotificationQuantity de modGuild_Functions.bas")
 End Function
 
 
 Private Sub GetValueEffectNumber(ByVal Index As Integer, ByVal TotalEffect As Integer, ByVal GuildIndex As Integer, ByVal UpgradeId As Integer, ByRef TypeOfUpgrade As eChangeGuildInfo, ByRef ValueToSend As Integer, ByRef ValueToSendLong As Long)
-    
+On Error GoTo ErrHandler
     Dim I As Integer, NumberEffect As Integer
     
     With GuildConfiguration.GuildUpgradesList(UpgradeId)
@@ -1503,7 +1524,8 @@ Private Sub GetValueEffectNumber(ByVal Index As Integer, ByVal TotalEffect As In
     End With
    
     Exit Sub
-    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetValueEffectNumber de modGuild_Functions.bas")
 End Sub
 
 Public Function GuildLastUpgrade(ByVal GuildIndex As Integer) As Integer
@@ -1524,7 +1546,7 @@ End Function
 
 
 Public Sub AddGuildUpgradeEffect(ByVal GuildIndex As Integer, ByVal UpgradeId As Integer)
-
+On Error GoTo ErrHandler
     With GuildList(GuildIndex)
     
         ' add upgrade effects
@@ -1538,44 +1560,52 @@ Public Sub AddGuildUpgradeEffect(ByVal GuildIndex As Integer, ByVal UpgradeId As
         .UpgradeEffect.IsGuildBank = .UpgradeEffect.IsGuildBank + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsGuildBank
         .UpgradeEffect.IsSeeInvisibleGuildMember = .UpgradeEffect.IsSeeInvisibleGuildMember + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsSeeInvisibleGuildMember
     End With
+Exit Sub
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddGuildUpgradeEffect de modGuild_Functions.bas")
 End Sub
 
 Public Function GetLimitOfGuildRoles(ByVal GuildIndex As Integer) As Byte
-    
+On Error GoTo ErrHandler
     GetLimitOfGuildRoles = GuildConfiguration.RolsQty + GuildList(GuildIndex).UpgradeEffect.AddRolesGuild
 
     Exit Function
-
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLimitOfGuildRoles de modGuild_Functions.bas")
 End Function
 
 Public Function GetLimitOfGuildBankSlots(ByVal GuildIndex As Integer) As Byte
-    
+On Error GoTo ErrHandler
     GetLimitOfGuildBankSlots = GuildConfiguration.BankSlotQty + GuildList(GuildIndex).UpgradeEffect.AddBankSlot
 
     Exit Function
-
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLimitOfGuildBankSlots de modGuild_Functions.bas")
 End Function
 
 
 Public Function GetLimitOfGuildBankBoxes(ByVal GuildIndex As Integer) As Byte
-    
+On Error GoTo ErrHandler
     GetLimitOfGuildBankBoxes = GuildConfiguration.BankBoxesQty + GuildList(GuildIndex).UpgradeEffect.AddBankSlot
 
     Exit Function
-
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLimitOfGuildBankBoxes de modGuild_Functions.bas")
 End Function
 
 Public Function GetLimitOfGuildContribution(ByVal GuildIndex As Integer) As Long
-    
+On Error GoTo ErrHandler
     GetLimitOfGuildContribution = GuildConfiguration.MaxContribution + GuildList(GuildIndex).UpgradeEffect.AddMaxContribution
 
     Exit Function
-
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLimitOfGuildContribution de modGuild_Functions.bas")
 End Function
 
 
 Public Function GetTransparencyAllie(ByVal InstigatorUserIndex As Integer, ByVal ObserverUserIndex As Integer) As Boolean
-
+On Error GoTo ErrHandler
     If (UserList(InstigatorUserIndex).Guild.GuildIndex = 0 Or UserList(ObserverUserIndex).Guild.GuildIndex = 0) Then
         GetTransparencyAllie = False
          Exit Function
@@ -1584,10 +1614,12 @@ Public Function GetTransparencyAllie(ByVal InstigatorUserIndex As Integer, ByVal
     GetTransparencyAllie = UserList(InstigatorUserIndex).Guild.GuildIndex = UserList(ObserverUserIndex).Guild.GuildIndex And GuildList(UserList(InstigatorUserIndex).Guild.GuildIndex).UpgradeEffect.IsSeeInvisibleGuildMember
     
     Exit Function
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetTransparencyAllie de modGuild_Functions.bas")
 End Function
 
 Public Function FriendlyFireProtectionEnabled(ByVal UserIndex As Integer, ByVal TargetUserIndex As Integer) As Boolean
-
+On Error GoTo ErrHandler
     If UserList(UserIndex).Guild.IdGuild > 0 Then
         If GuildList(UserList(UserIndex).Guild.GuildIndex).UpgradeEffect.IsFriendlyFireProtection And UserList(UserIndex).Guild.IdGuild = UserList(TargetUserIndex).Guild.IdGuild Then
             FriendlyFireProtectionEnabled = True
@@ -1597,10 +1629,12 @@ Public Function FriendlyFireProtectionEnabled(ByVal UserIndex As Integer, ByVal 
     
     FriendlyFireProtectionEnabled = False
     Exit Function
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FriendlyFireProtectionEnabled de modGuild_Functions.bas")
 End Function
 
 Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
-
+On Error GoTo ErrHandler
     Dim NewMemberRole As Integer
     Dim NewMemberRoleName As String
     
@@ -1744,7 +1778,10 @@ Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
     End If
     
     GuildList(GuildIndex).IsDirty = True
-
+Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildBanChar de modGuild_Functions.bas")
 End Sub
 
 Public Sub GuildBanOnlineChar(ByVal UserIndex As Integer, ByVal UserId As Integer)
@@ -1781,7 +1818,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildBanOfflineChar de modGuild_Functions.bas")
 End Sub
 Private Sub SlitRequired(ByRef SplitedRequest() As Integer, ByVal UnSplitString As String)
-    
+On Error GoTo ErrHandler
     Dim J As Integer, RequestQty As Integer
     Dim SplitRequestString() As String
        
@@ -1796,11 +1833,12 @@ Private Sub SlitRequired(ByRef SplitedRequest() As Integer, ByVal UnSplitString 
     End If
     
     Exit Sub
-    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SlitRequired de modGuild_Functions.bas")
 End Sub
 
 Private Sub SlitQuestRequired(ByRef SplitedQuest() As GuildQuestReq, ByVal UnSplitString As String)
-    
+On Error GoTo ErrHandler
     Dim J As Integer, I As Integer, RequestQty As Integer
     Dim QuestQty As Integer, TempID As Integer
     Dim SplitRequestString() As String
@@ -1828,14 +1866,16 @@ Private Sub SlitQuestRequired(ByRef SplitedQuest() As GuildQuestReq, ByVal UnSpl
     End If
     
     Exit Sub
-    
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SplitedQuest de modGuild_Functions.bas")
 End Sub
 
 Public Function UpgradeRequireSize(ByRef VectorInt() As Integer) As Integer
 
 On Error GoTo ErrHandler
 
-    If ((Not VectorInt) = -1) Then
+    If Utility.IsArrayNull(VectorInt) = True Then
         UpgradeRequireSize = 0
     Else
         UpgradeRequireSize = UBound(VectorInt)
@@ -1849,7 +1889,7 @@ End Function
 
 
 Public Function GuildUpgradeRequirement(UserIndex, Upgrade) As Boolean
-
+On Error GoTo ErrHandler
     Dim ret As Boolean, RetTemp As Boolean
     Dim QuestsRequired As Integer, UpgradesRequired As Integer, I As Integer, J As Integer
     Dim UpgradesBuyed As Integer, QuestCompleted As Integer
@@ -1892,14 +1932,15 @@ Public Function GuildUpgradeRequirement(UserIndex, Upgrade) As Boolean
     GuildUpgradeRequirement = ret
     
     Exit Function
-        
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildUpgradeRequirement de modGuild_Functions.bas")
 End Function
 
 Public Function GetQuestQtyReq(ByVal Index As Integer) As Integer
 
 On Error GoTo ErrHandler
 
-    If (Not GuildConfiguration.GuildUpgradesList(Index).QuestRequired) = -1 Then
+    If Utility.IsArrayNull(GuildConfiguration.GuildUpgradesList(Index).QuestRequired) = True Then
         GetQuestQtyReq = 0
     Else
         GetQuestQtyReq = UBound(GuildConfiguration.GuildUpgradesList(Index).QuestRequired)
@@ -1966,7 +2007,7 @@ End Sub
 
 
 Public Sub AddListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
-    
+On Error GoTo ErrHandler
     Dim UserExists As Boolean
     Dim I As Integer
     
@@ -1986,11 +2027,14 @@ Public Sub AddListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As Int
         .ListeningAdminsCount = .ListeningAdminsCount + 1
             
     End With
-        
+Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddListeningAdmin de modGuild_Functions.bas")
 End Sub
 
 Public Sub RemoveListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
-    
+On Error GoTo ErrHandler
     If GuildList(GuildIndex).ListeningAdminsCount <= 0 Then Exit Sub
     
     Dim UserExists As Boolean
@@ -2038,7 +2082,10 @@ Public Sub RemoveListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As 
                     
     End With
     
-    
+Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveListeningAdmin de modGuild_Functions.bas")
 End Sub
 
 Public Sub UserInvitationResponse(ByVal TargetUserIndex As Long, ByVal GuildIndex As Integer, ByVal InvitationIndex As Integer, ByVal IsAccepted As Boolean)
@@ -2142,6 +2189,7 @@ ErrHandler:
 End Sub
 
 Private Function TryAddInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long, ByRef InvitationResultIndex) As Boolean
+On Error GoTo ErrHandler
     Dim InvitationIndex as Integer
     Dim TargetUserId As Long
     Dim NextFree As Long
@@ -2189,9 +2237,14 @@ Private Function TryAddInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserI
 
         TryAddInvitation = true
     End With
+Exit Function
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TryAddInvitation de modGuild_Functions.bas")
 End Function
 
 Private Sub ClearInvitation(ByVal GuildIndex As Integer, ByVal InvitationIndex As Integer)
+On Error GoTo ErrHandler
     With GuildList(GuildIndex).Invitations(InvitationIndex)
         If .InvitedByUserIndex > 0 Then
             UserList(.TargetUserIndex).InvitationGuildIndex = 0
@@ -2202,15 +2255,25 @@ Private Sub ClearInvitation(ByVal GuildIndex As Integer, ByVal InvitationIndex A
         .TargetUserId = 0
         .InvitationDate = vbDate
     End With
+Exit Sub
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearInvitation de modGuild_Functions.bas")
 End Sub
 
 Private Function InvitationDateIsExpired(ByRef InvitationDate As Date) As Boolean
+On Error GoTo ErrHandler
     Dim InvitationLifeTime As Long
     InvitationLifeTime = DateDiff("n", InvitationDate, Now())
     InvitationDateIsExpired = InvitationLifeTime >= GuildConfiguration.InvitationLifeTimeInMinutes
+Exit Function
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InvitationDateIsExpired de modGuild_Functions.bas")
 End Function
 
 Public Function ValidateInvitation(ByVal GuildIndex As Long, ByVal InvitationIndex As Integer, ByVal TargetUserIndex As Long, ByVal TargetUserId As Long) As Boolean
+On Error GoTo ErrHandler
     ValidateInvitation = False
 
     With GuildList(GuildIndex)
@@ -2225,6 +2288,10 @@ Public Function ValidateInvitation(ByVal GuildIndex As Long, ByVal InvitationInd
             End If
         End If
     End With
+Exit Function
+
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidateInvitation de modGuild_Functions.bas")
 End Function
 
 Public Sub ClearInvitationByUserId(ByVal GuildIndex As Long, ByVal UserId As Long)
@@ -2241,6 +2308,7 @@ Public Sub ClearInvitationByUserId(ByVal GuildIndex As Long, ByVal UserId As Lon
 End Sub
 
 Public Sub RoleUpsert(ByVal GuildIndex As Long, ByVal RoleId As Long, ByRef RoleName As String, ByVal UserIndex As Integer, ByRef Permissions As String)
+On Error GoTo ErrHandler
     Dim RoleIndex As Long
     Dim J As Integer
     Dim I As Integer
@@ -2306,9 +2374,14 @@ Public Sub RoleUpsert(ByVal GuildIndex As Long, ByVal RoleId As Long, ByRef Role
             End If
         End With
     End With
+Exit Sub
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RoleUpsert de modGuild_Functions.bas")
 End Sub
 
 Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Integer)
+On Error GoTo ErrHandler
     Dim J As Integer
     Dim RoleIndex As Integer
     
@@ -2379,9 +2452,14 @@ Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Int
             Next J
         End If
     End With
+Exit Sub
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RoleDelete de modGuild_Functions.bas")
 End Sub
 
 Public Function GetRoleIndexFromRoleId(ByVal GuildIndex, ByVal RoleId As Long) As Integer
+On Error GoTo ErrHandler
     Dim I As Integer
     
     For I = 1 To UBound(GuildList(GuildIndex).Roles)
@@ -2390,11 +2468,15 @@ Public Function GetRoleIndexFromRoleId(ByVal GuildIndex, ByVal RoleId As Long) A
             Exit Function
         End If
     Next I
-    
+Exit Function
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetRoleIndexFromRoleId de modGuild_Functions.bas")
 End Function
 
 
 Public Function CanUseGuildNameByReservation(ByVal AccountEmail As String, ByVal GuildName As String)
+On Error GoTo ErrHandler
     Dim I As Integer
     
     AccountEmail = UCase(Trim$(AccountEmail))
@@ -2411,4 +2493,8 @@ Public Function CanUseGuildNameByReservation(ByVal AccountEmail As String, ByVal
     Next I
     
     CanUseGuildNameByReservation = True
+Exit Function
+  
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanUseGuildNameByReservation de modGuild_Functions.bas")
 End Function
