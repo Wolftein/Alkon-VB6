@@ -1875,7 +1875,7 @@ Public Function UpgradeRequireSize(ByRef VectorInt() As Integer) As Integer
 
 On Error GoTo ErrHandler
 
-    If Utility.IsArrayNull(VectorInt) = True Then
+    If Utility.IsArrayNull(VectorInt) Then
         UpgradeRequireSize = 0
     Else
         UpgradeRequireSize = UBound(VectorInt)
@@ -1940,7 +1940,7 @@ Public Function GetQuestQtyReq(ByVal Index As Integer) As Integer
 
 On Error GoTo ErrHandler
 
-    If Utility.IsArrayNull(GuildConfiguration.GuildUpgradesList(Index).QuestRequired) = True Then
+    If Utility.IsArrayNull(GuildConfiguration.GuildUpgradesList(Index).QuestRequired) Then
         GetQuestQtyReq = 0
     Else
         GetQuestQtyReq = UBound(GuildConfiguration.GuildUpgradesList(Index).QuestRequired)
