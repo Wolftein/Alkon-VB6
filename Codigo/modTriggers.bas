@@ -137,13 +137,13 @@ On Error GoTo ErrHandler
                 End If
                 If UserIndex <> 0 Then
                     ' Damage over time
-                    If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot And Not IsImmuneToSpell Then
+                    If UserList(UserIndex).flags.Muerto = 0 And .DamageOverTime.IsDot And Not IsImmuneToSpell Then
                     
                         ' If the tick count or tick interval is 0 or less, exit
                         If Hechizos(.Index).DamageOverTime.TickCount <= 0 Or Hechizos(.Index).DamageOverTime.TickInterval <= 0 Then Exit Sub
                         
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isUser, UserList(UserIndex).Id, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index, Hechizos(.Index).DamageOverTime.MaxStackEffect)
                     End If
                 Else
                     ' Damage over time Npc
@@ -156,7 +156,7 @@ On Error GoTo ErrHandler
                         Npclist(NpcIndex).flags.isAffectedByDOT = True
                             
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.IsNPC, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index, Hechizos(.Index).DamageOverTime.MaxStackEffect)
                     End If
                 End If
                 

@@ -554,6 +554,8 @@ On Error GoTo ErrHandler
             .DamageOverTime.TickCount = CInt(Val(Leer.GetValue("Hechizo" & Hechizo, "DotTickCount")))
             .DamageOverTime.TickInterval = CLng(Val(Leer.GetValue("Hechizo" & Hechizo, "DotTickInterval")))
             .DamageOverTime.WaitForFirstTick = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "DotWaitForFirstTick")))
+            .DamageOverTime.MaxStackEffect = CInt(Val(Leer.GetValue("Hechizo" & Hechizo, "DotMaxStackEffect")))
+            If (.DamageOverTime.MaxStackEffect <= 0) Then .DamageOverTime.MaxStackEffect = 1
             
             .IgnoreMagicDefensePerc = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "IgnoreMagicDefensePerc")))
                         
