@@ -2498,3 +2498,26 @@ Exit Function
 ErrHandler:
 Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanUseGuildNameByReservation de modGuild_Functions.bas")
 End Function
+
+Public Sub SaveAllGuilds()
+On Error GoTo ErrHandler:
+
+    Dim I As Integer
+    
+    For I = 1 To MaxGuildQty
+        With GuildList(I)
+            ' Save guild header (GUILD_INFO table)
+            Call modGuild_DB.UpdateGuildStats(I)
+            
+            ' Save the current quest status
+            If GuildList(I).CurrentQuest.IdQuest > 0 Then
+                Call DeleteCurrentQuestStatus(.IdGuild)
+                Call modGuild_DB.SaveCurrentQuestStatus(I)
+            End If
+        End With
+    Next I
+
+    Exit Sub
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveAllGuilds de modGuild_Functions.bas")
+End Sub

@@ -2837,7 +2837,9 @@ On Error GoTo ErrHandler
     'Guardar Pjs
     Call GuardarUsuarios
     
-    Call SaveQuestStatus
+    ' Save Guild Headers
+    Call modGuild_Functions.SaveAllGuilds
+    
  Exit Sub
   
 ErrHandler:

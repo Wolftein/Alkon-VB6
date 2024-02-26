@@ -1032,10 +1032,22 @@ Public Sub UpdateGuildStats(ByVal GuildIndex As Integer)
          Sql = "" & _
             "UPDATE GUILD_INFO " & _
             "  SET CONTRIBUTION_EARNED = " & .ContributionEarned & _
-            " ,CONTRIBUTION_AVAILABLE = " & .ContributionAvailable & _
-            " ,BANK_GOLD = " & .BankGold & _
+            " , CONTRIBUTION_AVAILABLE = " & .ContributionAvailable & _
+            " , BANK_GOLD = " & .BankGold & _
+             " , MEMBER_COUNT = " & .MemberCount & _
+             " , ID_LEADER = " & .IdLeader & _
+             " , ID_RIGHTHAND = " & .IdRightHand & _
+             " , ALIGNMENT = " & .Alignment & _
+             " , STATUS = " & .Status & _
+             " , ID_CURRENT_QUEST = " & .CurrentQuest.IdQuest & _
+             " , CURRENT_QUEST_STAGE = " & .CurrentQuest.CurrentStage & _
+             " , QUEST_STARTED_DATE = '" & Format(.CurrentQuest.StartedDate, "yyyy-mm-dd ttttt") & "'" & _
+             " , CURRENT_QUEST_SECONDS_LEFT = " & modQuestSystem.GetQuestStageRemainingTime(GuildIndex) & _
+             " , QUEST_STARTED_DATE = '" & Format(.CurrentQuest.StartedDate, "yyyy-mm-dd ttttt") & "'" & _
+             " , ID_ROLE_NEW_MEMBERS = " & .IdDefaultRole & _
+             " , RANKING_POINTS = " & .RankingPoints & _
             " WHERE ID_GUILD = " & .IdGuild
-
+            
     Call ExecuteSql(Sql)
         
     Exit Sub
@@ -1093,7 +1105,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishQuest_DB de modGuild_DB.bas")
 End Sub
 'TargetIndex should be a NpcIndex or ObjectIndex dependes on QuestRequierementType
-Public Sub UpdateCurrentQuestEstatus(ByVal GuildIndex As Long, ByVal QuestRequierementType As eQuestRequirementDb, ByVal Quantity As Integer, Optional ByVal TargetIndex As Integer)
+Public Sub UpdateCurrentQuestStatus(ByVal GuildIndex As Long, ByVal QuestRequierementType As eQuestRequirementDb, ByVal Quantity As Integer, Optional ByVal TargetIndex As Integer)
     Dim MainSql As String
     Dim GuildId As Long
     Dim RequirementIndex As String
