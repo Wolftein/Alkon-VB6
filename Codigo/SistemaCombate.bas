@@ -1770,7 +1770,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    If FriendlyFireProtectionEnabled(AttackerIndex, VictimIndex) Then
+    If FriendlyFireProtectionEnabled(AttackerIndex, VictimIndex) And TriggerZonaPelea(AttackerIndex, VictimIndex) <> TRIGGER6_PERMITE Then
         Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         PuedeAtacar = False
         Exit Function
@@ -1847,7 +1847,7 @@ On Error GoTo ErrHandler
             
             'La mascotas es de un miembro del clan y tiene el upgrade activo
             'AttackerIndex
-            If FriendlyFireProtectionEnabled(AttackerIndex, MasterIndex) Then
+            If FriendlyFireProtectionEnabled(AttackerIndex, MasterIndex) And TriggerZonaPelea(AttackerIndex, MasterIndex) <> TRIGGER6_PERMITE Then
                 Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a una mascota o invocacion de un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Exit Function
             End If

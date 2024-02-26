@@ -1614,7 +1614,7 @@ With UserList(UserIndex)
         End If
         
 
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -1660,7 +1660,7 @@ With UserList(UserIndex)
         End If
         
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -1702,7 +1702,7 @@ With UserList(UserIndex)
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
 
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -1842,7 +1842,7 @@ With UserList(UserIndex)
             Exit Function
         End If
         
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -1879,7 +1879,7 @@ With UserList(UserIndex)
         
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -2423,7 +2423,7 @@ With UserList(TargetIndex)
     ' <-------- Quita Fuerza ---------->
     ElseIf Hechizos(SpellIndex).SubeFuerza = 2 Then
         
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
@@ -2494,7 +2494,7 @@ With UserList(TargetIndex)
             Exit Function
         End If
         
-        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) And TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If

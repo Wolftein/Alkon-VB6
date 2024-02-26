@@ -94,7 +94,8 @@ On Error GoTo ErrHandler
         End If
         
         If UserIndex > 0 Then
-        If FriendlyFireProtectionEnabled(UserIndex, OriginIndex) Then Exit Sub
+        
+        If FriendlyFireProtectionEnabled(UserIndex, OriginIndex) And MapData(Map, X, Y).Trigger <> eTrigger.ZONAPELEA Then Exit Sub
         End If
         
         Dim Died As Boolean
