@@ -466,7 +466,6 @@ Begin VB.Form frmEstadisticas
       Width           =   315
    End
    Begin VB.Label Label4 
-      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "Ciudadano"
@@ -1016,21 +1015,20 @@ For I = 1 To NUMSKILLS
     shpSkillsBar(I).Left = BAR_LEFT_POS + ANCHO_BARRA - Ancho
 Next
 
+With charlist(UserCharIndex)
+    Label4(7).ForeColor = GetNickColorByAlignment(.Alignment)
+    Select Case .Alignment
+        Case eCharacterAlignment.FactionLegion
+            Label4(7).Caption = "Legion Oscura"
+        Case eCharacterAlignment.FactionRoyal
+            Label4(7).Caption = "Armada Real"
+        Case eCharacterAlignment.Neutral
+            Label4(7).Caption = "Neutral"
+        Case Else
+            Label4(7).Caption = "Newbie"
+    End Select
+End With
 
-'Label4(1).Caption = UserReputacion.AsesinoRep
-'Label4(2).Caption = UserReputacion.BandidoRep
-'Label4(3).Caption = "Burgues: " & UserReputacion.BurguesRep
-'Label4(4).Caption = UserReputacion.LadronesRep
-'Label4(5).Caption = UserReputacion.NobleRep
-'Label4(6).Caption = UserReputacion.PlebeRep
-
-'If UserReputacion.Promedio < 0 Then
-'    Label4(7).ForeColor = vbRed
-'    Label4(7).Caption = "Criminal"
-'Else
-'    Label4(7).ForeColor = vbBlue
-'    Label4(7).Caption = "Ciudadano"
-'End If
 
 With UserEstadisticas
     Label6(0).Caption = .CriminalesMatados
