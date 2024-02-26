@@ -91,7 +91,7 @@ End Function
 
 Public Sub SendDamageOverTimeMessage(ByVal OriginType As eTypeTarget, ByVal OriginId As Long, ByVal OriginInstanceId As Long, ByRef OriginName As String, _
                                      ByVal TargetType As eTypeTarget, ByVal TargetId As Long, ByVal TargetInstanceId As Long, ByRef TargetName As String, _
-                                     ByVal TickCount As Integer, ByVal TickInterval As Integer, ByVal SpellNumber As Integer)
+                                     ByVal TickCount As Integer, ByVal TickInterval As Integer, ByVal SpellNumber As Integer, ByVal MaxStackEffect As Integer)
     On Error GoTo ErrHandler:
 
     
@@ -110,6 +110,7 @@ Public Sub SendDamageOverTimeMessage(ByVal OriginType As eTypeTarget, ByVal Orig
     Call OutboundByteQueue.WriteInteger(TickCount)
     Call OutboundByteQueue.WriteInteger(TickInterval)
     Call OutboundByteQueue.WriteInteger(SpellNumber)
+    Call OutboundByteQueue.WriteInteger(MaxStackEffect)
     
     Call SendStateServerData(OutboundByteQueue)
     Exit Sub

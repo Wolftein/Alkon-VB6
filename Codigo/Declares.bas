@@ -575,6 +575,7 @@ Private Type tDamagerOverTimeData
     WaitForFirstTick As Boolean
     TickCount As Integer
     TickInterval As Long
+    MaxStackEffect As Integer
 End Type
 
 Public Type tHechizo
