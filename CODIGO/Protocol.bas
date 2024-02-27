@@ -434,29 +434,29 @@ Private Enum ClientPacketID
 End Enum
 #End If
 
-Private Reader   As BinaryReader ' @NOTE: need refactoring, this is so its easier to use in every handler
-Private Writer   As BinaryWriter ' @NOTE: same as above
-Private Client   As Network_Client
+Public Reader   As BinaryReader ' @NOTE: need refactoring, this is so its easier to use in every handler
+Public Writer   As BinaryWriter ' @NOTE: same as above
+Public Client   As Network_Client
 Private Protocol As Network_Protocol
 Private bConnected As Boolean
 
-Private Sub OnNetworkConnect(ByVal Client As Network_Client)
+Public Sub OnNetworkConnect(ByVal Client As Network_Client)
     bConnected = True
 
     Set Writer = New BinaryWriter
 End Sub
 
-Private Sub OnNetworkClose(ByVal Client As Network_Client)
+Public Sub OnNetworkClose(ByVal Client As Network_Client)
     bConnected = False
 
     Call ResetAllInfo(True)
 End Sub
 
-Private Sub OnNetworkSend(ByVal Client As Network_Client, ByVal Message As BinaryReader)
+Public Sub OnNetworkSend(ByVal Client As Network_Client, ByVal Message As BinaryReader)
     ' #SECURITY
 End Sub
 
-Private Sub OnNetworkRecv(ByVal Client As Network_Client, ByVal Message As BinaryReader)
+Public Sub OnNetworkRecv(ByVal Client As Network_Client, ByVal Message As BinaryReader)
    
     Set Reader = Message
 
@@ -468,7 +468,7 @@ Private Sub OnNetworkRecv(ByVal Client As Network_Client, ByVal Message As Binar
     
 End Sub
 
-Private Sub OnNetworkError(ByVal Client As Network_Client, ByVal Error As Long, ByVal Description As String)
+Public Sub OnNetworkError(ByVal Client As Network_Client, ByVal Error As Long, ByVal Description As String)
         ' #SECURITY
 End Sub
 
@@ -476,9 +476,13 @@ End Sub
 Public Sub Connect(ByVal Address As String, ByVal Service As String)
 
     If (Protocol Is Nothing) Then
-        Set Protocol = New Network_Protocol
+        #If EnableSecurity = 0 Then
+            Set Protocol = New Network_Protocol
         
-        Call Protocol.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkClose, AddressOf OnNetworkRecv, AddressOf OnNetworkSend, AddressOf OnNetworkError)
+            Call Protocol.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkClose, AddressOf OnNetworkRecv, AddressOf OnNetworkSend, AddressOf OnNetworkError)
+        #Else
+            Set Protocol = GetSecureProtocol()
+        #End If
     End If
     
     If (Not Client Is Nothing) Then
