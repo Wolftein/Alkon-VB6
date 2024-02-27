@@ -5638,21 +5638,32 @@ On Error GoTo ErrHandler
         
         ' Chequea si habla con el rey o el demonio. Puede salir sin hacerlo, pero si lo hace le reponden los npcs
         NpcIndex = .flags.TargetNpc
-        If NpcIndex <> 0 Then
-            ' Es rey o domonio?
-            If Npclist(NpcIndex).NPCtype = eNPCType.Noble Then
-                'Rey?
-                If Npclist(NpcIndex).flags.Faccion = 0 Then
-                    TalkToKing = True
-                ' Demonio
-                Else
-                    TalkToDemon = True
-                End If
+        
+        ' Needs an NPC as a target
+        If NpcIndex <= 0 Then Exit Sub
+      
+        ' Validate distance
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 4 Then
+            Call WriteConsoleMsg(UserIndex, "Estás muy lejos del NPC.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        ' Es rey o domonio?
+        If Npclist(NpcIndex).NPCtype = eNPCType.Noble Then
+            'Rey?
+            If Npclist(NpcIndex).flags.Faccion = 0 Then
+                TalkToKing = True
+            ' Demonio
+            Else
+                TalkToDemon = True
             End If
         End If
-               
+        
+        ' Needs 2 very specific NPCs for this command to work.
+        If Not TalkToKing And Not TalkToDemon Then Exit Sub
+        
         ' Run some validations
-        If .Faccion.Alignment = eCharacterAlignment.Neutral Then
+        If .Faccion.Alignment = eCharacterAlignment.Neutral Or .Faccion.Alignment = eCharacterAlignment.Newbie Then
             Call WriteConsoleMsg(UserIndex, "¡No perteneces a ninguna facción!", FontTypeNames.FONTTYPE_FIGHT)
             Exit Sub
         End If
@@ -5673,7 +5684,6 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-               
         'Quit the Royal Army?
         If .Faccion.ArmadaReal = 1 Or .Faccion.Alignment = eCharacterAlignment.FactionRoyal Then
             ' Si le pidio al demonio salir de la armada, este le responde.
