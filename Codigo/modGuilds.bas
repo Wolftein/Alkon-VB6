@@ -25,6 +25,8 @@ Option Explicit
 Public Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
 Public Const INVITATION_MAX_COUNT = 200
 Private Const INVITATION_DEFAULT_LIFE_TIME_IN_MINUTES = 10
+Public Const MAX_GUILD_NAME_LEN As Byte = 25
+
 Sub LoadGuildConfiguration()
 
 On Error GoTo ErrHandler

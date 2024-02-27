@@ -18337,37 +18337,42 @@ On Error GoTo ErrHandler
     With UserList(UserIndexLeader)
         
         If .Guild.IdGuild <> 0 Then
-            Call WriteConsoleMsg(UserIndexLeader, "Ya se encuentra en un Clan, para crear uno nuevo debe abandonar el anterior.", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "Ya se encuentra en un Clan, para crear uno nuevo debe abandonar el anterior.", False)
             Exit Sub
         End If
         
         If (.Stats.ELV < GuildConfiguration.CreationLeaderRequiredLevel) Then
-            Call WriteConsoleMsg(UserIndexLeader, "Necesitas ser nivel " & GuildConfiguration.CreationLeaderRequiredLevel & " para crear un Clan.", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "Necesitas ser nivel " & GuildConfiguration.CreationLeaderRequiredLevel & " para crear un Clan.", False)
+            Exit Sub
+        End If
+        
+        If Len(Trim(GuildName)) > MAX_GUILD_NAME_LEN Then
+            Call WriteErrorMsg(UserIndexLeader, "El nombre del clan no puede tener más de " & MAX_GUILD_NAME_LEN & " caracteres.", False)
             Exit Sub
         End If
         
         If Not NombrePermitido(GuildName) Or Not AsciiValidos(GuildName, False) Then
-            Call WriteConsoleMsg(UserIndexLeader, "El nombre seleccionado posee palabras o caracteres no permitidos.", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "El nombre seleccionado posee palabras o caracteres no permitidos.", False)
             Exit Sub
         End If
         
         If GuildNameIsUsed(GuildName) Then
-            Call WriteConsoleMsg(UserIndexLeader, "El nombre del clan ya se encuentra en uso.", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "El nombre del clan ya se encuentra en uso.", False)
             Exit Sub
         End If
         
         If .Stats.GLD < GuildConfiguration.CreationRequiredGold Then
-            Call WriteConsoleMsg(UserIndexLeader, "No posees suficiente oro, para crear un clan necesitan " & GuildConfiguration.CreationRequiredGold, FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "No posees suficiente oro, para crear un se necesitan " & GuildConfiguration.CreationRequiredGold & " monedas", False)
             Exit Sub
         End If
                               
         If .Pos.Map <> Npclist(.flags.TargetNpc).Pos.Map Or Not InRangoVision(UserIndexLeader, Npclist(.flags.TargetNpc).Pos.X, Npclist(.flags.TargetNpc).Pos.Y) Then
-            Call WriteConsoleMsg(UserIndexLeader, "No se encuentra en el rango de vision del maestro de Clanes.", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "No se encuentra en el rango de vision del maestro de Clanes.", False)
             Exit Sub
         End If
         
         If Not modGuild_Functions.CanUseGuildNameByReservation(.AccountEmail, GuildName) Then
-            Call WriteConsoleMsg(UserIndexLeader, "No puedes crear un clan con ese nombre ya que es un nombre reservado", FONTTYPE_INFO, info)
+            Call WriteErrorMsg(UserIndexLeader, "No puedes crear un clan con ese nombre ya que es un nombre reservado", False)
             Exit Sub
         End If
                         
