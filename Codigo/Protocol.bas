@@ -18446,10 +18446,11 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim RoleName As String
     Dim KickedName As String
+    Dim KickedUserId As Long
     Dim UserKickedIndex As Integer
     
     MemberAction = Reader.ReadInt8()
-    UserIndexMember = Reader.ReadInt()
+    KickedUserId = Reader.ReadInt()
     GuildId = Reader.ReadInt16()
     If MemberAction = eMemberAction.SendInvitation Then
         UserName = Reader.ReadString16()
@@ -18457,7 +18458,6 @@ On Error GoTo ErrHandler
     Accepted = Reader.ReadBool()
     
     With UserList(UserIndex)
-        
         Select Case MemberAction
                 
             Case eMemberAction.KickMember
@@ -18467,10 +18467,11 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
+                UserKickedIndex = GetUserIndexFromUserId(KickedUserId)
                 GuildIndex = GuildIndexOf(GuildId)
-                
+
                 For I = 1 To GuildList(GuildIndex).MemberCount
-                   If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndexMember).Id Then
+                   If GuildList(GuildIndex).Members(I).IdUser = KickedUserId Then
                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
                            'leader cannot be kicked
                            Exit Sub
@@ -18478,9 +18479,8 @@ On Error GoTo ErrHandler
                    End If
                 Next I
                 
-                Call GuildRemoveMember(GuildIndex, UserIndexMember, KickedName, True)
+                Call GuildRemoveMember(GuildIndex, KickedUserId, KickedName, True)
                 
-                UserKickedIndex = GetUserIndexFromUserId(UserIndexMember)
                 If UserKickedIndex > 0 Then
                      Call WriteConsoleMsg(UserKickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                 End If
