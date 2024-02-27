@@ -29,7 +29,7 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-Private Server As Network_Server
+Public Server As Network_Server
 Private ServerProtocol As Network_Protocol
 
 
