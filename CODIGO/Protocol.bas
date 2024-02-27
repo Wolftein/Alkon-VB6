@@ -12494,7 +12494,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildInvitationResponse de Protocol.bas")
 End Sub
 
-Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Long, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
+Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal KickedUserId As Long, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
     
     'Member Action: Accept/Reject Invitation = 1   Kick Member = 2  send invitation =3
@@ -12502,7 +12502,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GuildMember)
     
     Call Writer.WriteInt8(Action)
-    Call Writer.WriteInt(UserIndexMember)
+    Call Writer.WriteInt(KickedUserId)
     Call Writer.WriteInt16(GuildId)
     If Action = eMemberAction.SendInvitation Then
         Call Writer.WriteString16(NamePlayer)
