@@ -16,6 +16,8 @@ Public Const GP_BANK_WITHDRAW_GOLD As String = "BANK_WITHDRAW_GOLD"
 Public Const GP_MEMBER_ACCEPT As String = "MEMBER_ACCEPT"
 Public Const GP_MEMBER_KICK As String = "MEMBER_KICK"
 
+Public Const MAX_GUILD_NAME_LEN As Byte = 25
+
 Public Const ID_ROLE_LEADER As Integer = 1
 Public Const ID_ROLE_RIGHTHAND As Integer = 2
 

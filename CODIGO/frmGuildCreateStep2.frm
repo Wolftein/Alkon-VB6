@@ -20,6 +20,7 @@ Begin VB.Form frmGuildCreateStep2
       ForeColor       =   &H00FFFFFF&
       Height          =   200
       Left            =   2080
+      MaxLength       =   25
       TabIndex        =   0
       Text            =   "Nombre de Clan"
       Top             =   3370
@@ -95,13 +96,19 @@ Private Sub ImgCrear_Click()
     Dim Result As Integer
 
     If TxtNombreClan.text = "" Then
-        MsgBox ("¡Ingrese un nombre para el clan!")
+        Call frmMessageBox.ShowMessage("¡Ingrese un nombre para el clan!")
         Exit Sub
     End If
     
     GuildCreation.Name = Trim(TxtNombreClan.text)
-    Result = MsgBox("Vas a crear el clan " & GuildCreation.Name & " de alineacion " & GetNameOfAlignment(GuildCreation.Alignment) & ".", vbYesNo, "Creacion de Clan")
     
+    If Len(Trim(TxtNombreClan.Text)) > MAX_GUILD_NAME_LEN Then
+        Call frmMessageBox.ShowMessage("El nombre del clan no puede superar los " & MAX_GUILD_NAME_LEN & " caracteres.")
+        Exit Sub
+    End If
+    
+    Result = MsgBox("Vas a crear el clan " & GuildCreation.Name & " de alineacion " & GetNameOfAlignment(GuildCreation.Alignment) & ".", vbYesNo, "Creacion de Clan")
+        
     If Result = vbYes Then
         Call WriteGuildCreate(TxtNombreClan.text)
     Else
@@ -134,3 +141,4 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildCreateStep2.frm")
 End Sub
+
