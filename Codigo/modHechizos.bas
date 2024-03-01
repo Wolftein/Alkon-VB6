@@ -975,7 +975,14 @@ End Function
 
 Function HechizoInvocacion(ByVal UserIndex As Integer, ByRef TargetPos As WorldPos, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-
+    Dim invokedPet As Byte
+    Dim NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
+    Dim ActiveTammedPetsQty As Integer
+    Dim I As Integer
+    Dim isWaterTile As Boolean
+    Dim TammedPetIndex As Integer
+    Dim OldRemainingHp As Integer
+    
 With UserList(UserIndex)
     
     'No permitimos se invoquen criaturas en zonas seguras
@@ -1009,14 +1016,10 @@ With UserList(UserIndex)
     '    End If
     'End If
     
-    Dim NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
-    Dim ActiveTammedPetsQty As Integer
-    Dim I As Integer
-    Dim isWaterTile As Boolean
-    
     For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
         If .TammedPets(I).NpcIndex <> 0 Then
             ActiveTammedPetsQty = ActiveTammedPetsQty + 1
+            TammedPetIndex = I
         End If
     Next I
     
@@ -1027,12 +1030,20 @@ With UserList(UserIndex)
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
-    
+
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) And _
             .TammedPets(.SelectedPet).NpcIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Function
+            If ActiveTammedPetsQty > 0 Then
+                OldRemainingHp = .TammedPets(TammedPetIndex).RemainingLife
+                
+                Call QuitarNPC(.TammedPets(TammedPetIndex).NpcIndex)
+                
+                .TammedPets(TammedPetIndex).RemainingLife = OldRemainingHp
+            Else
+                Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Exit Function
+            End If
         End If
         
         If .TammedPets(.SelectedPet).NpcNumber = 0 Then
@@ -1103,11 +1114,17 @@ With UserList(UserIndex)
         
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) Then
-            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Function
+            If ActiveTammedPetsQty > 0 Then
+                Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Exit Function
+            Else
+                invokedPet = GetOlderInvokedPetIndex(UserIndex)
+                If (invokedPet > 0) Then
+                    Call QuitarInvocacion(UserIndex, invokedPet)
+                End If
+            End If
         End If
      
-        
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
             If .InvokedPetsCount < Classes(.clase).ClassMods.MaxInvokedPets Then

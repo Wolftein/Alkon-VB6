@@ -739,7 +739,7 @@ On Error GoTo ErrHandler
     Dim petType As Integer
     Dim NroPets As Integer
     Dim TammingSuccessful As Boolean
-    
+    Dim OldRemainingLife As Integer
     
     If Npclist(NpcIndex).MaestroUser = UserIndex Then
         Call WriteConsoleMsg(UserIndex, "Ya domaste a esa criatura.", FontTypeNames.FONTTYPE_INFO)
@@ -791,10 +791,12 @@ On Error GoTo ErrHandler
             If .TammedPetsCount > 0 Then
                 For Index = 1 To Classes(.clase).ClassMods.MaxTammedPets
                     If .TammedPets(Index).NpcIndex > 0 Then
-                        ' Si estaba atacando a la nueva mascota, deja de atacar
-                        If Npclist(.TammedPets(Index).NpcIndex).TargetNpc = NpcIndex Then
-                            Call FollowAmo(.TammedPets(Index).NpcIndex)
-                        End If
+                                           
+                        OldRemainingLife = .TammedPets(Index).RemainingLife
+                        
+                        Call QuitarNPC(.TammedPets(Index).NpcIndex)
+                        
+                        .TammedPets(Index).RemainingLife = OldRemainingLife
                     End If
                 Next Index
             End If

@@ -1657,7 +1657,30 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckNpcInvocaciones de MODULO_NPCs.bas")
 End Sub
+Public Function GetOlderInvokedPetIndex(ByVal UserIndex As Integer) As Integer
+    Dim I As Integer
+    Dim Counter As Long
+    
+On Error GoTo ErrHandler
 
+    With UserList(UserIndex)
+        For I = 1 To .InvokedPetsCount
+            If Counter = 0 Then
+                Counter = Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia
+                GetOlderInvokedPetIndex = I
+            Else
+                If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia < Counter Then
+                    Counter = Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia
+                    GetOlderInvokedPetIndex = I
+                End If
+            End If
+        Next I
+    End With
+    
+    Exit Function
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOlderInvokedPetIndex de MODULO_NPCs.bas")
+End Function
 
 Public Function GetInvokedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
     Dim PetIndex As Integer

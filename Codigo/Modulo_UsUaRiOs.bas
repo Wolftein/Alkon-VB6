@@ -2059,7 +2059,7 @@ On Error GoTo ErrHandler
     Dim Index As Integer
     Dim iMinHP As Integer
     Dim SpawnPos As WorldPos
-    Dim isWaterTile As Boolean
+    Dim IsWaterTile As Boolean
     Dim canMarpIndividualPet As Boolean
     
     With UserList(UserIndex)
@@ -2067,7 +2067,7 @@ On Error GoTo ErrHandler
         SpawnPos.X = .Pos.X + RandomNumber(-3, 3)
         SpawnPos.Y = .Pos.Y + RandomNumber(-3, 3)
     
-        isWaterTile = HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y)
+        IsWaterTile = HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y)
        
         'If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
         '    Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
@@ -2117,11 +2117,11 @@ On Error GoTo ErrHandler
                 canMarpIndividualPet = True
             
                  ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
-                If isWaterTile And NpcData(petType).flags.AguaValida = 0 Then
+                If IsWaterTile And NpcData(petType).flags.AguaValida = 0 Then
                     Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
                     canMarpIndividualPet = False
                 End If
-                If Not isWaterTile And NpcData(petType).flags.TierraInvalida = 1 Then
+                If Not IsWaterTile And NpcData(petType).flags.TierraInvalida = 1 Then
                     Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
                     canMarpIndividualPet = False
                 End If
@@ -2168,7 +2168,9 @@ Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
   
     Dim Index As Integer
-    Dim isWaterTile As Boolean
+    Dim IsWaterTile As Boolean
+    Dim I As Integer
+    Dim ActiveTammedPetsQty As Byte
     
     RevivePet = False
     
@@ -2234,15 +2236,28 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        isWaterTile = HayAgua(petPoss.Map, petPoss.X, petPoss.Y)
+        IsWaterTile = HayAgua(petPoss.Map, petPoss.X, petPoss.Y)
         
         ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
-        If isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.AguaValida = 0 Then
+        If IsWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.AguaValida = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre el agua. Intenta resucitarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
-        If Not isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.TierraInvalida = 1 Then
+        If Not IsWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.TierraInvalida = 1 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre la tierra. Intenta resucitarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        
+        For I = 1 To Classes(.Clase).ClassMods.MaxTammedPets
+            If .TammedPets(I).NpcIndex <> 0 Then
+                ActiveTammedPetsQty = ActiveTammedPetsQty + 1
+            End If
+        Next I
+                
+        If (.InvokedPetsCount >= Classes(.Clase).ClassMods.MaxInvokedPets Or _
+           (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.Clase).ClassMods.MaxActivePets) Then
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
                 
@@ -2298,7 +2313,7 @@ On Error GoTo ErrHandler
     Dim NpcIndex As Integer
     Dim iMinHP As Integer
     Dim TargetPos As WorldPos
-    Dim isWaterTile As Boolean
+    Dim IsWaterTile As Boolean
     
     With UserList(UserIndex)
         
@@ -2308,14 +2323,14 @@ On Error GoTo ErrHandler
                 
         NpcIndex = .TammedPets(PetIndex).NpcIndex
         
-        isWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
+        IsWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
         
         ' Check wether the Pet can be invoked or not based on his ability to walk over the water or ground.
-        If isWaterTile And Npclist(NpcIndex).flags.AguaValida = 0 Then
+        If IsWaterTile And Npclist(NpcIndex).flags.AguaValida = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & Npclist(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
-        If Not isWaterTile And Npclist(NpcIndex).flags.TierraInvalida = 1 Then
+        If Not IsWaterTile And Npclist(NpcIndex).flags.TierraInvalida = 1 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & Npclist(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
