@@ -539,6 +539,12 @@ On Error GoTo ErrHandler
             '
             ' BEGIN GM COMMANDS
             '
+            Case "/PERDON"
+                If notNullArguments Then
+                    Call WriteForgive(ArgumentosRaw)
+                Else
+                    Call ShowConsoleMsg("Escriba el nombre del personaje a perdonar")
+                End If
             
             Case "/SPAWNBOSS"
                 If notNullArguments Then

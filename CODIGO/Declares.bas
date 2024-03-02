@@ -472,6 +472,7 @@ Public Enum eGMCommands
     RequestCharInventory    '/INV
     RequestCharBank         '/BOV
     RequestCharSkills       '/SKILLS
+    Forgive                 '/PERDON
     ReviveChar              '/REVIVIR
     OnlineGM                '/ONLINEGM
     OnlineMap               '/ONLINEMAP

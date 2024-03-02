@@ -12351,6 +12351,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
 
+Public Sub WriteForgive(ByRef TargetUserName As String)
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Forgive)
+    Call Writer.WriteString8(TargetUserName)
+    
+    Call Send(False)
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
+End Sub
+
 Public Sub WriteCraftItem(ByVal CraftingGroup As Byte, ByVal GroupRecipeIndex As Integer, ByVal FromMacro As Boolean)
 '***************************************************
 'Author: Anagrama
