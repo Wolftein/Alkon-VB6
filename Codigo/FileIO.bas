@@ -866,6 +866,7 @@ On Error GoTo ErrHandler
         
         .HomeWaitingTime = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "HomeWaitingTime"))
         .FactionMinLevel = CByte(Val(GetVar(DatPath & "Balance.dat", "GENERAL", "FactionMinLevel")))
+        .FactionMaxRejoins = CByte(Val(GetVar(DatPath & "Balance.dat", "GENERAL", "FactionMaxRejoins")))
         
         ' Set the default values.
         If .ModExpMultiplier <= 0 Then .ModExpMultiplier = 1
@@ -878,6 +879,7 @@ On Error GoTo ErrHandler
         .PlayerRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "PlayerRankingStartingPoints"))
         .GuildRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "GuildRankingStartingPoints"))
         .RankingSkewDistance = Val(GetVar(DatPath & "Balance.dat", "RANKING", "RankingSkewDistance"))
+        
         ' Load the prohibited spells during duels.
         If Len(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells")) > 0 Then
             TmpStr = Split(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells"), ",")
@@ -983,8 +985,6 @@ On Error GoTo ErrHandler
         DistribucionSemienteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(I)))
     Next I
     
-
-    
     'Extra
     PorcentajeRecuperoMana = Val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
 
@@ -1001,8 +1001,6 @@ On Error GoTo ErrHandler
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
 
-
-  
   Exit Sub
   
 ErrHandler:

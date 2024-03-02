@@ -235,7 +235,7 @@ With UserList(UserIndex)
         Exit Sub
     End If
          
-    If .Faccion.Reenlistadas >= 3 Then
+    If .Faccion.Reenlistadas >= ConstantesBalance.FactionMaxRejoins Then
         Call WriteChatOverHead(UserIndex, "¡Has sido expulsado de las fuerzas reales demasiadas veces!", str(Npclist(.flags.TargetNpc).Char.CharIndex), vbWhite)
         Exit Sub
     End If
@@ -1091,4 +1091,37 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function KickFromFactionByName de ModFacciones.bas")
 End Sub
 
+Public Sub ForgiveCharacter(ByVal UserIndex As Integer, ByRef TargetUserName As String)
+On Error GoTo ErrHandler:
 
+    Dim TargetIndex As Integer
+    
+    If TargetUserName = vbNullString Then Exit Sub
+    
+    TargetIndex = NameIndex(TargetUserName)
+    If TargetIndex <= 0 Then
+        Call WriteConsoleMsg(UserIndex, "El usuario se encuentra offline. Solo puedes perdonar personajes que estén presentes.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If UserList(TargetIndex).Faccion.Alignment <> eCharacterAlignment.Neutral Then
+        Call WriteConsoleMsg(UserIndex, "Solo puedes perdonar personajes neutrales.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    UserList(TargetIndex).Faccion.Reenlistadas = ConstantesBalance.FactionMaxRejoins - 1
+    
+    Call WriteConsoleMsg(UserIndex, "Has perdonado al usuario " & TargetUserName, FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(TargetIndex, "Los Dioses han perdonado tus errores faccionarios, pero no olvidan.", FontTypeNames.FONTTYPE_INFOBOLD)
+    
+    Call LogGM(UserList(UserIndex).Name, "Perdonó a " & TargetUserName & " (" & UserList(TargetIndex).Id & ")")
+    
+    Call AddPunishmentDB(UserList(TargetIndex).Id, UserList(UserIndex).Id, PUNISHMENT_TYPE_RECORD, "Perdón divino", "")
+    
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ForgiveCharacter de ModFacciones.bas")
+End Sub
+    

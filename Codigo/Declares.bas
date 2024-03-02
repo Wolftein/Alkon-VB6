@@ -2453,6 +2453,7 @@ Public Enum eGMCommands
     RequestCharInventory    '/INV
     RequestCharBank         '/BOV
     RequestCharSkills       '/SKILLS
+    Forgive                 '/PERDON
     ReviveChar              '/REVIVIR
     OnlineGM                '/ONLINEGM
     OnlineMap               '/ONLINEMAP
@@ -2731,6 +2732,7 @@ Public Type tConstantesBalance
     HomeWaitingTime As Long
     
     FactionMinLevel As Byte
+    FactionMaxRejoins As Byte
     
     AlignmentAttackActionMatrix(3, 3) As Boolean
     AlignmentHelpActionMatrix(3, 3) As Boolean
@@ -3358,7 +3360,10 @@ Public Enum eChangeGuildInfo
 End Enum
 
 Public Const MAX_LENGTH_NAME As Integer = 15
-'''' QPT
+
+Public Const PUNISHMENT_TYPE_RECORD As Byte = 45
+
+'''' QPT'No se usa
 
 Public Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long
             

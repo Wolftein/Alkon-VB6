@@ -1505,6 +1505,9 @@ With UserList(UserIndex)
             
         Case eGMCommands.ShowGuildMessages
             Call HandleShowGuildMessages(UserIndex)
+            
+        Case eGMCommands.Forgive
+            Call HandleForgive(UserIndex)
     End Select
 End With
 
@@ -19810,6 +19813,28 @@ On Error GoTo ErrHandler
 ErrHandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildMessages de Protocol.bas")
+End Sub
+
+Public Sub HandleForgive(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+
+        Dim UserName As String
+
+        UserName = Reader.ReadString8()
+
+        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+            Call ModFacciones.ForgiveCharacter(UserIndex, Trim(UserName))
+        End If
+        
+    End With
+
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForgive de Protocol.bas")
 End Sub
 
 Public Sub WriteSetIntervals(ByVal UserIndex As Integer)
