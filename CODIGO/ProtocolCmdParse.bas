@@ -37,7 +37,7 @@ Public Const GMCommand As String = "GMSG,SHOWNAME,ONLINECAOS,IRCERCA,REM,HORA,DO
     "NICK2IP,ONCLAN,CT,DT,LLUVIA,SETDESC,FORCEMIDIMAP,FORCEWAVMAP,REALMSG,CAOSMSG,CIUMSG,TALKAS,MASSDEST," & _
     "PISO,ESTUPIDO,KICKCONSE,TRIGGER,BANIPLIST,BANIPRELOAD,DUMPSECURITY,MIEMBROSCLAN,BANCLAN,UNBANIP," & _
     "CI,DEST,ECHARFACCION,FORCEMIDI,FORCEWAV,BLOQ,MATA,MASSKILL,SMSG,ACC,RACC,AI,AC,NAVE,HABILITAR," & _
-    "APAGAR,CONDEN,RAJAR,RAJARCLAN,LASTEMAIL,APASS,AEMAIL,ANAME,DOBACKUP,SHOWCMSG,GUARDAMAPA,MODMAPINFO," & _
+    "APAGAR,CONDEN,RAJAR,ECHARCLAN,LASTEMAIL,APASS,AEMAIL,ANAME,DOBACKUP,SHOWCMSG,GUARDAMAPA,MODMAPINFO," & _
     "GRABAR,BORRAR,ECHARTODOSPJ,RELOADNPCS,RELOADSINI,RELOADHECHIZOS,RELOADOBJ,REINICIAR,AUTOUPDATE," & _
     "CHATCOLOR,IGNORADO,SLOT,SETINIVAR,CREARPRETORIANOS,ELIMINARPRETORIANOS,DENUNCIAS,SETDIALOG,INFOJEFES"
     
@@ -1338,12 +1338,12 @@ On Error GoTo ErrHandler
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /rajar NICKNAME.")
                 End If
                 
-            Case "/RAJARCLAN"
+            Case "/ECHARCLAN"
                 If notNullArguments Then
                     Call WriteRemoveCharFromGuild(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /rajarclan NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ECHARCLAN NICKNAME.")
                 End If
                 
             Case "/MODCLANCONTRI"
