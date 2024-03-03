@@ -8693,6 +8693,7 @@ Private Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
     Dim GuildIndex As Long
     Dim UserName As String
     Dim UserId As Long
+    Dim TargetUserIndex As Integer
 
     UserName = Reader.ReadString8()
         
@@ -8704,26 +8705,42 @@ Private Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-    Call GetGuildInformationFromUserName(UserName, UserId, GuildId, GuildName)
+    TargetUserIndex = NameIndex(UserName)
     
-    If UserId <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El usuario no existe.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
-    If GuildId <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra en un clan.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
+    If TargetUserIndex > 0 Then
+        UserId = UserList(TargetUserIndex).Id
+        GuildId = UserList(TargetUserIndex).Guild.IdGuild
+        GuildIndex = UserList(TargetUserIndex).Guild.GuildIndex
+        GuildName = GuildList(UserList(TargetUserIndex).Guild.GuildIndex).Name
         
-    If Not modGuild_Functions.TryGetGuildIndexByGuildId(GuildId, GuildIndex) Then
-        Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
+    Else
+        Call GetGuildInformationFromUserName(UserName, UserId, GuildId, GuildName)
+        
+        If UserId <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "El usuario no existe.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If GuildId <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra en un clan.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Not modGuild_Functions.TryGetGuildIndexByGuildId(GuildId, GuildIndex) Then
+            Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
     End If
     
     Call modGuild_Functions.GuildRemoveMember(GuildIndex, UserId, NotifyUser:=True)
     
     Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " fue expulsado del clan " & GuildName, FontTypeNames.FONTTYPE_INFO)
+    
+    If TargetUserIndex > 0 Then
+        Call WriteConsoleMsg(TargetUserIndex, "Fuiste expulsado del clan " & GuildName & " por " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
+    End If
+    
     
     Exit Sub
   
