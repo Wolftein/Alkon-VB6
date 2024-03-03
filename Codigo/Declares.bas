@@ -2516,7 +2516,7 @@ Public Enum eGMCommands
     NavigateToggle          '/NAVE
     ServerOpenToUsersToggle '/HABILITAR
     ResetFactions           '/RAJAR
-    RemoveCharFromGuild     '/RAJARCLAN
+    RemoveCharFromGuild     '/ECHARCLAN
     ModGuildContribution    '/MODCLANCONTRI
     RequestCharMail         '/LASTEMAIL
     AlterPassword           '/APASS
