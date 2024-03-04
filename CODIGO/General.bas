@@ -1274,12 +1274,14 @@ On Error GoTo ErrHandler
     frmCargando.Show
     frmCargando.Refresh
     
-    Call LoadCustomMousePointerPictures
-    Call modCustomCursors.SetFormCursorDefault(frmCargando)
-    
+
     '##############
     ' Aurora
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Aurora")
+    
+    Call LoadGameConfig
+    Call LoadCustomMousePointers
+    Call modCustomCursors.SetFormCursorDefault(frmCargando)
     
     If Not InitTileEngine(frmMain.hwnd, 32, 32, 13, 17, 8, 8) Then
         Call CloseClient
@@ -1287,8 +1289,10 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Aurora")
 
     ' Load the game configuration from the UserConfig.ini file
-    Call LoadGameConfig
+
     Call LoadClientSetup
+    
+
     
     If GameConfig.Extras.bAskForResolutionChange Then
         Load frmResolution
@@ -1386,7 +1390,7 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
 
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call LoadCustomMousePointerPictures
+    
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     
     Call LoadIntMapInfo

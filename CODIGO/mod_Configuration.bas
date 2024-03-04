@@ -44,6 +44,7 @@ Public Type tExtraConfig
     bAskForResolutionChange As Boolean
     bShowLatency As Boolean
     bShowFPS As Boolean
+    MouseCursorSetToUse As Byte
 End Type
     
 Public Type tGameConfig
@@ -129,6 +130,9 @@ Private Sub LoadExtrasConfig(ByVal Section As TOMLSection)
     GameConfig.Extras.NameStyle = Section.GetInt8("NameStyle", 2)
     GameConfig.Extras.bRightClickEnabled = Section.GetBool("RightClickEnabled", True)
     GameConfig.Extras.bAskForResolutionChange = Section.GetBool("AskForResolutionChange", True)
+    GameConfig.Extras.MouseCursorSetToUse = Section.GetInt8("MouseCursorSetToUse", 1)
+    GameConfig.Extras.bShowFPS = Section.GetBool("ShowFps", False)
+    GameConfig.Extras.bShowLatency = Section.GetBool("ShowLatency", False)
 End Sub
     
 Private Sub LoadGuildConfig(ByVal Section As TOMLSection)
@@ -158,6 +162,9 @@ Private Sub SaveExtrasConfig(ByVal Section As TOMLSection)
     Call Section.SetInt8("NameStyle", GameConfig.Extras.NameStyle)
     Call Section.SetBool("RightClickEnabled", GameConfig.Extras.bRightClickEnabled)
     Call Section.SetBool("AskForResolutionChange", GameConfig.Extras.bAskForResolutionChange)
+    Call Section.SetInt8("MouseCursorSetToUse", GameConfig.Extras.MouseCursorSetToUse)
+    Call Section.SetBool("ShowFps", GameConfig.Extras.bShowFPS)
+    Call Section.SetBool("ShowLatency", GameConfig.Extras.bShowLatency)
 End Sub
     
 Private Sub SaveSoundsConfig(ByVal Section As TOMLSection)

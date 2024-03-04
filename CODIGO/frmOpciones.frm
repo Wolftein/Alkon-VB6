@@ -108,6 +108,14 @@ Begin VB.Form frmOpciones
       TabIndex        =   14
       Top             =   3720
       Width           =   6495
+      Begin VB.ComboBox cboCursorSets 
+         Height          =   315
+         Left            =   4200
+         Style           =   2  'Dropdown List
+         TabIndex        =   28
+         Top             =   2120
+         Width           =   1695
+      End
       Begin VB.TextBox txtGuildNewsQty 
          Alignment       =   2  'Center
          BackColor       =   &H00000000&
@@ -133,10 +141,20 @@ Begin VB.Form frmOpciones
       Begin VB.ComboBox cboGuildDialog 
          Height          =   315
          Left            =   4180
+         Style           =   2  'Dropdown List
          TabIndex        =   19
-         Text            =   "En Pantalla"
          Top             =   1395
          Width           =   1695
+      End
+      Begin VB.Label Label6 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Usar paquete de cursores"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   27
+         Top             =   2160
+         Width           =   3495
       End
       Begin VB.Label Label5 
          BackStyle       =   0  'Transparent
@@ -618,6 +636,12 @@ Private Sub ShowFrame(ByRef Control As Frame)
     Set CurrentFrame = Control
 End Sub
 
+
+Private Sub cboCursorSets_Click()
+    GameConfig.Extras.MouseCursorSetToUse = CByte(cboCursorSets.ItemData(cboCursorSets.ListIndex))
+End Sub
+
+
 Private Sub cboGuildDialog_Click()
     GameConfig.Guilds.bShowDialogsInConsole = IIf(cboGuildDialog.ListIndex = 1, True, False)
     
@@ -636,6 +660,7 @@ On Error GoTo ErrHandler
     
     Loading = True      'Prevent sounds when setting check's values
     
+    Call LoadCursorSetsComboOptions
     Call LoadGuildDialogComboOptions
     
     Call SetControlSizes
@@ -651,6 +676,17 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmOpciones.frm")
+End Sub
+
+Private Sub LoadCursorSetsComboOptions()
+    Call cboCursorSets.Clear
+    
+    Call cboCursorSets.AddItem("Alkon", 0)
+    cboCursorSets.ItemData(0) = eMousePointerPackType.Default
+    
+    Call cboCursorSets.AddItem("Custom", 1)
+    cboCursorSets.ItemData(1) = eMousePointerPackType.Custom
+    
 End Sub
 
 Private Sub LoadGuildDialogComboOptions()
@@ -814,6 +850,7 @@ Private Sub imgInterfaceButton_Click()
     Call DrawCheck(imgCheckShowFPS, GameConfig.Extras.bShowFPS)
     Call DrawCheck(imgCheckShowLatency, GameConfig.Extras.bShowLatency)
     Call DrawCombobox(cboGuildDialog, IIf(GameConfig.Guilds.bShowDialogsInConsole, 1, 0))
+    Call SelectItemCboMousePointers(GameConfig.Extras.MouseCursorSetToUse)
     txtGuildNewsQty.text = GameConfig.Guilds.MaxMessageQuantity
 End Sub
 
@@ -1181,5 +1218,23 @@ End Sub
 
 Private Sub txtMusicValue_KeyPress(KeyAscii As Integer)
     Call CheckKeyAsciiNumber(KeyAscii)
+End Sub
+
+
+Private Sub SelectItemCboMousePointers(ByVal MousePointerpack As Byte)
+    Dim FoundElement As Byte
+    FoundElement = 0
+    
+    Dim I As Integer
+    
+    For I = 0 To cboCursorSets.ListCount - 1
+        If CByte(cboCursorSets.ItemData(I)) = MousePointerpack Then
+            cboCursorSets.ListIndex = I
+            Exit Sub
+        End If
+    Next I
+    
+    cboCursorSets.ListIndex = 0
+    
 End Sub
 
