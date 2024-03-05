@@ -519,13 +519,8 @@ On Error GoTo ErrHandler
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Nivel, .Pos.X, .Pos.Y, .Char.CharIndex))
                 Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
                 
-                'Nueva subida de exp x lvl. Pablo (ToxicWaste)
-                If .Stats.ELV < 50 Then
-                    .Stats.ELU = TablaExperiencia(.Stats.ELV)
-                Else
-                    .Stats.ELU = .Stats.ELU * 2.1
-                End If
-                
+                .Stats.ELU = TablaExperiencia(.Stats.ELV)
+  
                 Dim HpGained As Integer, MpGained As Integer
                 HpGained = .Stats.MaxHp
                 MpGained = .Stats.MaxMan
