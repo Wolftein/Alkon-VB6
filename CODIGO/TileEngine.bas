@@ -735,7 +735,9 @@ On Error GoTo ErrHandler
     'Remove char's dialog
     Call Dialogos.RemoveDialog(CharIndex)
     
-    Call ResetCharInfo(CharIndex)
+    If (CharIndex <> UserCharIndex) Then
+        Call ResetCharInfo(CharIndex)
+    End If
             
     ' Destroy virtual sound source
     Call Engine_Audio.DeleteEmitter(charlist(CharIndex).SoundSource, False)
@@ -872,7 +874,7 @@ Sub DoPasosFx(ByVal CharIndex As Integer)
 
         If Not .IsSailing Then
 
-            If Not .muerto And (.priv = 0 Or .priv > 5) Then
+            If Not .muerto And (.priv = 0 Or .priv > 5) And Not charlist(UserCharIndex).muerto Then
                 .pie = Not .pie
                 
                 Call Engine_Audio.PlayEffect(IIf(.pie, SND_PASOS1, SND_PASOS2), .SoundSource)
