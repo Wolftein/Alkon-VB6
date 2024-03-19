@@ -1,6 +1,6 @@
 Type=Exe
 Reference=*\G{00020430-0000-0000-C000-000000000046}#2.0#0#C:\Windows\SysWOW64\stdole2.tlb#OLE Automation
-Reference=*\G{F9712584-0257-4F93-9895-43F4BF05DC00}#1.1#0#C:\Program Files (x86)\Argentum Online - PROD TEST\Aurora.Engine.dll#Aurora.Multimedia - Aurora Engine - Multimedia
+Reference=*\G{F9712584-0257-4F93-9895-43F4BF05DC00}#1.1#0#..\server-vb6\Aurora.Engine.dll#Aurora.Multimedia - Aurora Engine - Multimedia
 Object={3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0; richtx32.Ocx
 Object={BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0; TabCtl32.Ocx
 Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0; mscomctl.OCX
@@ -12,6 +12,7 @@ Form=CODIGO\frmMain.frm
 Form=CODIGO\frmSkills3.frm
 Module=Carteles; CODIGO\Carteles.bas
 Module=Mod_Declaraciones; CODIGO\Declares.bas
+Module=Mod_General; CODIGO\General.bas
 Module=Mod_TileEngine; CODIGO\TileEngine.bas
 Form=CODIGO\frmMSG.frm
 Form=CODIGO\frmForo.frm
@@ -124,7 +125,6 @@ Module=Engine_Audio; CODIGO\Engine\Engine_Audio.bas
 Class=clsButtonEventHandler; CODIGO\clsButtonEventHandler.cls
 UserControl=CODIGO\AOPictureBox.ctl
 Module=modAOPictureBox; CODIGO\modAOPictureBox.bas
-Module=Mod_General; CODIGO\General.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
@@ -137,7 +137,7 @@ HelpContextID="0"
 CompatibleMode="0"
 MajorVer=1
 MinorVer=6
-RevisionVer=8
+RevisionVer=9
 AutoIncrementVer=0
 ServerSupportFiles=0
 VersionCompanyName="Argentum Online"
@@ -167,15 +167,3 @@ AutoRefresh=1
 
 [Rubberduck]
 ProjectId=47f319c5-047a-44ec-b0c7-c16cefaf395e
-
-[vbAdvance]
-IsConsole=0
-HasStubFile=0
-GenerateMap=0
-TSAware=0
-XPManifest=0
-ResBuildName=.\Argentum.dll
-ReplaceIcon=0
-SendCommandArgs=0
-SymbDbgPref=0
-RevisionVersion=0
