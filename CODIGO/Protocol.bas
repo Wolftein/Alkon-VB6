@@ -2371,6 +2371,14 @@ Private Sub HandleCharacterCreate()
     Dim NickColor As Byte
     Dim NpcNumber As Integer
     Dim OverheadIcon As Integer
+    Dim WithTransparency As Boolean
+    Dim Fx As Integer
+    Dim Loops As Integer
+    Dim Nombre As String
+    Dim IsHostile As Boolean
+    Dim IsMerchant As Boolean
+    Dim IsSailing As Boolean
+    Dim Alignment As eCharacterAlignment
     
     CharIndex = Reader.ReadInt16()
     Body = Reader.ReadInt16()
@@ -2382,13 +2390,7 @@ Private Sub HandleCharacterCreate()
     shield = Reader.ReadInt16()
     helmet = Reader.ReadInt16()
     
-    Dim Fx As Integer
-    Dim Loops As Integer
-    Dim Nombre As String
-    Dim IsHostile As Boolean
-    Dim IsMerchant As Boolean
-    Dim IsSailing As Boolean
-    Dim Alignment As eCharacterAlignment
+
     
     Fx = Reader.ReadInt16()
     Loops = Reader.ReadInt16()
@@ -2402,6 +2404,7 @@ Private Sub HandleCharacterCreate()
     IsSailing = Reader.ReadBool()
     NpcNumber = Reader.ReadInt16()
     OverheadIcon = Reader.ReadInt
+    WithTransparency = Reader.ReadBool
 
     With charlist(CharIndex)
         Call SetCharacterFx(CharIndex, Fx, Loops)
@@ -2444,6 +2447,7 @@ Private Sub HandleCharacterCreate()
         .NpcNumber = NpcNumber
         .OverheadIcon = OverheadIcon
         .Alignment = Alignment
+        .UseInvisibilityAlpha = WithTransparency
     End With
         
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
