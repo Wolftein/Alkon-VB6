@@ -3140,7 +3140,7 @@ Public Function CanUseSpell(ByVal SpellIndex As Integer) As Boolean
     
     SpellAfterMeleeIsReady = hlst.SpellAfterMeleeIsReady()
     CurrentSpellIsReady = IIf(SpellIndex >= 0, hlst.ItemIsReady(SpellIndex), False)
-    DefaultSpellIsReady = hlst.DefaultIsReady()
+    DefaultSpellIsReady = IIf(SpellIndex <> charlist(UserCharIndex).LastSpellCast, hlst.DefaultIsReady(), True)
 
     CanUseSpell = (SpellAfterMeleeIsReady = True And DefaultSpellIsReady = True And CurrentSpellIsReady = True)
 End Function

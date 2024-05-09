@@ -179,6 +179,8 @@ Public Type Char
     NpcNumber As Integer
     IsSailing As Boolean
     
+    LastSpellCast As Integer
+    
     ' Sound 3D (Cool)
     SoundSource As Audio_Emitter
     

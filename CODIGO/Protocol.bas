@@ -182,6 +182,7 @@ Private Enum ServerPacketID
     
     Pong
     UpdateTagAndStatus
+    UpdateUserSpellCooldown
     
     'GM messages
     SpawnList               ' SPL
@@ -822,6 +823,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.UpdateTagAndStatus
             Call HandleUpdateTagAndStatus
+            
+        Case ServerPacketID.UpdateUserSpellCooldown
+            Call HandleUpdateUserSpellCooldown
          
         '*******************
         'GM messages
@@ -3351,7 +3355,7 @@ Private Sub HandleChangeSpellSlot()
     tmpString = Reader.ReadString8()
     Interval = Reader.ReadInt()
     
-    If Interval < PlayerData.Intervals.PlayerCastSpell Then Interval = PlayerData.Intervals.PlayerCastSpell
+    'If Interval < PlayerData.Intervals.PlayerCastSpell Then Interval = PlayerData.Intervals.PlayerCastSpell
 
     If Slot <= frmMain.hlst.ListCount Then
         Call frmMain.hlst.SetItem(Slot, tmpString, Interval)
@@ -4237,6 +4241,32 @@ Private Sub HandleUpdateTagAndStatus()
         .Nombre = UserTag
     End With
 
+End Sub
+
+Private Sub HandleUpdateUserSpellCooldown()
+
+    Dim Slot As Integer
+    Dim Cooldown As Long
+    Dim UpdateAll As Boolean
+    Dim I As Long
+    
+    UpdateAll = Reader.ReadBool()
+    
+    If UpdateAll = True Then
+        For I = 1 To MAXHECHI
+            If (Not frmMain.hlst.List(I - 1) = "(None)") Then
+                Cooldown = Reader.ReadInt()
+                Call frmMain.hlst.SetItem(I, frmMain.hlst.List(I - 1), Cooldown)
+            End If
+        Next I
+    Else
+        Slot = Reader.ReadInt()
+        Cooldown = Reader.ReadInt()
+        
+        Call frmMain.hlst.SetItem(Slot, frmMain.hlst.List(Slot - 1), Cooldown)
+    End If
+
+    
 End Sub
 
 ''
@@ -13529,6 +13559,8 @@ Public Sub HandleSpellAttackResult()
     SpellIndex = Reader.ReadInt()
     
     If esGM(UserCharIndex) Then Exit Sub
+    
+    If SpellAttackResult Then charlist(UserCharIndex).LastSpellCast = SpellIndex - 1
     
     ' If the attack was successful, then we need to start the timer and the cooldown progressbar
     Call frmMain.hlst.Start(SpellIndex - 1, Not SpellAttackResult)
